@@ -104,6 +104,40 @@ In priority order, as the operator set them:
    album become visible-with-content without being marked dirty? Fix before the next customer upload so
    it can't recur. Empty albums are fine (verified: 0 of 73 are linked from a parent or in the index).
 
+5. **PIN-01: pin newly-updated albums to the top of the root album (todo, 2026-11-27).** Recently-updated
+   top-level albums should float to the top of the root listing so visitors see fresh content first.
+   Open questions to resolve when picking this up: (a) which listings — the classic 2013 root list
+   (`MatrixAlbumList`) and/or the modern `HomePage` root list; (b) what "newly updated" means — a new
+   photo upload / the album's latest child `created_at` / the album `changed_at`; (c) automatic recency
+   sort vs an explicit admin "pin" flag, and if automatic, how long an album stays near the top; (d)
+   whether it reorders only within the root or is a separate "recently updated" strip. Likely touches
+   generation (emit a recency/pin signal per root child) + the root-list render + sort. Clarify with the
+   operator before building.
+
+6. **THEME-ALBUM-01: plan for per-album themes (todo, 2026-11-27).** First goal: a Glitched-specific
+   theme for the Glitched album (Glitched = first hosting customer; album "Glitched 2025" id 565659).
+   Start with a design/plan deliverable, not code. A per-album override foundation already exists
+   (`frontend/public/album-themes.json` + `THEME_REGISTRY` in `config/themes.ts`, applied via
+   `data-theme`), so the plan should cover: how far a custom per-album theme can go on top of that
+   (colors/CSS vars only, or custom layout/assets); whether a customer theme is a new registry entry or
+   a per-album CSS bundle; how it cascades to subalbums/photo pages; how it interacts with the visitor's
+   own theme choice (classic/modern) and the theme dropdown; where the CSS/assets live and how they
+   deploy; and an admin story for assigning a theme to an album. Produce the plan, review with the
+   operator, then scope the Glitched theme as the first implementation.
+
+7. **ROOTBG-01: decorative / animated backgrounds behind select root albums (todo, 2026-11-27).** Like
+   Discord's purchasable username "nameplates" (some animated) — the operator wants select albums in the
+   root listing to carry a decorative, optionally animated background behind their entry so they stand
+   out. Reference example (animated GIF of several styles, Discord nameplates):
+   `https://cdn.prod.website-files.com/5f9072399b2640f14d6a2bf4/68016dd5f5b34dc0921d3aac_AD_4nXc_ObfuLYjz97qMQ6gXMA79-FDcHkXUxDnawzsHWaNO8kxAXViQgghd1xAVqwVK-I_kgXP6qrqFoF7aQjG1r3ID4vymyoxqajH7HEDC4J1VxgWs7a5ZFhYtCQZpS8BvkRFx_AjR2Q.gif`.
+   Plan-first. Open questions: which albums get one and how it's assigned (admin flag/field, maybe tied
+   to the customer like Glitched); a catalogue of backgrounds (static + animated) vs per-album custom
+   art; asset format/size and performance (animated backgrounds behind list rows — prefer CSS/APNG/WebP
+   over heavy GIF, respect `prefers-reduced-motion`); how it renders in both root listings (classic 2013
+   `MatrixAlbumList` rows vs modern `HomePage` cards) without breaking layout/legibility; where assets
+   live and deploy. Related: overlaps [[THEME-ALBUM-01]] (per-album visual customization) and PIN-01
+   (making select root albums prominent) — consider designing them together.
+
 ---
 
 ## P0 — Blocks all other work
