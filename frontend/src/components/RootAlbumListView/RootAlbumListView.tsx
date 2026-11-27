@@ -58,9 +58,9 @@ export function RootAlbumListView({
     return sorted;
   }, [data, criteria, sortOption]);
 
-  // FEATURED-01: albums flagged featured render in a distinct section at the very top.
+  // FEATURED-01: albums flagged featured ALSO render in a distinct section at the very top (they still
+  // appear in their normal place in the main list below).
   const featured = useMemo(() => albums.filter((a) => a.featured), [albums]);
-  const rest = useMemo(() => albums.filter((a) => !a.featured), [albums]);
 
   const subalbumIds = useMemo(
     () => albums.filter((a) => a.hasChildren).map((a) => a.id),
@@ -130,6 +130,7 @@ export function RootAlbumListView({
                     album={album}
                     subalbums={subalbumsMap.get(album.id) ?? []}
                     onAlbumClick={onAlbumClick}
+                    idPrefix="featured-"
                   />
                 </li>
               ))}
@@ -137,7 +138,7 @@ export function RootAlbumListView({
           </section>
         )}
         <ul className="root-album-list-view-list">
-          {rest.map((album) => (
+          {albums.map((album) => (
             <li key={album.id}>
               <RootAlbumListBlock
                 album={album}

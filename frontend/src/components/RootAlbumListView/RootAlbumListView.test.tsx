@@ -126,7 +126,7 @@ describe('RootAlbumListView', () => {
     expect(titles).toEqual(['Beta', 'Gamma', 'Alpha']);
   });
 
-  it('FEATURED-01: renders featured albums in a top Featured section, separate from the rest', () => {
+  it('FEATURED-01: shows featured albums in a top Featured section AND in their normal place', () => {
     const mk = (id: number, title: string, featured: boolean): Album => ({
       ...mockAlbum,
       id,
@@ -148,12 +148,13 @@ describe('RootAlbumListView', () => {
     const section = container.querySelector('.root-featured');
     expect(section).not.toBeNull();
     expect(section!.querySelector('.root-featured-title')?.textContent).toBe('Featured');
-    const featTitles = Array.from(section!.querySelectorAll('[id^="root-album-title-"]')).map((e) => e.textContent);
+    const featTitles = Array.from(section!.querySelectorAll('.root-album-list-block-title')).map((e) => e.textContent);
     expect(featTitles).toEqual(['Glitched']);
 
+    // the main list still shows every album, including the featured one, in its normal spot
     const main = container.querySelector('.root-album-list-view-list:not(.root-featured-list)');
-    const restTitles = Array.from(main!.querySelectorAll('[id^="root-album-title-"]')).map((e) => e.textContent);
-    expect(restTitles).toEqual(['Alpha', 'Beta']);
+    const mainTitles = Array.from(main!.querySelectorAll('.root-album-list-block-title')).map((e) => e.textContent);
+    expect(mainTitles).toEqual(['Alpha', 'Glitched', 'Beta']);
   });
 
   it('applies filter and sort via context', () => {

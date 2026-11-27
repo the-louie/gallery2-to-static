@@ -40,6 +40,8 @@ export interface RootAlbumListBlockProps {
   onAlbumClick?: (album: Album) => void;
   /** Optional CSS class name. */
   className?: string;
+  /** Optional id prefix, so the same album rendered twice (e.g. in the Featured section) keeps unique ids. */
+  idPrefix?: string;
 }
 
 /**
@@ -53,7 +55,9 @@ export function RootAlbumListBlock({
   subalbums,
   onAlbumClick: _onAlbumClick,
   className,
+  idPrefix = '',
 }: RootAlbumListBlockProps) {
+  const titleId = `${idPrefix}root-album-title-${album.id}`;
 
   const parsedTitle = useMemo(() => {
     const t = album.title?.trim();
@@ -105,7 +109,7 @@ export function RootAlbumListBlock({
   return (
     <article
       className={className ? `root-album-list-block ${className}` : 'root-album-list-block'}
-      aria-labelledby={`root-album-title-${album.id}`}
+      aria-labelledby={titleId}
     >
       {showBg && (
         // The highlight band opens the album like "...and more!" (operator, 2026-10-26, QA-02); the
@@ -142,7 +146,7 @@ export function RootAlbumListBlock({
               </div>
             )}
             <div className="root-album-list-block-content">
-              <h2 id={`root-album-title-${album.id}`} className="root-album-list-block-title">
+              <h2 id={titleId} className="root-album-list-block-title">
                 {isClassic && <span className="root-album-list-block-title-prefix">Album: </span>}
                 <span className="root-album-list-block-title-text">{parsedTitle}</span>
               </h2>

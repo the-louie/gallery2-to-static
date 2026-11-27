@@ -27,11 +27,12 @@ function run(): void {
   db.run('UPDATE items SET featured = 1 WHERE id = 40');
 
   const children = buildAlbumFile(new Tree(db), 1).file.children;
-  // Featured first, then the two pins in their order, then the rest.
+  // Featured albums keep their normal position (pins first, then alpha); the flag marks them for the
+  // frontend's top section, but they also stay in the main list.
   assert.deepStrictEqual(
     children.map((c) => c.title),
-    ['Glitched', 'Internationella', 'Demoparties', 'Alpha'],
-    'featured above the pins, then the rest',
+    ['Internationella', 'Demoparties', 'Alpha', 'Glitched'],
+    'normal order (pins, then alpha) — featured not reordered',
   );
   assert.strictEqual(children.find((c) => c.id === 40)!.featured, true, 'featured flag emitted');
   assert.strictEqual(children.find((c) => c.id === 30)!.featured, undefined, 'non-featured omits the flag');
