@@ -42,6 +42,7 @@ export interface ItemRow {
     summary: string | null;
     photographer: string | null;
     owner_override: string | null;
+    skin: string | null;
     path_component: string;
     url_segment: string;
     event_at: number | null;
@@ -157,6 +158,18 @@ export class Tree {
             if (cur.owner_override != null && cur.owner_override.trim() !== '') return cur.owner_override.trim();
         }
         return r.owner_name;
+    }
+
+    /**
+     * THEME-ALBUM-01: the skin name applied to an item — the nearest non-empty `skin` on the item itself
+     * or an ancestor album, else null. One album's skin thus cascades to its whole subtree (sub-albums +
+     * photo pages), the same way `effectiveOwner` cascades an owner override.
+     */
+    effectiveSkin(r: ItemRow): string | null {
+        for (let cur: ItemRow | undefined = r; cur; cur = cur.parent_id != null ? this.byId.get(cur.parent_id) : undefined) {
+            if (cur.skin != null && cur.skin.trim() !== '') return cur.skin.trim();
+        }
+        return null;
     }
 
     /** root → … → item (excluding the root for `chain`), as the ancestor albums */

@@ -98,6 +98,11 @@ export interface Child {
      * Path-based URL path for this album (path-based routing). Only present for albums (GalleryAlbumItem) when backend emits path-based URLs.
      */
     path?: string | null;
+    /**
+     * THEME-ALBUM-01: albums only — the effective skin name (nearest ancestor-or-self `items.skin`), so
+     * the root list can render the album's decorative skin background. Emitted only when the album has a skin.
+     */
+    skin?: string | null;
 }
 
 /**
@@ -136,6 +141,11 @@ export interface AlbumMetadata {
     totalDescendantImageCount?: number | null;
     /** Items (photos and exported sub-albums) below the album; Gallery 2's descendentCount (PRIO-THEME-04). */
     totalDescendantCount?: number | null;
+    /**
+     * THEME-ALBUM-01: the effective skin name for this album (nearest ancestor-or-self `items.skin`),
+     * looked up in skins.json by the frontend. Omitted when the album has no skin.
+     */
+    skin?: string | null;
 }
 
 /**

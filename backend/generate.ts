@@ -175,6 +175,7 @@ export function buildAlbumFile(t: Tree, albumId: number, memo = new Map<number, 
         }
         // a sub-album
         const childPath = t.urlPath(r.id);
+        const childSkin = t.effectiveSkin(r);
         const chosen = chosenHighlight(t, r.id);
         const hl = chosen ?? firstPhotoRecursive(t, r.id);
         const hlPaths = hl ? highlightPaths(t, hl) : null;
@@ -199,6 +200,7 @@ export function buildAlbumFile(t: Tree, albumId: number, memo = new Map<number, 
                 ...highlightSpread,
                 ...countSpread,
                 childCount,
+                ...(childSkin ? { skin: childSkin } : {}),
             };
         }
         return {
@@ -208,6 +210,7 @@ export function buildAlbumFile(t: Tree, albumId: number, memo = new Map<number, 
             ...highlightSpread,
             ...countSpread,
             childCount,
+            ...(childSkin ? { skin: childSkin } : {}),
         };
     });
 
@@ -228,6 +231,9 @@ export function buildAlbumFile(t: Tree, albumId: number, memo = new Map<number, 
     };
     const own = chosenHighlight(t, albumId) ?? firstPhotoRecursive(t, albumId);
     if (own) metadata.highlightImageUrl = highlightPaths(t, own).urlPath;
+    // THEME-ALBUM-01: the album's effective skin (nearest ancestor-or-self), emitted only when set.
+    const albumSkin = t.effectiveSkin(album);
+    if (albumSkin) metadata.skin = albumSkin;
     if (!isRoot) {
         const c = counts(t, albumId, memo);
         metadata.totalDescendantImageCount = c.images;

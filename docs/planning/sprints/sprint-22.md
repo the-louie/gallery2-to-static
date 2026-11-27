@@ -1,8 +1,8 @@
 # Sprint 22: THEME-ALBUM-01 — per-album skins (data-driven registry)
 
 **Status:** in progress (opened 2026-11-27, operator: build THEME-ALBUM-01 via superloop, then tell `hosting` to deploy)
-**Current ticket:** T-02
-**Last completed:** T-01 (skins.json registry: types + loader + seed)
+**Current ticket:** T-03
+**Last completed:** T-02 (backend: migration 007 + Tree.effectiveSkin cascade + emit)
 **Goal:** per-album "skins" — a data-driven `skins.json` registry on prod (name, description, colour
 vars, logo, banner, background); a nullable `items.skin` assigned via an admin dropdown and cascaded to
 the subtree at generation; the frontend applies the skin's colours over the base theme, swaps the album
@@ -16,7 +16,7 @@ is NOT done here — when everything is implemented + tested, hand the deploy to
 | # | Ticket | Est | Deps | Status | Acceptance / Notes |
 |---|---|---|---|---|---|
 | T-01 | skins.json registry: types + loader + seed | 3h | – | done | `types/skins.ts` (Skin, SkinsRegistry); `utils/skinsConfig.ts` runtime-fetch + validate + cache + safe fallback; seed `public/skins.json`. Tests. |
-| T-02 | Backend: migration + cascade + emit | 4h | – | todo | migration `007` nullable `items.skin`; `Tree.effectiveSkin` (ancestor-or-self); emit effective `skin` into `AlbumMetadata` and onto album `Child`s (for the root-list background). Backend tests. |
+| T-02 | Backend: migration + cascade + emit | 4h | – | done | migration `007` nullable `items.skin`; `Tree.effectiveSkin` (ancestor-or-self); emit effective `skin` into `AlbumMetadata` and onto album `Child`s (for the root-list background). Backend tests. |
 | T-03 | Admin API: skin in album PATCH | 2h | T-02 | todo | album `PATCH` accepts `skin` (string|null), marks subtree dirty like `ownerOverride`. Admin tests. |
 | T-04 | Frontend: apply skin vars over base theme | 4h | T-01, T-02 | todo | `ThemeContext`/a skin hook reads the album's `skin` from metadata, applies the skin's `vars` as inline custom properties for the subtree, reverts off-subtree. Tests. |
 | T-05 | Frontend: logo-as-title + banner | 3h | T-04 | todo | when the active skin has a `logo`, render it in place of the album title (album heading + root-list entry); render the skin `banner`. Tests. |
