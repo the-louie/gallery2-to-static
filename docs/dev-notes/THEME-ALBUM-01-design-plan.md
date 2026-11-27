@@ -134,6 +134,18 @@ it up in `skins.json`, and applies the skin's `vars` as inline CSS custom proper
 theme for the album subtree (+ banner + background), reverting off-subtree. (Background can be part of the
 skin, so a separate `background` column may not be needed — decide in T-1.)
 
+**Permissions + likeness (operator, 2026-11-27).**
+- **Create/upload a skin: operator only.** New skins are authored by the operator editing `skins.json`
+  and uploading assets on prod — there is **no admin UI for creating skins**. (Keeps authoring off the
+  web surface; matches "json on prod".)
+- **Assign a skin to an album: admins**, via the album-form dropdown (the admin UI is already behind
+  Cloudflare Access). So the only new admin-UI control is the **select** dropdown, not a skin editor.
+- **Likeness:** full clearance to use Glitched's branding — colours, design elements, and **their logo in
+  place of the "Glitched" title** (among other things). So a skin gains a **`logo`** field (image +
+  alt); when set, the frontend renders the logo in place of the album's title text on the skinned pages
+  (album heading, and the root-list entry). The operator creates the real Glitched skin + uploads the
+  logo; the build ships the mechanism and a placeholder skin to demo it.
+
 **Re-scoped ticket breakdown (supersedes T-07–T-09; likely its own sprint, ~30–40h):**
 1. Define the `skins.json` format + loader/validation (runtime-fetched, cached, safe fallback); a schema
    and one seed skin; tests.
@@ -152,8 +164,14 @@ skin, so a separate `background` column may not be needed — decide in T-1.)
 9. Deploy (operator-triggered): migration on the VM DB, backend sync, admin + frontend rebuild/swap,
    `skins.json` placed on prod, `generate.ts --all`, verify.
 
-**Still needed from the operator before the build starts:**
-- **Brand assets for Glitched:** colours (hex), logo, and any banner/background art — or OK to ship a
-  placeholder palette to iterate on.
-- **Eligibility/tier:** the admin picker implies custom skins are an offered feature (a paid tier?).
-  Confirm so the picker + catalogue are built for the right audience.
+**Glitched brand (sourced from https://glitched.se, operator cleared full likeness, 2026-11-27):**
+- Signature accent **`#FF0049`** (vivid pink-red); secondary accent **`#80A4FF`** (periwinkle blue).
+- Darks **`#363636`** (text) / **`#263238`**; neutrals white + greys (`#ddd`/`#eee`/`#ccc`/`#999`).
+- Font **Azeret Mono** (Google Fonts, monospace).
+- Logo **`https://glitched.se/wp-content/uploads/2025/09/G-EG-Black-768x364.png`** (alt "Glitched
+  festival", 768×364, black version — may need a light-on-dark variant depending on the skin background).
+- The site itself is light (white bg); the skin can follow that or take a darker LAN look — operator's
+  call at build time. Download the logo + any art into the artifact/asset store during the build.
+
+All open inputs are now answered. Remaining gate: the operator's **go** to open the build sprint (it
+includes a DB migration + admin UI + customer-visible pages, deploy operator-triggered as always).
