@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
+import { readFileSync } from 'node:fs';
 import {
   parseSkinsRegistry,
   getSkin,
@@ -63,6 +64,19 @@ describe('parseSkinsRegistry', () => {
     expect(parseSkinsRegistry({ skins: [{ name: 'x' }] }).skins[0].displayName).toBe('x');
     expect(parseSkinsRegistry(null)).toEqual({ skins: [] });
     expect(parseSkinsRegistry({ nope: 1 })).toEqual({ skins: [] });
+  });
+});
+
+describe('shipped public/skins.json', () => {
+  it('parses the seeded Glitched skin', () => {
+    const raw = JSON.parse(readFileSync(`${process.cwd()}/public/skins.json`, 'utf8'));
+    const reg = parseSkinsRegistry(raw);
+    const g = getSkin('glitched', reg);
+    expect(g).not.toBeNull();
+    expect(g!.displayName).toBe('Glitched');
+    expect(g!.vars?.['--color-accent']).toBe('#ff0049');
+    expect(g!.logo?.image).toBe('/skins/glitched/logo.png');
+    expect(g!.background).toEqual({ catalogue: 'neon', asset: undefined, animated: true });
   });
 });
 

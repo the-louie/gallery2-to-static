@@ -58,7 +58,10 @@ function serveDataPlugin() {
  * false): it holds the g2data image symlink (the whole photo tree) plus example and backend-only
  * config files. The dev server still serves all of public/.
  */
-const PUBLIC_FILES_TO_SHIP = ['album-themes.json'];
+const PUBLIC_FILES_TO_SHIP = ['album-themes.json', 'skins.json'];
+
+/** Directories under public/ shipped recursively — customer skin assets (logos, backgrounds). */
+const PUBLIC_DIRS_TO_SHIP = ['skins'];
 
 function copyPublicFilesPlugin(): Plugin {
   return {
@@ -71,6 +74,24 @@ function copyPublicFilesPlugin(): Plugin {
           fileName,
           source: fs.readFileSync(path.resolve(__dirname, 'public', fileName)),
         });
+      }
+      const publicRoot = path.resolve(__dirname, 'public');
+      for (const dir of PUBLIC_DIRS_TO_SHIP) {
+        const root = path.join(publicRoot, dir);
+        if (!fs.existsSync(root)) continue;
+        const walk = (d: string): void => {
+          for (const entry of fs.readdirSync(d, { withFileTypes: true })) {
+            const abs = path.join(d, entry.name);
+            if (entry.isDirectory()) walk(abs);
+            else
+              this.emitFile({
+                type: 'asset',
+                fileName: path.relative(publicRoot, abs).split(path.sep).join('/'),
+                source: fs.readFileSync(abs),
+              });
+          }
+        };
+        walk(root);
       }
     },
   };

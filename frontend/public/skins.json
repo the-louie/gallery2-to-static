@@ -1,3 +1,31 @@
 {
-  "skins": []
+  "skins": [
+    {
+      "name": "glitched",
+      "displayName": "Glitched",
+      "description": "Glitched festival — neon pink accent on a light base, with the Glitched logo and an animated background",
+      "vars": {
+        "--color-primary": "#ff0049",
+        "--color-primary-hover": "#d60040",
+        "--color-primary-active": "#b3003a",
+        "--color-primary-light": "#ffe0e8",
+        "--color-accent": "#ff0049",
+        "--color-accent-hover": "#d60040",
+        "--color-focus": "#80a4ff",
+        "--color-focus-ring": "#80a4ff",
+        "--color-background-primary": "#ffffff",
+        "--color-background-secondary": "#f6f7f9",
+        "--color-surface": "#ffffff",
+        "--color-surface-raised": "#ffffff",
+        "--color-text": "#363636",
+        "--color-text-primary": "#363636"
+      },
+      "logo": { "image": "/skins/glitched/logo.png", "alt": "Glitched festival" },
+      "banner": {
+        "text": "Sveriges största LAN och gamingfestival",
+        "link": "https://glitched.se"
+      },
+      "background": { "catalogue": "neon", "animated": true }
+    }
+  ]
 }

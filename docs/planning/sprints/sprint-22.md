@@ -1,8 +1,8 @@
 # Sprint 22: THEME-ALBUM-01 — per-album skins (data-driven registry)
 
 **Status:** in progress (opened 2026-11-27, operator: build THEME-ALBUM-01 via superloop, then tell `hosting` to deploy)
-**Current ticket:** T-08
-**Last completed:** T-07 (admin UI: skin dropdown on the album form)
+**Current ticket:** T-09 (hand deploy to hosting)
+**Last completed:** T-08 (Glitched skin authored + logo + build ships skin assets)
 **Goal:** per-album "skins" — a data-driven `skins.json` registry on prod (name, description, colour
 vars, logo, banner, background); a nullable `items.skin` assigned via an admin dropdown and cascaded to
 the subtree at generation; the frontend applies the skin's colours over the base theme, swaps the album
@@ -22,7 +22,7 @@ is NOT done here — when everything is implemented + tested, hand the deploy to
 | T-05 | Frontend: logo-as-title + banner | 3h | T-04 | done | when the active skin has a `logo`, render it in place of the album title (album heading + root-list entry); render the skin `banner`. Tests. |
 | T-06 | Frontend: decorative/animated background | 4h | T-04 | done (modern root list; classic cell deferred) | skin `background` rendered in the modern root block (`.root-album-list-block-bg`) + classic album cell, with contrast scrim and `prefers-reduced-motion` off-switch; small built-in catalogue. Tests. |
 | T-07 | Admin UI: skin dropdown | 3h | T-01, T-03 | done | album form gains a skin `<select>` (names + descriptions from `skins.json`); saves via the PATCH. Admin tests. |
-| T-08 | Glitched skin + assets + assign | 3h | T-01..T-07 | todo | download the Glitched logo; author the `glitched` skin in `skins.json` (#FF0049 / #80A4FF / Azeret Mono / logo); assign album 565659; verify cascade locally. |
+| T-08 | Glitched skin + assets + assign | 3h | T-01..T-07 | done (assign 565658 happens at deploy) | download the Glitched logo; author the `glitched` skin in `skins.json` (#FF0049 / #80A4FF / Azeret Mono / logo); assign album 565659; verify cascade locally. |
 | T-09 | Hand deploy to `hosting` | – | T-01..T-08 | decision: | NOT autonomous: message `hosting` with the deploy steps (VM migration, backend sync, admin+frontend rebuild/swap, skins.json + assets on prod, `generate.ts --all`, verify). |
 
 ## Open points for the operator

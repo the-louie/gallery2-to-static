@@ -16,7 +16,9 @@ const files = [];
 })(dist);
 
 if (files.some((f) => f.startsWith('g2data' + path.sep) || f === 'g2data')) problems.push('g2data/ (image tree) is in dist');
-if (files.some((f) => /\.(jpe?g|png|gif|webp|avif|tiff?|bmp)$/i.test(f))) problems.push('image files are in dist');
+// Gallery images must never ship in dist, but customer skin assets (skins/…) are small, intentional
+// brand assets (logos, backgrounds) that deploy with the build (THEME-ALBUM-01).
+if (files.some((f) => !f.startsWith('skins' + path.sep) && /\.(jpe?g|png|gif|webp|avif|tiff?|bmp)$/i.test(f))) problems.push('image files are in dist (outside skins/)');
 if (files.some((f) => f.endsWith('.map'))) problems.push('sourcemaps (*.map) are in dist');
 if (files.includes('stats.html')) problems.push('bundle report stats.html is in dist (use npm run build:analyze only locally)');
 for (const f of ['index.html', 'album-themes.json']) if (!files.includes(f)) problems.push(`missing ${f}`);
