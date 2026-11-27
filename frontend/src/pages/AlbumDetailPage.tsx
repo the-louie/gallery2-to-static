@@ -15,6 +15,10 @@ import { MatrixAlbum } from '@/components/MatrixAlbum';
 import { useTheme } from '@/contexts/ThemeContext';
 import { FilterPanel } from '@/components/FilterPanel';
 import { parseAlbumId } from '@/utils/routeParams';
+import { useAlbumData } from '@/hooks/useAlbumData';
+import { useSiteMetadata } from '@/hooks/useSiteMetadata';
+import { useDocumentHead } from '@/hooks/useDocumentHead';
+import { getAlbumPath } from '@/utils/albumPath';
 import type { RouteParams } from '@/types';
 
 interface AlbumDetailPageProps {
@@ -48,6 +52,21 @@ export function AlbumDetailPage({ resolvedAlbumId: resolvedId }: AlbumDetailPage
       navigate('/not-found', { replace: true });
     }
   }, [resolvedId, id, albumId, navigate]);
+
+  // SEO head (SEO, 2026-11-26): per-album description + a self-referencing canonical, which also
+  // collapses the /album/:id and clean-path routes for one album to a single indexable URL. Album
+  // data is cached, so reading it here (the theme components fetch it too) is cheap.
+  const { metadata } = useAlbumData(albumId);
+  const { siteDescription } = useSiteMetadata();
+  const albumCanonicalPath = metadata?.breadcrumbPath
+    ? getAlbumPath(metadata.breadcrumbPath)
+    : undefined;
+  useDocumentHead({
+    canonicalPath: albumCanonicalPath,
+    description: metadata?.albumDescription?.trim() || siteDescription,
+    ogTitle: metadata?.albumTitle ?? undefined,
+    ogType: 'website',
+  });
 
   // Invalid album ID (will redirect, but show message in case redirect fails)
   if (albumId === null) {

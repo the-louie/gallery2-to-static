@@ -15,7 +15,10 @@ import { useEffect, useMemo } from 'react';
 import { parseAlbumImageParams, parseImageId } from '@/utils/routeParams';
 import { useAlbumData } from '@/hooks/useAlbumData';
 import { useLightbox } from '@/hooks/useLightbox';
+import { useSiteMetadata } from '@/hooks/useSiteMetadata';
+import { useDocumentHead } from '@/hooks/useDocumentHead';
 import { getAlbumPath } from '@/utils/albumPath';
+import { getImageUrl } from '@/utils/imageUrl';
 import { LoadingSpinner } from '@/components/LoadingSpinner';
 import { MatrixPhoto } from '@/components/MatrixPhoto';
 import { useTheme } from '@/contexts/ThemeContext';
@@ -113,6 +116,17 @@ export function ImageDetailPage({
       navigate('/not-found', { replace: true });
     }
   }, [params, routeParams, navigate]);
+
+  // SEO head (SEO, 2026-11-26): an image page is thin and near-duplicate of its album, so its
+  // canonical points at the album; og:image is the photo so a shared link previews the picture.
+  const { siteDescription } = useSiteMetadata();
+  useDocumentHead({
+    canonicalPath: albumPath,
+    description: metadata?.albumDescription?.trim() || currentImage?.title || siteDescription,
+    ogTitle: currentImage?.title ?? metadata?.albumTitle ?? undefined,
+    ogImage: currentImage ? getImageUrl(currentImage, false) : undefined,
+    ogType: 'website',
+  });
 
   // Handle error state (album not found or image not found)
   // Classic theme: Gallery 2's Matrix photo page instead of the lightbox (THEME-01)

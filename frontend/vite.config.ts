@@ -78,9 +78,10 @@ function copyPublicFilesPlugin(): Plugin {
 
 /**
  * Site metadata in index.html (THEME-01 T-12): `<title>` comes from VITE_SITE_NAME (Vite's %VAR%
- * replacement); description and keywords `<meta>` tags are added only when VITE_META_DESCRIPTION /
- * VITE_META_KEYWORDS are set, so a plain build carries no empty tags. lanbilder.se's 2006 values
- * are in frontend/docs/theme-matrix.md.
+ * replacement); a description `<meta>` is added only when VITE_META_DESCRIPTION is set, so a plain
+ * build carries no empty tag. The `keywords` meta was dropped (SEO, 2026-11-26): Google ignores it
+ * and it only dated the page. Per-page title/description/canonical/OG are set at runtime by the head
+ * manager; lanbilder.se's 2006 values are in frontend/docs/theme-matrix.md.
  */
 function siteMetaPlugin(env: Record<string, string>): Plugin {
   return {
@@ -88,9 +89,7 @@ function siteMetaPlugin(env: Record<string, string>): Plugin {
     transformIndexHtml(html) {
       const tags = [];
       const description = env.VITE_META_DESCRIPTION;
-      const keywords = env.VITE_META_KEYWORDS;
       if (description) tags.push({ tag: 'meta', attrs: { name: 'description', content: description }, injectTo: 'head' as const });
-      if (keywords) tags.push({ tag: 'meta', attrs: { name: 'keywords', content: keywords }, injectTo: 'head' as const });
       return { html, tags };
     },
   };

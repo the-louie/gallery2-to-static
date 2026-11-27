@@ -16,6 +16,8 @@ import { useTheme } from '@/contexts/ThemeContext';
 import { FilterPanel } from '@/components/FilterPanel';
 import { getAlbumPathFromAlbum } from '@/utils/albumPath';
 import { LoadingSpinner } from '@/components/LoadingSpinner';
+import { useSiteMetadata } from '@/hooks/useSiteMetadata';
+import { useDocumentHead } from '@/hooks/useDocumentHead';
 import { findRootAlbumId, DataLoadError } from '@/utils/dataLoader';
 import type { Album } from '@/types';
 import './HomePage.css';
@@ -34,6 +36,15 @@ export function HomePage() {
   const [rootAlbumId, setRootAlbumId] = useState<number | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<DataLoadError | null>(null);
+
+  // SEO head (SEO, 2026-11-26): the home page is the site root.
+  const { siteName, siteDescription } = useSiteMetadata();
+  useDocumentHead({
+    description: siteDescription,
+    canonicalPath: '/',
+    ogTitle: siteName,
+    ogType: 'website',
+  });
 
   const handleAlbumClick = useCallback(
     (album: Album) => {

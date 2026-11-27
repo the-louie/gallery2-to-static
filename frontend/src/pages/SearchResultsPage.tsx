@@ -11,6 +11,8 @@
 import { useEffect, useMemo } from 'react';
 import { useSearchParams, useNavigate, Link } from 'react-router-dom';
 import { useSearch } from '@/hooks/useSearch';
+import { useSiteMetadata } from '@/hooks/useSiteMetadata';
+import { useDocumentHead } from '@/hooks/useDocumentHead';
 import { SearchHighlight } from '@/components/SearchHighlight';
 import { decodeHtmlEntities } from '@/utils/decodeHtmlEntities';
 import { stripBBCodeTags } from '@/utils/bbcode';
@@ -80,6 +82,11 @@ export function SearchResultsPage() {
       .filter(result => result.item.type === 'GalleryPhotoItem')
       .map(result => result.item);
   }, [results]);
+
+  // SEO head (SEO, 2026-11-26): search result pages are thin and effectively infinite — keep them
+  // out of the index (noindex), but let crawlers follow the album links they contain.
+  const { siteDescription } = useSiteMetadata();
+  useDocumentHead({ robots: 'noindex, follow', description: siteDescription, ogType: 'website' });
 
   // Error state: "Try again" re-runs the search (the index is loaded again when its load failed;
   // operator, 2026-10-26, QA-08: a search during a network restart had no way back)

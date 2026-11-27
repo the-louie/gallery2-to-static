@@ -218,4 +218,15 @@ export interface Config {
      * When absent, empty string, false, or null, the backend extracts from the database (root album description).
      */
     layoutHeaderDescriptionOverride?: string | null;
+    /**
+     * Canonical site origin for SEO files (sitemap.xml <loc>, robots.txt Sitemap line), e.g.
+     * "https://lanbilder.se" (no trailing slash, the apex; www 301s to it). When unset, a run skips
+     * writing sitemap.xml / robots.txt.
+     */
+    siteUrl?: string;
+    /**
+     * The served web root (dist) where sitemap.xml and robots.txt are written, relative to the project
+     * root or absolute. Default: frontend/dist. These files must sit at the site root, not under /data/.
+     */
+    webRoot?: string;
 }

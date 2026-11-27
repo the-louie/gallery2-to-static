@@ -16,6 +16,7 @@ import { buildPathsFromPathComponent } from './pathResolution.ts';
 import { decodeHtmlEntities } from '../shared/decodeHtmlEntities.ts';
 import { Tree, type ItemRow } from './tree.ts';
 import { updateMedia, type MediaOptions } from './media.ts';
+import { writeSeoFiles, type SitemapEntry } from './seo.ts';
 
 export { Tree, type ItemRow, type MediaRow } from './tree.ts';
 
@@ -229,6 +230,8 @@ export interface GenerateAllResult {
     /** album files moved to .removed/ (no longer exported) */
     removed: number;
     pathIndex: Map<string, number>;
+    /** Every exported album's path + lastmod, for sitemap.xml (always complete, even on a changed run). */
+    sitemap: SitemapEntry[];
 }
 
 /** Atomic file write: temp file in the same directory, then rename. */
@@ -274,6 +277,7 @@ export async function generateAll(db: Db, dataDir: string, now: Date = new Date(
     const memo = new Map<number, { images: number; items: number }>();
     const search = new Map<number, SearchIndexItem>();
     const pathIndex = new Map<string, number>();
+    const sitemap: SitemapEntry[] = [];
     const legacyAlbums = new Map<string, string>();
     const legacyPhotos = new Map<number, number>();
     const legacyG2 = new Map<number, string>(db.all<{ g2_path: string; item_id: number }>('SELECT g2_path, item_id FROM legacy_paths').map((r) => [r.item_id, r.g2_path]));
@@ -296,6 +300,10 @@ export async function generateAll(db: Db, dataDir: string, now: Date = new Date(
         for (const [photo, album] of lp) legacyPhotos.set(photo, album);
         const p = t.urlPath(id);
         pathIndex.set(p, id);
+        // sitemap lastmod: the album's event date (stable, meaningful for an archive); omitted when unknown
+        const ev = t.byId.get(id)?.event_at ?? null;
+        const lastmod = ev && ev > 0 ? new Date(ev * 1000).toISOString().slice(0, 10) : undefined;
+        sitemap.push(lastmod ? { path: p, lastmod } : { path: p });
         legacyAlbums.set(legacyG2.get(id) ?? t.g2Chain(id).join('/'), p);
     }
     const items = [...search.values()].sort((a, b) => a.id - b.id);
@@ -318,7 +326,7 @@ export async function generateAll(db: Db, dataDir: string, now: Date = new Date(
     };
     await writeAtomic(path.join(dataDir, 'index.json'), JSON.stringify(indexData, null, 2));
     await writeAtomic(path.join(dataDir, 'legacy.json'), JSON.stringify({ albums: Object.fromEntries(legacyAlbums), photoAlbum: Object.fromEntries(legacyPhotos) }));
-    return { albums, removed, pathIndex };
+    return { albums, removed, pathIndex, sitemap };
 }
 
 /**
@@ -386,13 +394,14 @@ export async function generateChanged(db: Db, dataDir: string, media?: Omit<Medi
 
 /** The paths and image options a run needs, from config.json (relative to the project root). */
 export function runtimePaths(config: import('./types.ts').Config, projectRoot: string, log?: (l: string) => void): {
-    dataDir: string; albumsRoot: string; publishedRoot: string; media: MediaOptions;
+    dataDir: string; albumsRoot: string; publishedRoot: string; webRoot: string; media: MediaOptions;
 } {
     const albumsRoot = path.join(projectRoot, config.albumsRoot ?? 'frontend/public/g2data/albums');
     return {
         dataDir: path.join(projectRoot, 'data'),
         albumsRoot,
         publishedRoot: path.join(projectRoot, config.publishedAlbumsRoot ?? 'frontend/public/g2data/published'),
+        webRoot: path.resolve(projectRoot, config.webRoot ?? 'frontend/dist'),
         media: {
             albumsRoot,
             thumbnailsRoot: path.join(projectRoot, config.thumbnailsRoot ?? 'frontend/public/g2data/thumbnails'),
@@ -412,6 +421,8 @@ export async function regenerateChanged(db: Db, config: import('./types.ts').Con
     const p = runtimePaths(config, projectRoot, log);
     const r = await generateChanged(db, p.dataDir, p.media, new Date(), opts);
     if (r) await publishImages(p.dataDir, p.albumsRoot, p.publishedRoot);
+    // sitemap.xml / robots.txt always list every exported album; refresh them when anything changed
+    if (r && config.siteUrl) await writeSeoFiles(p.webRoot, config.siteUrl, r.sitemap);
     return r ? { dirty: r.dirty, waiting: r.waiting } : null;
 }
 
@@ -430,7 +441,15 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(im
     const config = JSON.parse(fsSync.readFileSync(path.join(import.meta.dirname, 'config.json'), 'utf-8')) as import('./types.ts').Config;
     const dbFile = args.includes('--db') ? args[args.indexOf('--db') + 1]! : (process.env.GALLERY_DB ?? path.join(import.meta.dirname, 'db', 'gallery.sqlite'));
     const db = openDb(dbFile);
-    const { dataDir, albumsRoot, publishedRoot, media } = runtimePaths(config, projectRoot, (l) => console.warn(l));
+    const { dataDir, albumsRoot, publishedRoot, webRoot, media } = runtimePaths(config, projectRoot, (l) => console.warn(l));
+    const writeSeo = async (entries: SitemapEntry[]): Promise<void> => {
+        if (!config.siteUrl) {
+            console.warn('siteUrl not set in config.json: skipping sitemap.xml / robots.txt');
+            return;
+        }
+        const { sitemapUrls } = await writeSeoFiles(webRoot, config.siteUrl, entries);
+        console.log(`seo: wrote sitemap.xml (${sitemapUrls} urls) + robots.txt to ${webRoot}`);
+    };
     const t0 = Date.now();
     try {
         if (mode === 'images') {
@@ -448,10 +467,12 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(im
                 db.run('UPDATE generation_runs SET finished_at = ?, ok = 1, albums = ? WHERE id = ?', new Date().toISOString(), r.albums, runId);
             });
             console.log(`generated ${r.albums} albums into ${dataDir}${previous ? ` (previous kept as ${previous})` : ''}`);
+            await writeSeo(r.sitemap);
         } else {
             if (mode === '--fold-views') console.log(`view counts folded into ${foldViewCounts(db)} items`);
             const r = await generateChanged(db, dataDir, args.includes('--no-images') ? undefined : media);
             console.log(r ? `changed: ${r.dirty} dirty albums -> ${r.albums} files written, ${r.removed} removed` : 'nothing changed');
+            if (r) await writeSeo(r.sitemap);
         }
         if (mode !== 'images' && !args.includes('--no-publish')) {
             const p = await publishImages(dataDir, albumsRoot, publishedRoot);

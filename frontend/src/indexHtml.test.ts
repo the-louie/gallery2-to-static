@@ -8,6 +8,9 @@ describe('index.html', () => {
 
   it('XHTML 1.0 Strict doctype, Content-Type meta, body.gallery, title from VITE_SITE_NAME', () => {
     expect(html).toMatch(/^<!DOCTYPE html PUBLIC "-\/\/W3C\/\/DTD XHTML 1\.0 Strict\/\/EN"/);
+    // Swedish content (SEO, 2026-11-26): the lang attribute must match the language of the site
+    expect(html).toContain('<html lang="sv">');
+    expect(html).not.toContain('name="keywords"');
     expect(html).toContain('<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />');
     expect(html).toContain('<body class="gallery">');
     expect(html).toContain('<title>%VITE_SITE_NAME%</title>');
