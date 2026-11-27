@@ -139,6 +139,29 @@ describe("AlbumForm", () => {
     expect(onSaved).toHaveBeenCalled();
   });
 
+  it("toggles the featured flag (FEATURED-01)", async () => {
+    const f = installFetchMock();
+    const album = item({ id: 8, type: "album", title: "Glitched" });
+    f.on("PATCH /api/albums/8", {
+      status: 200,
+      body: { ...album, featured: true },
+    });
+    const onSaved = vi.fn();
+    render(
+      <AlbumForm
+        mode="edit"
+        album={album}
+        isAdmin={false}
+        onSaved={onSaved}
+        onCancel={vi.fn()}
+      />
+    );
+    await userEvent.click(screen.getByLabelText("Featured"));
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect(f.bodyOf("PATCH /api/albums/8")).toEqual({ featured: true });
+    expect(onSaved).toHaveBeenCalled();
+  });
+
   it("disables a locked segment for users; admins can force it", async () => {
     const f = installFetchMock();
     const album = item({

@@ -86,6 +86,7 @@ export function item(over: Partial<AdminItem> & { id: number }): AdminItem {
     owner: null,
     ownerOverride: null,
     skin: null,
+    featured: false,
     viewCount: 0,
     hidden: false,
     deletedAt: null,

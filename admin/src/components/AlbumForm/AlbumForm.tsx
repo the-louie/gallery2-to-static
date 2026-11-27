@@ -46,6 +46,7 @@ export function AlbumForm(props: AlbumFormProps): ReactNode {
   );
   const [skin, setSkin] = useState(album?.skin ?? "");
   const [skinOptions, setSkinOptions] = useState<SkinOption[]>([]);
+  const [featured, setFeatured] = useState(album?.featured ?? false);
   const [force, setForce] = useState(false);
 
   useEffect(() => {
@@ -94,6 +95,7 @@ export function AlbumForm(props: AlbumFormProps): ReactNode {
         if (ownerOverride !== (a.ownerOverride ?? ""))
           patch.ownerOverride = ownerOverride;
         if (skin !== (a.skin ?? "")) patch.skin = skin === "" ? null : skin;
+        if (featured !== (a.featured ?? false)) patch.featured = featured;
         if (eventDate !== eventAtToDateInput(a.eventAt))
           patch.eventAt = dateInputToEventAt(eventDate);
         if (canEditSegment && urlSegment.trim() !== a.urlSegment) {
@@ -209,6 +211,23 @@ export function AlbumForm(props: AlbumFormProps): ReactNode {
           </select>
           <p className="muted">
             A customer skin applied to this album and everything below it.
+          </p>
+        </div>
+      )}
+      {album && (
+        <div className="field">
+          <div className="field-inline">
+            <input
+              id={`${idp}-featured`}
+              type="checkbox"
+              checked={featured}
+              onChange={(ev) => setFeatured(ev.target.checked)}
+            />
+            <label htmlFor={`${idp}-featured`}>Featured</label>
+          </div>
+          <p className="muted">
+            Show this album in the &ldquo;Featured&rdquo; section at the top of
+            the home page, above the pinned albums.
           </p>
         </div>
       )}

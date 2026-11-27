@@ -27,6 +27,8 @@ export interface AdminItem {
   ownerOverride: string | null;
   /** albums: the skin name set on this album (null = none); cascades to the subtree */
   skin: string | null;
+  /** albums: whether this album is featured in the root listing's top section */
+  featured: boolean;
   viewCount: number | null;
   hidden: boolean;
   deletedAt: string | null;
@@ -140,6 +142,8 @@ export interface AlbumPatch {
   ownerOverride?: string | null;
   /** skin name; null clears it (cascades to the subtree) */
   skin?: string | null;
+  /** featured flag (root listing's top section) */
+  featured?: boolean;
 }
 
 export interface PhotoPatch {
