@@ -85,6 +85,7 @@ export function item(over: Partial<AdminItem> & { id: number }): AdminItem {
     height: type === "photo" ? 600 : null,
     owner: null,
     ownerOverride: null,
+    skin: null,
     viewCount: 0,
     hidden: false,
     deletedAt: null,

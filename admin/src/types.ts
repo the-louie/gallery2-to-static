@@ -25,6 +25,8 @@ export interface AdminItem {
   owner: string | null;
   /** albums: free-text owner override set on this album (null = none); cascades to the subtree */
   ownerOverride: string | null;
+  /** albums: the skin name set on this album (null = none); cascades to the subtree */
+  skin: string | null;
   viewCount: number | null;
   hidden: boolean;
   deletedAt: string | null;
@@ -136,6 +138,8 @@ export interface AlbumPatch {
   force?: boolean;
   /** free-text owner override; "" or null clears it (cascades to the subtree) */
   ownerOverride?: string | null;
+  /** skin name; null clears it (cascades to the subtree) */
+  skin?: string | null;
 }
 
 export interface PhotoPatch {

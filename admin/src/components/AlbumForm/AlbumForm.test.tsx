@@ -40,7 +40,7 @@ describe("AlbumForm", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "title is required"
     );
-    expect(f.calls()).toEqual([]);
+    expect(f.calls().filter((c) => c !== "GET /skins.json")).toEqual([]);
   });
 
   it("patches only the changed fields and lets an unlocked segment be edited", async () => {
@@ -107,6 +107,38 @@ describe("AlbumForm", () => {
     expect(onSaved).toHaveBeenCalled();
   });
 
+  it("assigns a skin from the dropdown (THEME-ALBUM-01)", async () => {
+    const f = installFetchMock();
+    const album = item({ id: 7, type: "album", title: "Glitched 2025" });
+    f.on("GET /skins.json", {
+      status: 200,
+      body: {
+        skins: [
+          { name: "glitched", displayName: "Glitched", description: "Neon" },
+        ],
+      },
+    });
+    f.on("PATCH /api/albums/7", {
+      status: 200,
+      body: { ...album, skin: "glitched" },
+    });
+    const onSaved = vi.fn();
+    render(
+      <AlbumForm
+        mode="edit"
+        album={album}
+        isAdmin={false}
+        onSaved={onSaved}
+        onCancel={vi.fn()}
+      />
+    );
+    const select = await screen.findByLabelText("Skin");
+    await userEvent.selectOptions(select, "glitched");
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect(f.bodyOf("PATCH /api/albums/7")).toEqual({ skin: "glitched" });
+    expect(onSaved).toHaveBeenCalled();
+  });
+
   it("disables a locked segment for users; admins can force it", async () => {
     const f = installFetchMock();
     const album = item({
@@ -165,6 +197,6 @@ describe("AlbumForm", () => {
     );
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
     expect(onCancel).toHaveBeenCalled();
-    expect(f.calls()).toEqual([]);
+    expect(f.calls().filter((c) => c !== "GET /skins.json")).toEqual([]);
   });
 });

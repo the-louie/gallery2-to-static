@@ -1,4 +1,5 @@
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { loadSkinOptions, type SkinOption } from "../../skins";
 import {
   api,
   ApiError,
@@ -43,7 +44,19 @@ export function AlbumForm(props: AlbumFormProps): ReactNode {
   const [ownerOverride, setOwnerOverride] = useState(
     album?.ownerOverride ?? ""
   );
+  const [skin, setSkin] = useState(album?.skin ?? "");
+  const [skinOptions, setSkinOptions] = useState<SkinOption[]>([]);
   const [force, setForce] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    void loadSkinOptions().then((opts) => {
+      if (alive) setSkinOptions(opts);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -80,6 +93,7 @@ export function AlbumForm(props: AlbumFormProps): ReactNode {
         if (summary !== (a.summary ?? "")) patch.summary = summary;
         if (ownerOverride !== (a.ownerOverride ?? ""))
           patch.ownerOverride = ownerOverride;
+        if (skin !== (a.skin ?? "")) patch.skin = skin === "" ? null : skin;
         if (eventDate !== eventAtToDateInput(a.eventAt))
           patch.eventAt = dateInputToEventAt(eventDate);
         if (canEditSegment && urlSegment.trim() !== a.urlSegment) {
@@ -171,6 +185,30 @@ export function AlbumForm(props: AlbumFormProps): ReactNode {
           <p className="muted">
             Shown as the owner for this album and every photo below it. Leave
             empty to use the account owner.
+          </p>
+        </div>
+      )}
+      {album && (skinOptions.length > 0 || skin !== "") && (
+        <div className="field">
+          <label htmlFor={`${idp}-skin`}>Skin</label>
+          <select
+            id={`${idp}-skin`}
+            value={skin}
+            onChange={(ev) => setSkin(ev.target.value)}
+          >
+            <option value="">(none)</option>
+            {skin !== "" && !skinOptions.some((s) => s.name === skin) && (
+              <option value={skin}>{skin}</option>
+            )}
+            {skinOptions.map((s) => (
+              <option key={s.name} value={s.name}>
+                {s.displayName}
+                {s.description ? ` — ${s.description}` : ""}
+              </option>
+            ))}
+          </select>
+          <p className="muted">
+            A customer skin applied to this album and everything below it.
           </p>
         </div>
       )}
