@@ -92,7 +92,7 @@ vi.mock('@/hooks/useScrollPosition', () => ({
 // Mock the skin context (default: no skin, so existing tests are unaffected)
 vi.mock('@/contexts', async () => {
   const actual = await vi.importActual<typeof import('@/contexts')>('@/contexts');
-  return { ...actual, useSkin: vi.fn(() => ({ skin: null, setActiveSkin: vi.fn() })) };
+  return { ...actual, useSkin: vi.fn(() => ({ skin: null, setActiveSkin: vi.fn(), byName: () => null })) };
 });
 
 describe('AlbumDetail', () => {
@@ -103,7 +103,7 @@ describe('AlbumDetail', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockNavigate.mockClear();
-    mockUseSkin.mockReturnValue({ skin: null, setActiveSkin: vi.fn() });
+    mockUseSkin.mockReturnValue({ skin: null, setActiveSkin: vi.fn(), byName: () => null });
     mockUseSiteMetadata.mockReturnValue({
       siteName: null,
       rootAlbumId: 1,
@@ -1432,7 +1432,7 @@ describe('AlbumDetail', () => {
   describe('Skin (THEME-ALBUM-01)', () => {
     const glitched = {
       skin: { name: 'glitched', displayName: 'Glitched', logo: { image: '/skins/glitched/logo.png', alt: 'Glitched' } },
-      setActiveSkin: vi.fn(),
+      setActiveSkin: vi.fn(), byName: () => null,
     };
 
     it('shows the skin logo in place of the title on the owning album', () => {

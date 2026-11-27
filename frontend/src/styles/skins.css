@@ -1,0 +1,43 @@
+/* THEME-ALBUM-01: decorative / animated skin backgrounds + a small built-in catalogue.
+   Applied to the root-list entry's background layer (RootAlbumListBlock) for a skinned album.
+   The block's existing ::after scrim keeps the title legible; skins render crisp (no blur). */
+
+.root-album-list-block-bg.skin-bg {
+  filter: none;
+}
+
+/* Catalogue: CSS-only backgrounds (no asset upload needed) */
+.skin-bg-neon {
+  background-image: linear-gradient(135deg, #1a0033, #ff0049 58%, #80a4ff);
+}
+.skin-bg-grid {
+  background-color: #0b0b12;
+  background-image:
+    linear-gradient(rgba(128, 164, 255, 0.18) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(128, 164, 255, 0.18) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Animated variants (disabled under prefers-reduced-motion below) */
+.skin-bg-animated.skin-bg-neon {
+  background-size: 220% 220%;
+  animation: skin-bg-pan 14s ease-in-out infinite;
+}
+.skin-bg-animated.skin-bg-grid {
+  animation: skin-bg-drift 22s linear infinite;
+}
+
+@keyframes skin-bg-pan {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+@keyframes skin-bg-drift {
+  from { background-position: 0 0; }
+  to { background-position: 24px 24px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skin-bg-animated {
+    animation: none !important;
+  }
+}

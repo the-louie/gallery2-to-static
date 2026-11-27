@@ -25,6 +25,7 @@ import { getAlbumHighlightImageUrl, getAlbumThumbnailUrl } from '@/utils/imageUr
 import { titleToSegment, withTrailingSlash } from '@/utils/albumPath';
 import { sortItems } from '@/utils/sorting';
 import { useTheme } from '@/contexts/ThemeContext';
+import { useSkin } from '@/contexts';
 import type { Album } from '@/types';
 import './RootAlbumListBlock.css';
 
@@ -87,20 +88,35 @@ export function RootAlbumListBlock({
   const thumbnailUrl = getAlbumThumbnailUrl(album);
   const safeBgUrl = highlightImageUrl != null ? cssUrl(highlightImageUrl) : undefined;
 
+  // THEME-ALBUM-01: a skinned album's decorative/animated background replaces the highlight band.
+  const { byName } = useSkin();
+  const skinBg = byName(album.skin)?.background ?? null;
+  const bgImage = (skinBg?.asset ? cssUrl(skinBg.asset) : undefined) ?? safeBgUrl;
+  const showBg = !isClassic && (bgImage != null || skinBg?.catalogue != null);
+  const bgClassName = [
+    'root-album-list-block-bg',
+    skinBg ? 'skin-bg' : '',
+    skinBg?.animated ? 'skin-bg-animated' : '',
+    skinBg?.catalogue ? `skin-bg-${skinBg.catalogue}` : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+
   return (
     <article
       className={className ? `root-album-list-block ${className}` : 'root-album-list-block'}
       aria-labelledby={`root-album-title-${album.id}`}
     >
-      {highlightImageUrl != null && !isClassic && (
+      {showBg && (
         // The highlight band opens the album like "...and more!" (operator, 2026-10-26, QA-02); the
         // block link below is the accessible one, so this one is hidden from assistive tech and tab order
         <Link
           to={linkTo}
-          className="root-album-list-block-bg"
+          className={bgClassName}
           aria-hidden="true"
           tabIndex={-1}
-          style={{ backgroundImage: safeBgUrl }}
+          style={bgImage ? { backgroundImage: bgImage } : undefined}
+          {...(skinBg ? { 'data-skin': album.skin ?? undefined } : {})}
         />
       )}
       <div className="root-album-list-block-inner">

@@ -10,7 +10,7 @@ vi.mock('@/contexts', async () => {
 });
 
 const mockUseSkin = vi.mocked(contexts.useSkin);
-const setSkin = (skin: Skin | null) => mockUseSkin.mockReturnValue({ skin, setActiveSkin: vi.fn() });
+const setSkin = (skin: Skin | null) => mockUseSkin.mockReturnValue({ skin, setActiveSkin: vi.fn(), byName: () => null });
 
 afterEach(() => {
   cleanup();

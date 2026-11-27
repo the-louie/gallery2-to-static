@@ -30,9 +30,11 @@ interface SkinContextValue {
   skin: Skin | null;
   /** Set the active skin by name (from an album's `metadata.skin`); null/undefined clears it. */
   setActiveSkin: (name: string | null | undefined) => void;
+  /** Look up any skin by name in the loaded registry (e.g. the root list, per entry). */
+  byName: (name: string | null | undefined) => Skin | null;
 }
 
-const SkinContext = createContext<SkinContextValue>({ skin: null, setActiveSkin: () => {} });
+const SkinContext = createContext<SkinContextValue>({ skin: null, setActiveSkin: () => {}, byName: () => null });
 
 const EMPTY: SkinsRegistry = { skins: [] };
 
@@ -78,7 +80,8 @@ export function SkinProvider({ children }: { children: ReactNode }): React.JSX.E
   }, [skin]);
 
   const setActiveSkin = useCallback((name: string | null | undefined) => setActiveName(name ?? null), []);
-  const value = useMemo<SkinContextValue>(() => ({ skin, setActiveSkin }), [skin, setActiveSkin]);
+  const byName = useCallback((name: string | null | undefined) => getSkin(name, registry), [registry]);
+  const value = useMemo<SkinContextValue>(() => ({ skin, setActiveSkin, byName }), [skin, setActiveSkin, byName]);
   return <SkinContext value={value}>{children}</SkinContext>;
 }
 

@@ -62,8 +62,10 @@ function parseSkin(raw: unknown): Skin | null {
   }
   if (typeof o.background === 'object' && o.background !== null) {
     const bg = o.background as Record<string, unknown>;
+    const cat = str(bg.catalogue);
     const background = {
-      catalogue: str(bg.catalogue),
+      // the catalogue name becomes a CSS class, so keep only a slug
+      catalogue: cat && /^[a-z0-9-]+$/.test(cat) ? cat : undefined,
       asset: str(bg.asset),
       animated: bg.animated === true,
     };

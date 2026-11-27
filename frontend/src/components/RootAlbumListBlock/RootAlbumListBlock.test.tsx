@@ -2,11 +2,20 @@
  * Tests for RootAlbumListBlock component
  */
 
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen } from '@/test-utils';
 import { RootAlbumListBlock } from './RootAlbumListBlock';
 import { mockAlbum, mockAlbumWithChildren } from '@/__mocks__/mockData';
 import type { Album } from '@/types';
+import * as contexts from '@/contexts';
+import type { Skin } from '@/types/skins';
+
+vi.mock('@/contexts', async () => {
+  const actual = await vi.importActual<typeof import('@/contexts')>('@/contexts');
+  return { ...actual, useSkin: vi.fn(() => ({ skin: null, setActiveSkin: vi.fn(), byName: () => null })) };
+});
+const mockUseSkin = vi.mocked(contexts.useSkin);
+afterEach(() => mockUseSkin.mockReturnValue({ skin: null, setActiveSkin: vi.fn(), byName: () => null }));
 
 const baseAlbum: Album = {
   ...mockAlbum,
@@ -415,5 +424,24 @@ describe('RootAlbumListBlock', () => {
     const descLink = container.querySelector('a[href="https://example.org/bilder"]');
     expect(descLink?.closest('.root-album-list-block-block-link') ?? null).toBeNull();
     expect(container.querySelector('.root-album-list-block-description')).toHaveTextContent('Se alla bilder här');
+  });
+
+  it('renders the skin decorative background for a skinned album (THEME-ALBUM-01)', () => {
+    const glitched: Skin = {
+      name: 'glitched',
+      displayName: 'Glitched',
+      background: { catalogue: 'neon', animated: true },
+    };
+    mockUseSkin.mockReturnValue({
+      skin: null,
+      setActiveSkin: vi.fn(),
+      byName: (n) => (n === 'glitched' ? glitched : null),
+    });
+    const album = { ...mockAlbum, type: 'GalleryAlbumItem', skin: 'glitched' } as Album;
+    const { container } = render(<RootAlbumListBlock album={album} subalbums={[]} />);
+    const bg = container.querySelector('.root-album-list-block-bg');
+    expect(bg).not.toBeNull();
+    expect(bg).toHaveClass('skin-bg', 'skin-bg-neon', 'skin-bg-animated');
+    expect(bg).toHaveAttribute('data-skin', 'glitched');
   });
 });
