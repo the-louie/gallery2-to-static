@@ -97,6 +97,15 @@ async function run(): Promise<void> {
         assert.ok(skinDirty.includes(10) && skinDirty.includes(11), 'skin cascades dirty to the subtree');
         assert.strictEqual((await call(kalle, 'PATCH', '/api/albums/10', { skin: '' })).body.skin, null, 'empty clears the skin');
         assert.strictEqual((await call(kalle, 'PATCH', '/api/albums/10', { skin: 'Bad Slug!' })).status, 400, 'invalid slug rejected');
+
+        // featured (FEATURED-01): a boolean; toggling marks the root (parent) dirty so the top section regenerates
+        db.run('DELETE FROM dirty_albums');
+        const fe = await call(kalle, 'PATCH', '/api/albums/10', { featured: true });
+        assert.deepStrictEqual([fe.status, fe.body.featured], [200, true], 'set featured');
+        const feDirty = db.all<{ album_id: number }>('SELECT album_id FROM dirty_albums').map((d) => d.album_id);
+        assert.ok(feDirty.includes(7), 'featured marks the root (parent) dirty');
+        assert.strictEqual((await call(kalle, 'PATCH', '/api/albums/10', { featured: false })).body.featured, false, 'clears featured');
+        assert.strictEqual((await call(kalle, 'PATCH', '/api/albums/10', { featured: 'yes' })).status, 400, 'non-boolean rejected');
         db.run("UPDATE items SET url_locked_at = '2026-10-26T00:00:00.000Z' WHERE id = ?", a.id);
         assert.strictEqual((await call(kalle, 'PATCH', `/api/albums/${a.id}`, { urlSegment: 'other' })).status, 409, 'locked for a user');
         assert.strictEqual((await call(admin, 'PATCH', `/api/albums/${a.id}`, { urlSegment: 'other' })).status, 409, 'admin needs force');

@@ -10,7 +10,7 @@ import { openDb, listMigrations } from './db/db.ts';
 
 async function run(): Promise<void> {
     const db = openDb();
-    assert.deepStrictEqual(db.migrations(), [1, 2, 3, 4, 5, 6, 7], 'schema (1), users/audit (2), url lock (3), blocked (4), photographer (5), owner override (6), skin (7)');
+    assert.deepStrictEqual(db.migrations(), [1, 2, 3, 4, 5, 6, 7, 8], 'schema (1), users/audit (2), url lock (3), blocked (4), photographer (5), owner override (6), skin (7), featured (8)');
     assert.strictEqual(db.get<{ foreign_keys: number }>('PRAGMA foreign_keys')?.foreign_keys, 1);
     const tables = db.all<{ name: string }>("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name").map((r) => r.name);
     for (const t of ['owners', 'items', 'highlights', 'media', 'legacy_paths', 'view_counts', 'dirty_albums', 'settings', 'generation_runs', 'migrations']) {
@@ -67,7 +67,7 @@ async function run(): Promise<void> {
         d1.setSetting('k', 'v');
         d1.close();
         const d2 = openDb(file);
-        assert.deepStrictEqual(d2.migrations(), [1, 2, 3, 4, 5, 6, 7]);
+        assert.deepStrictEqual(d2.migrations(), [1, 2, 3, 4, 5, 6, 7, 8]);
         assert.strictEqual(d2.setting('k'), 'v');
         d2.close();
     } finally {
@@ -75,11 +75,12 @@ async function run(): Promise<void> {
     }
 
     // migration files must be numbered from 002
-    assert.strictEqual(listMigrations().length, 7);
+    assert.strictEqual(listMigrations().length, 8);
     assert.strictEqual(listMigrations()[1][1], 'users-audit');
     assert.strictEqual(listMigrations()[4][1], 'photographer');
     assert.strictEqual(listMigrations()[5][1], 'owner-override');
     assert.strictEqual(listMigrations()[6][1], 'skin');
+    assert.strictEqual(listMigrations()[7][1], 'featured');
     db.close();
     console.log('db tests passed');
 }

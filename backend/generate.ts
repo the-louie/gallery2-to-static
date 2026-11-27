@@ -134,14 +134,17 @@ function orderRootChildren(t: Tree, children: Child[]): Child[] {
             ? { ...c, description: truncateDescriptionToWords(c.description, ROOT_ALBUM_CHILD_DESCRIPTION_MAX_WORDS) }
             : c,
     );
+    // FEATURED-01: featured albums first (above the pins), then the pins, then the rest by recency.
+    const featured = truncated.filter((c) => c.featured === true);
+    const unfeatured = truncated.filter((c) => c.featured !== true);
     const isPinned = (c: Child): boolean => pinnedRank(c.title) < PINNED_ALBUM_TITLES.length;
-    const pinned = truncated.filter(isPinned);
-    const rest = truncated
+    const pinned = unfeatured.filter(isPinned);
+    const rest = unfeatured
         .filter((c) => !isPinned(c))
         .map((c, i) => ({ c, i, day: t.latestUploadDay(c.id) ?? '' }))
         .sort((a, b) => (a.day === b.day ? a.i - b.i : a.day < b.day ? 1 : -1))
         .map((x) => x.c);
-    return [...pinned, ...rest].map((c, i) => ({ ...c, order: i }));
+    return [...featured, ...pinned, ...rest].map((c, i) => ({ ...c, order: i }));
 }
 
 export function buildAlbumFile(t: Tree, albumId: number, memo = new Map<number, { images: number; items: number }>()): { file: AlbumFile; search: SearchIndexItem[]; legacyPhotos: Array<[number, number]> } {
@@ -176,6 +179,7 @@ export function buildAlbumFile(t: Tree, albumId: number, memo = new Map<number, 
         // a sub-album
         const childPath = t.urlPath(r.id);
         const childSkin = t.effectiveSkin(r);
+        const childFeatured = r.featured === 1;
         const chosen = chosenHighlight(t, r.id);
         const hl = chosen ?? firstPhotoRecursive(t, r.id);
         const hlPaths = hl ? highlightPaths(t, hl) : null;
@@ -201,6 +205,7 @@ export function buildAlbumFile(t: Tree, albumId: number, memo = new Map<number, 
                 ...countSpread,
                 childCount,
                 ...(childSkin ? { skin: childSkin } : {}),
+                ...(childFeatured ? { featured: true } : {}),
             };
         }
         return {
@@ -211,6 +216,7 @@ export function buildAlbumFile(t: Tree, albumId: number, memo = new Map<number, 
             ...countSpread,
             childCount,
             ...(childSkin ? { skin: childSkin } : {}),
+            ...(childFeatured ? { featured: true } : {}),
         };
     });
 

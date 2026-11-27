@@ -103,6 +103,11 @@ export interface Child {
      * the root list can render the album's decorative skin background. Emitted only when the album has a skin.
      */
     skin?: string | null;
+    /**
+     * FEATURED-01: root-level albums only — true when the album is flagged featured, so the root list
+     * renders it in the top "Featured" section. Emitted only when featured.
+     */
+    featured?: boolean;
 }
 
 /**
