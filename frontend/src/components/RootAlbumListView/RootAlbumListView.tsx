@@ -58,6 +58,10 @@ export function RootAlbumListView({
     return sorted;
   }, [data, criteria, sortOption]);
 
+  // FEATURED-01: albums flagged featured render in a distinct section at the very top.
+  const featured = useMemo(() => albums.filter((a) => a.featured), [albums]);
+  const rest = useMemo(() => albums.filter((a) => !a.featured), [albums]);
+
   const subalbumIds = useMemo(
     () => albums.filter((a) => a.hasChildren).map((a) => a.id),
     [albums],
@@ -116,8 +120,24 @@ export function RootAlbumListView({
         aria-label="Root albums"
         aria-busy={subalbumsLoading}
       >
+        {featured.length > 0 && (
+          <section className="root-featured" aria-label="Featured albums">
+            <h2 className="root-featured-title">Featured</h2>
+            <ul className="root-album-list-view-list root-featured-list">
+              {featured.map((album) => (
+                <li key={album.id}>
+                  <RootAlbumListBlock
+                    album={album}
+                    subalbums={subalbumsMap.get(album.id) ?? []}
+                    onAlbumClick={onAlbumClick}
+                  />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         <ul className="root-album-list-view-list">
-          {albums.map((album) => (
+          {rest.map((album) => (
             <li key={album.id}>
               <RootAlbumListBlock
                 album={album}

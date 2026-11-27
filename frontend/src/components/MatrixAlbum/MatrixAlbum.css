@@ -247,3 +247,16 @@
     text-align: right;
   }
 }
+
+/* FEATURED-01: the "Featured" section at the top of the classic root album list. */
+.gsFeatured {
+  margin-bottom: 18px;
+}
+.gsFeaturedTitle {
+  font-size: 13px;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin: 0 0 6px;
+  color: #6b8cb7;
+}

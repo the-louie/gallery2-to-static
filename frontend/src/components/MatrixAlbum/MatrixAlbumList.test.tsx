@@ -57,6 +57,21 @@ describe('MatrixAlbumList (the classic root, S13 T-09 / S14 T-01)', () => {
     expect(titles).toEqual(['Album: Zeta', 'Album: Alpha', 'Album: Mid']);
   });
 
+  it('FEATURED-01: renders a Featured section above the main list', () => {
+    const mk = (id: number, title: string, featured: boolean): Child =>
+      ({ id, type: 'GalleryAlbumItem', hasChildren: false, title, path: `/${title.toLowerCase()}`, featured }) as unknown as Child;
+    render(<MatrixAlbumList albumPath="/" items={[mk(1, 'Alpha', false), mk(2, 'Glitched', true), mk(3, 'Beta', false)]} />);
+
+    const section = document.querySelector('.gsFeatured');
+    expect(section).not.toBeNull();
+    expect(section!.querySelector('.gsFeaturedTitle')?.textContent).toBe('Featured');
+    expect(Array.from(section!.querySelectorAll('.giTitle')).map((e) => e.textContent)).toEqual(['Album: Glitched']);
+
+    const tables = document.querySelectorAll('table.gsAlbumList');
+    const mainTitles = Array.from(tables[tables.length - 1].querySelectorAll('.giTitle')).map((e) => e.textContent);
+    expect(mainTitles).toEqual(['Album: Alpha', 'Album: Beta']);
+  });
+
   it('an album without sub-albums keeps an empty tree cell; no pager inside the list', () => {
     render(<MatrixAlbumList albumPath="/" items={[skogslan]} />);
     const tree = document.querySelector('td.tree')!;

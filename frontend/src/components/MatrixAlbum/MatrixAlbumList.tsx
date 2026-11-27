@@ -92,14 +92,26 @@ function AlbumRow({ item, albumPath, subalbums }: { item: Child; albumPath: stri
 export function MatrixAlbumList({ albumPath, items }: MatrixAlbumListProps) {
   const albumIds = items.filter((c) => c.type === 'GalleryAlbumItem' && c.hasChildren !== false).map((c) => c.id);
   const { subalbumsMap } = useSubalbumsMap(albumIds);
+  // FEATURED-01: featured albums render in a labelled section above the rest (root listing only, since
+  // only root children carry the flag). A gap separates it from the main list.
+  const featured = items.filter((c) => c.featured);
+  const rest = items.filter((c) => !c.featured);
+  const rows = (list: Child[]) =>
+    list.map((item) => (
+      <AlbumRow key={item.id} item={item} albumPath={albumPath} subalbums={subalbumsMap.get(item.id)} />
+    ));
   return (
     <div className="gbBlock">
+      {featured.length > 0 && (
+        <div className="gsFeatured">
+          <h3 className="gsFeaturedTitle">Featured</h3>
+          <table className="gsThumbMatrix gsAlbumList">
+            <tbody>{rows(featured)}</tbody>
+          </table>
+        </div>
+      )}
       <table className="gsThumbMatrix gsAlbumList">
-        <tbody>
-          {items.map((item) => (
-            <AlbumRow key={item.id} item={item} albumPath={albumPath} subalbums={subalbumsMap.get(item.id)} />
-          ))}
-        </tbody>
+        <tbody>{rows(rest)}</tbody>
       </table>
     </div>
   );

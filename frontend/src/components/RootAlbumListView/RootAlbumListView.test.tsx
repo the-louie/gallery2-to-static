@@ -126,6 +126,36 @@ describe('RootAlbumListView', () => {
     expect(titles).toEqual(['Beta', 'Gamma', 'Alpha']);
   });
 
+  it('FEATURED-01: renders featured albums in a top Featured section, separate from the rest', () => {
+    const mk = (id: number, title: string, featured: boolean): Album => ({
+      ...mockAlbum,
+      id,
+      title,
+      path: `/${title.toLowerCase()}`,
+      hasChildren: false,
+      order: id,
+      featured,
+    });
+    mockUseAlbumData.mockReturnValue({
+      data: [mk(1, 'Alpha', false), mk(2, 'Glitched', true), mk(3, 'Beta', false)] as Child[],
+      metadata: null,
+      isLoading: false,
+      error: null,
+      refetch: vi.fn(),
+    });
+    const { container } = renderWithProviders(<RootAlbumListView albumId={7} />);
+
+    const section = container.querySelector('.root-featured');
+    expect(section).not.toBeNull();
+    expect(section!.querySelector('.root-featured-title')?.textContent).toBe('Featured');
+    const featTitles = Array.from(section!.querySelectorAll('[id^="root-album-title-"]')).map((e) => e.textContent);
+    expect(featTitles).toEqual(['Glitched']);
+
+    const main = container.querySelector('.root-album-list-view-list:not(.root-featured-list)');
+    const restTitles = Array.from(main!.querySelectorAll('[id^="root-album-title-"]')).map((e) => e.textContent);
+    expect(restTitles).toEqual(['Alpha', 'Beta']);
+  });
+
   it('applies filter and sort via context', () => {
     mockUseAlbumData.mockReturnValue({
       data: mockAlbums as Child[],

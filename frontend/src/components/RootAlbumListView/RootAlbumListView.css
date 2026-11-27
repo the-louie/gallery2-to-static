@@ -60,3 +60,20 @@
   outline: 2px solid var(--album-grid-error-button-focus, var(--color-focus));
   outline-offset: 2px;
 }
+
+/* FEATURED-01: the "Featured" section at the top of the root album (modern themes). */
+.root-featured {
+  margin-bottom: 1.25rem;
+}
+.root-featured-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-text-muted, #777);
+  margin: 0 0 0.5rem;
+}
+/* Featured blocks already span the full row (vertical list); keep a small gap between them. */
+.root-featured-list > li + li {
+  margin-top: 0.5rem;
+}
