@@ -248,9 +248,12 @@
   }
 }
 
-/* FEATURED-01: the "Featured" section at the top of the classic root album list. */
+/* FEATURED-01: the "Featured" section at the top of the classic root album list, separated from the
+   rest by a 1px rule matching the breadcrumb nav bar (.gsNavBar / .gcBorder1: 1px solid #ccc). */
 .gsFeatured {
   margin-bottom: 18px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #ccc;
 }
 .gsFeaturedTitle {
   font-size: 13px;
