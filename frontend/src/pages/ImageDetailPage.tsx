@@ -23,6 +23,7 @@ import { LoadingSpinner } from '@/components/LoadingSpinner';
 import { MatrixPhoto } from '@/components/MatrixPhoto';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useFilter } from '@/contexts/FilterContext';
+import { useApplySkin } from '@/contexts';
 import { useSort } from '@/hooks/useSort';
 import { getVisibleImages } from '@/utils/visibleImages';
 import type { RouteParams, Image } from '@/types';
@@ -127,6 +128,9 @@ export function ImageDetailPage({
     ogImage: currentImage ? getImageUrl(currentImage, false) : undefined,
     ogType: 'website',
   });
+
+  // THEME-ALBUM-01: apply the album's customer skin while viewing a photo in it.
+  useApplySkin(metadata?.skin);
 
   // Handle error state (album not found or image not found)
   // Classic theme: Gallery 2's Matrix photo page instead of the lightbox (THEME-01)

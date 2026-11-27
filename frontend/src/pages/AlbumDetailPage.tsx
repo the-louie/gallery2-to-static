@@ -18,6 +18,7 @@ import { parseAlbumId } from '@/utils/routeParams';
 import { useAlbumData } from '@/hooks/useAlbumData';
 import { useSiteMetadata } from '@/hooks/useSiteMetadata';
 import { useDocumentHead } from '@/hooks/useDocumentHead';
+import { useApplySkin } from '@/contexts';
 import { getAlbumPath } from '@/utils/albumPath';
 import type { RouteParams } from '@/types';
 
@@ -67,6 +68,9 @@ export function AlbumDetailPage({ resolvedAlbumId: resolvedId }: AlbumDetailPage
     ogTitle: metadata?.albumTitle ?? undefined,
     ogType: 'website',
   });
+
+  // THEME-ALBUM-01: apply the album's customer skin (cascaded from the backend) while on this album.
+  useApplySkin(metadata?.skin);
 
   // Invalid album ID (will redirect, but show message in case redirect fails)
   if (albumId === null) {

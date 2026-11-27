@@ -37,3 +37,6 @@ export {
 } from './ViewAbortContext';
 
 export type { ViewAbortContextValue, ViewAbortProviderProps } from './ViewAbortContext';
+
+// Skin context (per-album customer skins, THEME-ALBUM-01)
+export { SkinProvider, useSkin, useApplySkin } from './SkinContext';
