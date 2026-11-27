@@ -16,6 +16,14 @@ import React, { useMemo, useEffect, useState, useCallback } from 'react';
 import { VirtuosoGrid } from 'react-virtuoso';
 import './VirtualGrid.css';
 
+// Stable prop identities for VirtuosoGrid. react-virtuoso republishes every prop
+// on each render; a fresh object/function identity retriggers a layout recompute,
+// which can oscillate into "RangeError: Maximum call stack size exceeded" in the
+// VirtuosoGrid gridLayout stream (unacms/UNA#5824). Hoisting these out of render
+// keeps their identity constant across renders.
+const INCREASE_VIEWPORT_BY = { top: 200, bottom: 200 } as const;
+const GRID_STYLE: React.CSSProperties = { minHeight: 400 };
+
 /**
  * Props for VirtualGrid component
  */
@@ -108,6 +116,12 @@ export function VirtualGrid<T>({
     [renderItem],
   );
 
+  // Stable identity (no deps) so a re-render does not retrigger VirtuosoGrid layout.
+  const computeItemKey = useCallback((index: number, item: T) => {
+    const key = (item as { id?: unknown })?.id;
+    return key != null ? String(key) : String(index);
+  }, []);
+
   const listClassName = useMemo(
     () => `virtual-grid-list virtual-grid-cols-${columns}`,
     [columns],
@@ -136,12 +150,9 @@ export function VirtualGrid<T>({
         useWindowScroll
         listClassName={listClassName}
         overscan={50}
-        increaseViewportBy={{ top: 200, bottom: 200 }}
-        computeItemKey={(index, item) => {
-          const key = (item as { id?: unknown })?.id;
-          return key != null ? String(key) : String(index);
-        }}
-        style={{ minHeight: 400 }}
+        increaseViewportBy={INCREASE_VIEWPORT_BY}
+        computeItemKey={computeItemKey}
+        style={GRID_STYLE}
       />
     </div>
   );
