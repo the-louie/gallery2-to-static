@@ -40,6 +40,10 @@ function run(): void {
   assert.strictEqual(buildAlbumFile(t, 11).file.metadata.skin, 'glitched');
   assert.strictEqual(buildAlbumFile(t, 20).file.metadata.skin, undefined, 'no skin key when unset');
 
+  // skinOwned marks only the album that directly sets the skin (so sub-albums keep their title)
+  assert.strictEqual(buildAlbumFile(t, 10).file.metadata.skinOwned, true, 'owning album');
+  assert.strictEqual(buildAlbumFile(t, 11).file.metadata.skinOwned, undefined, 'sub-album inherits, does not own');
+
   // root list: the skinned album's Child carries skin; the sibling's does not
   const rootChildren = buildAlbumFile(t, 1).file.children;
   assert.strictEqual(rootChildren.find((c) => c.id === 10)!.skin, 'glitched');

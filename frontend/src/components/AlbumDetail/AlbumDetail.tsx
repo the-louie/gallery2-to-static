@@ -17,6 +17,8 @@ import { useNavigate, useLocation, useNavigationType } from 'react-router-dom';
 import { rememberAlbumScroll, takeAlbumScroll } from '@/utils/albumScroll';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { useAlbumData } from '@/hooks/useAlbumData';
+import { useSkin } from '@/contexts';
+import { SkinBanner } from '@/components/SkinBanner';
 import { useSort } from '@/hooks/useSort';
 import { useFilter } from '@/contexts/FilterContext';
 import { useSiteMetadata } from '@/hooks/useSiteMetadata';
@@ -82,6 +84,7 @@ export function AlbumDetail({
   const location = useLocation();
   const navigationType = useNavigationType();
   const { data, metadata, isLoading, error, refetch } = useAlbumData(albumId);
+  const { skin } = useSkin();
 
   // Back from the lightbox (POP): restore the scroll position remembered when the image was
   // opened, once the album's content is rendered (LOGIC-17).
@@ -371,9 +374,19 @@ export function AlbumDetail({
       {/* Album metadata */}
       {album && (
         <div className="album-detail-header">
-          {!isRootAlbum && showTitle && parsedTitle && (
-            <h2 className="album-detail-title">{parsedTitle}</h2>
-          )}
+          <SkinBanner />
+          {!isRootAlbum &&
+            showTitle &&
+            parsedTitle &&
+            (skin?.logo && metadata?.skinOwned ? (
+              <img
+                className="album-detail-skin-logo"
+                src={skin.logo.image}
+                alt={skin.logo.alt ?? metadata?.albumTitle ?? 'Album'}
+              />
+            ) : (
+              <h2 className="album-detail-title">{parsedTitle}</h2>
+            ))}
           {!isRootAlbum && showDescription && album.description && (
             <p className="album-detail-description">
               {parseBBCodeDecoded(album.description.trim())}

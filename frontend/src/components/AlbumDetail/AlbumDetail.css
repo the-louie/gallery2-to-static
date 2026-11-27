@@ -201,3 +201,13 @@
   }
 
 }
+
+/* THEME-ALBUM-01: the customer skin's logo shown in place of the album title (owning album only). */
+.album-detail-skin-logo {
+  display: block;
+  max-height: 96px;
+  max-width: 100%;
+  height: auto;
+  width: auto;
+  margin: 0 0 0.5rem;
+}

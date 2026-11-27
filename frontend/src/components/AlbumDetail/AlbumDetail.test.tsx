@@ -14,6 +14,7 @@ import { AlbumDetail } from './AlbumDetail';
 import { mockChildren, mockAlbum } from '@/__mocks__/mockData';
 import * as useAlbumDataHook from '@/hooks/useAlbumData';
 import * as useFilterHook from '@/contexts/FilterContext';
+import * as contextsHook from '@/contexts';
 import { FilterProvider } from '@/contexts/FilterContext';
 import { DataLoadError } from '@/utils/dataLoader';
 import type { Album, FilterCriteria } from '@/types';
@@ -88,13 +89,21 @@ vi.mock('@/hooks/useScrollPosition', () => ({
   })),
 }));
 
+// Mock the skin context (default: no skin, so existing tests are unaffected)
+vi.mock('@/contexts', async () => {
+  const actual = await vi.importActual<typeof import('@/contexts')>('@/contexts');
+  return { ...actual, useSkin: vi.fn(() => ({ skin: null, setActiveSkin: vi.fn() })) };
+});
+
 describe('AlbumDetail', () => {
   const mockUseAlbumData = vi.mocked(useAlbumDataHook.useAlbumData);
   const mockUseFilter = vi.mocked(useFilterHook.useFilter);
+  const mockUseSkin = vi.mocked(contextsHook.useSkin);
 
   beforeEach(() => {
     vi.clearAllMocks();
     mockNavigate.mockClear();
+    mockUseSkin.mockReturnValue({ skin: null, setActiveSkin: vi.fn() });
     mockUseSiteMetadata.mockReturnValue({
       siteName: null,
       rootAlbumId: 1,
@@ -1417,6 +1426,49 @@ describe('AlbumDetail', () => {
       expect(mockNavigate).toHaveBeenCalledWith(expect.stringContaining('/image/'), { state: { fromAlbum: true } });
       expect(sessionStorage.getItem('album-scroll:/album/7')).toBe('420');
       sessionStorage.clear();
+    });
+  });
+
+  describe('Skin (THEME-ALBUM-01)', () => {
+    const glitched = {
+      skin: { name: 'glitched', displayName: 'Glitched', logo: { image: '/skins/glitched/logo.png', alt: 'Glitched' } },
+      setActiveSkin: vi.fn(),
+    };
+
+    it('shows the skin logo in place of the title on the owning album', () => {
+      mockUseSkin.mockReturnValue(glitched);
+      mockUseAlbumData.mockReturnValue({
+        data: mockChildren,
+        isLoading: false,
+        error: null,
+        metadata: {
+          albumId: 2, albumTitle: 'Glitched', albumDescription: null, albumTimestamp: null, ownerName: null,
+          breadcrumbPath: [{ id: 1, title: 'Home', path: '/' }, { id: 2, title: 'Glitched', path: '/glitched' }],
+          skin: 'glitched', skinOwned: true,
+        },
+        refetch: vi.fn(),
+      });
+      render(<AlbumDetail albumId={2} />);
+      expect(screen.getByRole('img', { name: 'Glitched' })).toHaveAttribute('src', '/skins/glitched/logo.png');
+      expect(screen.queryByRole('heading', { name: 'Glitched' })).toBeNull();
+    });
+
+    it('keeps the text title on a sub-album that only inherits the skin', () => {
+      mockUseSkin.mockReturnValue(glitched);
+      mockUseAlbumData.mockReturnValue({
+        data: mockChildren,
+        isLoading: false,
+        error: null,
+        metadata: {
+          albumId: 3, albumTitle: 'Sub Event', albumDescription: null, albumTimestamp: null, ownerName: null,
+          breadcrumbPath: [{ id: 1, title: 'Home', path: '/' }, { id: 3, title: 'Sub Event', path: '/glitched/sub' }],
+          skin: 'glitched', // inherited only — no skinOwned
+        },
+        refetch: vi.fn(),
+      });
+      render(<AlbumDetail albumId={3} />);
+      expect(screen.getByRole('heading', { name: 'Sub Event' })).toBeInTheDocument();
+      expect(screen.queryByRole('img', { name: 'Glitched' })).toBeNull();
     });
   });
 });

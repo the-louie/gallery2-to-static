@@ -146,6 +146,12 @@ export interface AlbumMetadata {
      * looked up in skins.json by the frontend. Omitted when the album has no skin.
      */
     skin?: string | null;
+    /**
+     * THEME-ALBUM-01: true when THIS album directly sets the skin (not merely inherits it). The frontend
+     * shows the skin's logo in place of the title only on the owning album, so sub-albums keep their own
+     * titles. Omitted when false.
+     */
+    skinOwned?: boolean;
 }
 
 /**

@@ -1,0 +1,1 @@
+export { SkinBanner } from './SkinBanner';
