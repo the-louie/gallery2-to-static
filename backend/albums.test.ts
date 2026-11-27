@@ -88,6 +88,15 @@ async function run(): Promise<void> {
         const dirty = db.all<{ album_id: number }>('SELECT album_id FROM dirty_albums').map((d) => d.album_id);
         assert.ok(dirty.includes(10) && dirty.includes(11), 'owner override cascades dirty to the subtree');
         assert.strictEqual((await call(kalle, 'PATCH', '/api/albums/10', { ownerOverride: '   ' })).body.ownerOverride, null, 'whitespace clears');
+
+        // skin (THEME-ALBUM-01): set on album 10 — slug validated, cascades dirty to the subtree, clears on ''
+        db.run('DELETE FROM dirty_albums');
+        const sk = await call(kalle, 'PATCH', '/api/albums/10', { skin: 'glitched' });
+        assert.deepStrictEqual([sk.status, sk.body.skin], [200, 'glitched'], 'set skin');
+        const skinDirty = db.all<{ album_id: number }>('SELECT album_id FROM dirty_albums').map((d) => d.album_id);
+        assert.ok(skinDirty.includes(10) && skinDirty.includes(11), 'skin cascades dirty to the subtree');
+        assert.strictEqual((await call(kalle, 'PATCH', '/api/albums/10', { skin: '' })).body.skin, null, 'empty clears the skin');
+        assert.strictEqual((await call(kalle, 'PATCH', '/api/albums/10', { skin: 'Bad Slug!' })).status, 400, 'invalid slug rejected');
         db.run("UPDATE items SET url_locked_at = '2026-10-26T00:00:00.000Z' WHERE id = ?", a.id);
         assert.strictEqual((await call(kalle, 'PATCH', `/api/albums/${a.id}`, { urlSegment: 'other' })).status, 409, 'locked for a user');
         assert.strictEqual((await call(admin, 'PATCH', `/api/albums/${a.id}`, { urlSegment: 'other' })).status, 409, 'admin needs force');
