@@ -1214,10 +1214,24 @@ export function Lightbox({
             dimensions ||
             formattedDate) && (
             <div className="lightbox-metadata" id="lightbox-metadata">
-              {parsedTitle && (
-                <h2 className="lightbox-title" id="lightbox-title">
-                  {parsedTitle}
-                </h2>
+              {(parsedTitle || dimensions || formattedDate) && (
+                <div className="lightbox-title-row">
+                  {parsedTitle && (
+                    <h2 className="lightbox-title" id="lightbox-title">
+                      {parsedTitle}
+                    </h2>
+                  )}
+                  {(formattedDate || dimensions) && (
+                    <span className="lightbox-details">
+                      {formattedDate && (
+                        <span className="lightbox-date">{formattedDate}</span>
+                      )}
+                      {dimensions && (
+                        <span className="lightbox-dimensions">{dimensions}</span>
+                      )}
+                    </span>
+                  )}
+                </div>
               )}
               {image.description && (
                 <p className="lightbox-description">
@@ -1229,26 +1243,26 @@ export function Lightbox({
                   {decodeHtmlEntities(image.summary.trim())}
                 </p>
               )}
-              {typeof image.ownerName === "string" &&
-                image.ownerName.trim() && (
-                  <p className="lightbox-owner">
-                    Owner: {decodeHtmlEntities(image.ownerName.trim())}
-                  </p>
-                )}
-              {typeof image.photographer === "string" &&
-                image.photographer.trim() && (
-                  <p className="lightbox-photographer">
-                    Fotograf: {decodeHtmlEntities(image.photographer.trim())}
-                  </p>
-                )}
-              <div className="lightbox-details">
-                {dimensions && (
-                  <span className="lightbox-dimensions">{dimensions}</span>
-                )}
-                {formattedDate && (
-                  <span className="lightbox-date">{formattedDate}</span>
-                )}
-              </div>
+              {((typeof image.ownerName === "string" &&
+                image.ownerName.trim()) ||
+                (typeof image.photographer === "string" &&
+                  image.photographer.trim())) && (
+                <div className="lightbox-credits">
+                  {typeof image.ownerName === "string" &&
+                    image.ownerName.trim() && (
+                      <span className="lightbox-owner">
+                        Owner: {decodeHtmlEntities(image.ownerName.trim())}
+                      </span>
+                    )}
+                  {typeof image.photographer === "string" &&
+                    image.photographer.trim() && (
+                      <span className="lightbox-photographer">
+                        Fotograf:{" "}
+                        {decodeHtmlEntities(image.photographer.trim())}
+                      </span>
+                    )}
+                </div>
+              )}
             </div>
           )}
         </div>
