@@ -15,6 +15,7 @@ import type { AlbumFile, AlbumMetadata, BreadcrumbItem, Child } from './types.ts
 import { buildPathsFromPathComponent } from './pathResolution.ts';
 import { decodeHtmlEntities } from '../shared/decodeHtmlEntities.ts';
 import { Tree, type ItemRow } from './tree.ts';
+import { pinnedRank, PINNED_ALBUM_TITLES } from '../shared/albumOrder.ts';
 import { updateMedia, type MediaOptions } from './media.ts';
 import { writeSeoFiles, type SitemapEntry } from './seo.ts';
 
@@ -119,6 +120,30 @@ export interface SearchIndexItem {
 }
 
 /** Builds one exported album's file (and its children's search entries). */
+/**
+ * PIN-01: the root album's children, ordered so newly-updated albums rise to the top. Pinned titles
+ * (Internationella, Demoparties) stay first in their fixed order; the rest are ordered by the newest day
+ * a photo was added below them (`Tree.latestUploadDay`), newest first, with same-day albums (notably the
+ * whole import-day archive) keeping their incoming order. `order` is set to the final index so the
+ * modern root list's default 'order-asc' sort matches the array order the classic list renders. Root
+ * only; also applies the root child-description truncation.
+ */
+function orderRootChildren(t: Tree, children: Child[]): Child[] {
+    const truncated = children.map((c) =>
+        c.type === 'GalleryAlbumItem' && c.description != null && c.description.trim().length > 0
+            ? { ...c, description: truncateDescriptionToWords(c.description, ROOT_ALBUM_CHILD_DESCRIPTION_MAX_WORDS) }
+            : c,
+    );
+    const isPinned = (c: Child): boolean => pinnedRank(c.title) < PINNED_ALBUM_TITLES.length;
+    const pinned = truncated.filter(isPinned);
+    const rest = truncated
+        .filter((c) => !isPinned(c))
+        .map((c, i) => ({ c, i, day: t.latestUploadDay(c.id) ?? '' }))
+        .sort((a, b) => (a.day === b.day ? a.i - b.i : a.day < b.day ? 1 : -1))
+        .map((x) => x.c);
+    return [...pinned, ...rest].map((c, i) => ({ ...c, order: i }));
+}
+
 export function buildAlbumFile(t: Tree, albumId: number, memo = new Map<number, { images: number; items: number }>()): { file: AlbumFile; search: SearchIndexItem[]; legacyPhotos: Array<[number, number]> } {
     const album = t.byId.get(albumId)!;
     const isRoot = albumId === t.rootId;
@@ -186,11 +211,7 @@ export function buildAlbumFile(t: Tree, albumId: number, memo = new Map<number, 
         };
     });
 
-    const childrenForFile = isRoot
-        ? children.map((c) => c.type === 'GalleryAlbumItem' && c.description != null && c.description.trim().length > 0
-            ? { ...c, description: truncateDescriptionToWords(c.description, ROOT_ALBUM_CHILD_DESCRIPTION_MAX_WORDS) }
-            : c)
-        : children;
+    const childrenForFile = isRoot ? orderRootChildren(t, children) : children;
 
     const breadcrumbPath: BreadcrumbItem[] = [...t.ancestors(albumId), album].map((a) => ({
         id: a.id,

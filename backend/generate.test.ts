@@ -19,6 +19,11 @@ async function readJson(p: string): Promise<any> {
     return JSON.parse(await fs.readFile(p, 'utf-8'));
 }
 
+/** PIN-01: drop the `order` field from an album file's children (root-file equivalence, see below). */
+function stripChildOrder(file: { children?: Array<Record<string, unknown>> }): void {
+    if (Array.isArray(file.children)) for (const c of file.children) delete c.order;
+}
+
 function sortKeys(v: unknown): unknown {
     if (Array.isArray(v)) return v.map(sortKeys);
     if (v && typeof v === 'object') return Object.fromEntries(Object.keys(v as object).sort().map((k) => [k, sortKeys((v as Record<string, unknown>)[k])]));
@@ -50,6 +55,10 @@ async function run(): Promise<void> {
             const a = await readJson(path.join(expected, f));
             const b = await readJson(path.join(out, f));
             if (f === 'index.json') { delete a.generatedAt; delete b.generatedAt; }
+            // PIN-01 (Sprint 21): the root album's children carry an `order` reflecting recency ordering
+            // (and their recency sort), which the legacy extractor predates. Compare the root album file
+            // modulo that field; pin01.test.ts covers the ordering itself.
+            if (f === '7.json') { stripChildOrder(a); stripChildOrder(b); }
             assert.deepStrictEqual(sortKeys(b), sortKeys(a), `${f} differs`);
         }
         const sa = await readJson(path.join(expected, 'search', 'index.json'));
@@ -60,7 +69,9 @@ async function run(): Promise<void> {
 
         // key order inside an album file is the extractor's too (byte-for-byte on the fake tree)
         for (const f of expectedFiles) {
-            if (f === 'index.json' || f === 'legacy.json') continue;
+            // 7.json: PIN-01 adds the root children's `order` field, so it is no longer byte-identical
+            // to the extractor's root file (compared structurally above instead).
+            if (f === 'index.json' || f === 'legacy.json' || f === '7.json') continue;
             assert.strictEqual(await fs.readFile(path.join(out, f), 'utf-8'), await fs.readFile(path.join(expected, f), 'utf-8'), `${f} not byte-identical`);
         }
         // album_sort 'title' (default): sub-albums alphabetically before the photos (Swedish collation, numbers in order)
@@ -126,6 +137,7 @@ async function run(): Promise<void> {
             const out2 = path.join(tmp2, 'gen');
             await generateAll(db2, out2);
             for (const f of (await fs.readdir(path.join(tmp2, 'data'))).filter((n) => /^\d+\.json$/.test(n))) {
+                if (f === '7.json') continue; // PIN-01 adds the root children's `order` field (see above)
                 assert.strictEqual(await fs.readFile(path.join(out2, f), 'utf-8'), await fs.readFile(path.join(tmp2, 'data', f), 'utf-8'), `${f} not byte-identical with derivatives`);
             }
             const l2 = await readJson(path.join(out2, '12.json'));

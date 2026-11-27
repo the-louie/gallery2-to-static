@@ -1,8 +1,8 @@
 # Sprint 21: PIN-01 (recency ordering of the root album) + per-album theme plan (THEME-ALBUM-01)
 
 **Status:** in progress (opened 2026-11-27, operator: sprint-superloop over PIN-01 + THEME-ALBUM-01)
-**Current ticket:** T-02
-**Last completed:** T-01 (PIN-01 research & design — `docs/dev-notes/PIN-01-root-recency-ordering.md`)
+**Current ticket:** T-03
+**Last completed:** T-02 (PIN-01 backend: recency ordering + `order`, tests)
 **Goal:** PIN-01 implemented + tested and ready for the operator to deploy (newly-updated albums float to the top of the root listing, both themes); and the THEME-ALBUM-01 design plan (per-album themes incl. decorative/animated album backgrounds, scoped first to a Glitched-album theme) written and handed back for operator approval. Production deploy and the Glitched-theme build are operator-gated, not done in this sprint.
 
 Scope note: only PIN-01 and THEME-ALBUM-01 (ROOTBG-01 merged into it). Everything else in TODO.md (FUTURE: BOT-01/AUTH-FUT-01/UPTIME-01, and the P0–P3 review rows) is out of scope. Sprint 20 (go-live) is historical. Commits: "The Louie <github@louie.se>", no Claude attribution. Gates every ticket: backend `npm test`, frontend `npm run test:run`, ESLint `--max-warnings 0`, typecheck.
@@ -10,7 +10,7 @@ Scope note: only PIN-01 and THEME-ALBUM-01 (ROOTBG-01 merged into it). Everythin
 | # | Ticket | Backlog | Est | Deps | Status | Acceptance / Notes |
 |---|---|---|---|---|---|---|
 | T-01 | PIN-01 research & design | PIN-01 | 2h | – | done | Find where the root-album child order is decided today (generate emit vs frontend sort) for both the classic `MatrixAlbumList` and modern `HomePage` root list; define the recency signal (recommend: each root child's newest descendant-photo date, emitted by generate; newest-first; stable fallback to current order for albums with no datable content). Output: a short dev-note; decision recorded. |
-| T-02 | PIN-01 backend: emit recency signal | PIN-01 | 3h | T-01 | todo | `generate` computes & emits a per-root-child "latest content" date (max descendant photo date) into the root album data the listings read; no change to other albums. Backend test in the generate/tree suite (recency computed; album with no datable children sorts stable/last). Gates green. |
+| T-02 | PIN-01 backend: emit recency signal | PIN-01 | 3h | T-01 | done | `generate` computes & emits a per-root-child "latest content" date (max descendant photo date) into the root album data the listings read; no change to other albums. Backend test in the generate/tree suite (recency computed; album with no datable children sorts stable/last). Gates green. |
 | T-03 | PIN-01 frontend: order root lists by recency | PIN-01 | 3h | T-02 | todo | Classic `MatrixAlbumList` and modern `HomePage` root list render newest-updated first using the emitted signal; stable tie-break = existing order; order-only, no layout/markup change. Frontend tests for the ordering + tie-break. Gates green. |
 | T-04 | PIN-01 deploy | PIN-01 | 1h | T-02, T-03 + operator word | decision: | OPERATOR-TRIGGERED (visible change). Build+swap frontend, sync backend `generate`/`tree`, run `generate.ts --all --no-images --db /mnt/storage/lanbilder-app/db/gallery.sqlite`, verify root order at edge. Hand back for the operator's go; do not deploy autonomously. |
 | T-05 | THEME-ALBUM-01 research: existing theme system | THEME-ALBUM-01 | 2h | – | todo | Document `THEME_REGISTRY` (`config/themes.ts`), `album-themes.json` per-album overrides, `data-theme` application, how themes cascade to album/photo pages, interaction with the visitor's theme choice + dropdown, and where theme CSS/assets live + how they deploy. Output: a dev-note capabilities/limits map. |

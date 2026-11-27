@@ -45,6 +45,7 @@ export interface ItemRow {
     path_component: string;
     url_segment: string;
     event_at: number | null;
+    created_at: string | null;
     width: number | null;
     height: number | null;
     thumb_width: number | null;
@@ -126,6 +127,26 @@ export class Tree {
     kids(id: number): ItemRow[] { return this.children.get(id) ?? []; }
     /** Visible photos and exported sub-albums, in order: what the album's file lists. */
     listed(id: number): ItemRow[] { return this.kids(id).filter((c) => c.type === 'photo' || (c.path_component !== '' && this.exported.has(c.id))); }
+
+    /**
+     * PIN-01: the most recent day (YYYY-MM-DD) a photo was added anywhere under this album, or null if
+     * it has no listed photos. `created_at` is the upload/import time (the archive all shares the
+     * migration day; later uploads carry a newer day), so this is the "newly updated" signal for
+     * ordering the root album. Day-truncated on purpose: it collapses per-photo import-second noise so
+     * same-day albums tie and keep their existing order. Memoised across the run.
+     */
+    latestUploadDay(id: number): string | null {
+        const hit = this.latestUploadMemo.get(id);
+        if (hit !== undefined) return hit;
+        let max: string | null = null;
+        for (const c of this.listed(id)) {
+            const d = c.type === 'photo' ? (c.created_at ? c.created_at.slice(0, 10) : null) : this.latestUploadDay(c.id);
+            if (d !== null && (max === null || d > max)) max = d;
+        }
+        this.latestUploadMemo.set(id, max);
+        return max;
+    }
+    private readonly latestUploadMemo = new Map<number, string | null>();
     /**
      * The owner shown for an item: the nearest non-empty `owner_override` on the item itself or an
      * ancestor, else the item's account owner. A photo's own override wins (OWNER-02, bulk-settable),
