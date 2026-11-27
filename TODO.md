@@ -14,12 +14,11 @@ The reported test failures (214/1249) could **not** be reproduced — see TEST-0
 
 In priority order, as the operator set them:
 
-1. **PHOTOG-01: per-photo photographer field (in progress).** Glitched requires the photographer's
-   name shown on each image. New nullable `photographer` column; admin can edit it on one photo and
-   **in bulk via multi-select**; shown on the public photo page ("Fotograf:") and in the thumbnail
-   caption below the date, only when set. Was put in the description by hand before; that text is left
-   as-is. Backend (migration 005, types, generate, admin API incl. bulk `PATCH /api/photos`) done;
-   admin UI multi-select + public display in progress.
+1. ~~**PHOTOG-01: per-photo photographer field**~~ — **DONE** (commit `0b26303`). Glitched requires the
+   photographer's name shown on each image. Nullable `photographer` column (migration 005); admin edits
+   it on one photo and **in bulk via multi-select** (`PATCH /api/photos`, PhotoGrid/PhotoCard); shown on
+   the public photo page ("Fotograf:") and the thumbnail caption below the date, only when set. Verified
+   live in admin + frontend Lightbox/MatrixPhoto.
 1b. ~~**OWNER-01: per-album free-text owner override**~~ — **DONE 2026-11-26** (Sprint 1 of the superloop).
    Nullable `owner_override` on albums (migration 006, recreates the dirty trigger). Effective owner
    resolved at generation (`Tree.effectiveOwner`: nearest ancestor-or-self album override, else the
@@ -124,19 +123,19 @@ In priority order, as the operator set them:
    own theme choice (classic/modern) and the theme dropdown; where the CSS/assets live and how they
    deploy; and an admin story for assigning a theme to an album. Produce the plan, review with the
    operator, then scope the Glitched theme as the first implementation.
-
-7. **ROOTBG-01: decorative / animated backgrounds behind select root albums (todo, 2026-11-27).** Like
-   Discord's purchasable username "nameplates" (some animated) — the operator wants select albums in the
-   root listing to carry a decorative, optionally animated background behind their entry so they stand
-   out. Reference example (animated GIF of several styles, Discord nameplates):
+   **Includes ROOTBG (decorative / animated backgrounds behind select root albums, merged in 2026-11-27):**
+   like Discord's purchasable username "nameplates" (some animated) — select albums in the root listing
+   carry a decorative, optionally animated background behind their entry so they stand out. Reference
+   (animated GIF of Discord nameplate styles):
    `https://cdn.prod.website-files.com/5f9072399b2640f14d6a2bf4/68016dd5f5b34dc0921d3aac_AD_4nXc_ObfuLYjz97qMQ6gXMA79-FDcHkXUxDnawzsHWaNO8kxAXViQgghd1xAVqwVK-I_kgXP6qrqFoF7aQjG1r3ID4vymyoxqajH7HEDC4J1VxgWs7a5ZFhYtCQZpS8BvkRFx_AjR2Q.gif`.
-   Plan-first. Open questions: which albums get one and how it's assigned (admin flag/field, maybe tied
-   to the customer like Glitched); a catalogue of backgrounds (static + animated) vs per-album custom
-   art; asset format/size and performance (animated backgrounds behind list rows — prefer CSS/APNG/WebP
-   over heavy GIF, respect `prefers-reduced-motion`); how it renders in both root listings (classic 2013
-   `MatrixAlbumList` rows vs modern `HomePage` cards) without breaking layout/legibility; where assets
-   live and deploy. Related: overlaps [[THEME-ALBUM-01]] (per-album visual customization) and PIN-01
-   (making select root albums prominent) — consider designing them together.
+   The per-album theme plan must cover these backgrounds too: a catalogue (static + animated) vs per-album
+   custom art, asset format/size + performance (prefer CSS/APNG/WebP over heavy GIF, respect
+   `prefers-reduced-motion`), and how they render in both root listings (classic 2013 `MatrixAlbumList`
+   rows vs modern `HomePage` cards) without breaking layout/legibility.
+
+7. ~~**ROOTBG-01: decorative / animated backgrounds behind select root albums**~~ — **MERGED into
+   THEME-ALBUM-01** (operator 2026-11-27): the Discord-nameplate-style decorative/animated album
+   backgrounds are now a sub-goal of the per-album theme work above, not a separate item.
 
 ---
 

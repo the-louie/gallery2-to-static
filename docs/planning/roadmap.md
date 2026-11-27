@@ -4,9 +4,9 @@ Backlog: `TODO.md` (repo root). Sprints are scope-boxed (~20–40h, tickets 1–
 
 **After every sprint (operator, 2026-10-25):** prune `TODO.md` and regenerate `TODO-summarized.md`: `python3 docs/planning/prune_todo.py . "Sprint NN"` moves closed (~~struck~~) rows, with their proof, to `docs/planning/done.md`.
 
-**Active sprint:** [Sprint 20](./sprints/sprint-20.md) — in progress (go-live rehearsal and cutover).
-**Current ticket:** [Sprint 20 T-04](./sprints/sprint-20.md) (`in-progress` — Cutover runbook)
-**Last completed:** Sprint 20 T-03 (commit `907cbee`).
+**Active sprint:** [Sprint 21](./sprints/sprint-21.md) — in progress (PIN-01 recency ordering + THEME-ALBUM-01 design plan). Site is already live; Sprint 20 (go-live) is historical, its leftover T-06/T-08 are operator/hosting cleanup parked for a quiet day.
+**Current ticket:** [Sprint 21 T-01](./sprints/sprint-21.md) (`todo` — PIN-01 research & design)
+**Last completed:** Sprint 20 T-09 (commit `0c42f7b`); recent operator-request features landed on master (PHOTOG-01 `0b26303`, OWNER-01 `d172c97`, HILITE-01 `634c33f`, GRID-01 `bb3cebe`, OWNER-02/UX-01 `e5a82f8`, ROOTCAUSE-01 `f3d2169`, VIEW-01/02 `a82c8b4`/`51da287`).
 
 | Sprint | Goal |
 |---|---|
