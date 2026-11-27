@@ -205,13 +205,13 @@
 /* THEME-ALBUM-01: the customer skin's logo shown in place of the album title (owning album only). */
 .album-detail-skin-logo {
   display: block;
-  /* the header is a column flex (align-items: stretch); keep the logo at its true aspect ratio
-     instead of being stretched to the full width. */
+  /* The header is a column flex (align-items: stretch); align-self keeps the logo from being stretched
+     to full width. max-height + max-width + auto scale it to fit while preserving its aspect ratio.
+     (object-fit must NOT be set here — with these constraints it compresses the logo in narrow columns.) */
   align-self: flex-start;
   max-height: 96px;
   max-width: 100%;
   height: auto;
   width: auto;
-  object-fit: contain;
   margin: 0 0 0.5rem;
 }

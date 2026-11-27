@@ -248,18 +248,24 @@
   }
 }
 
-/* FEATURED-01: the "Featured" section at the top of the classic root album list, separated from the
-   rest by a 1px rule matching the breadcrumb nav bar (.gsNavBar / .gcBorder1: 1px solid #ccc). */
-.gsFeatured {
-  margin-bottom: 18px;
-  padding-bottom: 18px;
-  border-bottom: 1px solid #ccc;
+/* FEATURED-01: the "Featured" group at the top of the classic root album list. It lives in the SAME
+   table as the main list so the columns (thumbnail, title, sub-album tree) line up. A 1px rule —
+   matching the breadcrumb nav bar (.gsNavBar / .gcBorder1: 1px solid #ccc) — plus an ~18px gap row
+   separates it from the rest. */
+.g2-matrix .gsFeaturedHead td {
+  border: 0;
+  padding: 0.4em 0 0.3em;
 }
 .gsFeaturedTitle {
   font-size: 13px;
   font-weight: bold;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  margin: 0 0 6px;
   color: #6b8cb7;
+}
+.g2-matrix .gsFeaturedSep td {
+  border: 0;
+  border-bottom: 1px solid #ccc;
+  height: 18px;
+  padding: 0;
 }

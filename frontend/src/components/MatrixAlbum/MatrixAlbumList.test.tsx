@@ -57,20 +57,17 @@ describe('MatrixAlbumList (the classic root, S13 T-09 / S14 T-01)', () => {
     expect(titles).toEqual(['Album: Zeta', 'Album: Alpha', 'Album: Mid']);
   });
 
-  it('FEATURED-01: shows a Featured section above the main list AND keeps featured in the main list', () => {
+  it('FEATURED-01: Featured group above the full list, in ONE table so the columns line up', () => {
     const mk = (id: number, title: string, featured: boolean): Child =>
       ({ id, type: 'GalleryAlbumItem', hasChildren: false, title, path: `/${title.toLowerCase()}`, featured }) as unknown as Child;
     render(<MatrixAlbumList albumPath="/" items={[mk(1, 'Alpha', false), mk(2, 'Glitched', true), mk(3, 'Beta', false)]} />);
 
-    const section = document.querySelector('.gsFeatured');
-    expect(section).not.toBeNull();
-    expect(section!.querySelector('.gsFeaturedTitle')?.textContent).toBe('Featured');
-    expect(Array.from(section!.querySelectorAll('.giTitle')).map((e) => e.textContent)).toEqual(['Album: Glitched']);
-
-    // the main table still lists every album, including the featured one, in its normal spot
-    const tables = document.querySelectorAll('table.gsAlbumList');
-    const mainTitles = Array.from(tables[tables.length - 1].querySelectorAll('.giTitle')).map((e) => e.textContent);
-    expect(mainTitles).toEqual(['Album: Alpha', 'Album: Glitched', 'Album: Beta']);
+    expect(document.querySelector('.gsFeaturedTitle')?.textContent).toBe('Featured');
+    // a single table: featured rows and main rows share column widths, so they align
+    expect(document.querySelectorAll('table.gsAlbumList')).toHaveLength(1);
+    // the featured copy of Glitched first, then the full list (Alpha, Glitched, Beta)
+    const titles = Array.from(document.querySelectorAll('.giTitle')).map((e) => e.textContent);
+    expect(titles).toEqual(['Album: Glitched', 'Album: Alpha', 'Album: Glitched', 'Album: Beta']);
   });
 
   it('an album without sub-albums keeps an empty tree cell; no pager inside the list', () => {

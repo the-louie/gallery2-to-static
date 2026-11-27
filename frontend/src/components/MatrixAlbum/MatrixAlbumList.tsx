@@ -92,25 +92,33 @@ function AlbumRow({ item, albumPath, subalbums }: { item: Child; albumPath: stri
 export function MatrixAlbumList({ albumPath, items }: MatrixAlbumListProps) {
   const albumIds = items.filter((c) => c.type === 'GalleryAlbumItem' && c.hasChildren !== false).map((c) => c.id);
   const { subalbumsMap } = useSubalbumsMap(albumIds);
-  // FEATURED-01: featured albums render in a labelled section above the main list (root listing only,
-  // since only root children carry the flag) AND stay in their normal place in the main list below.
+  // FEATURED-01: featured albums render in a labelled group at the top AND stay in their normal place
+  // in the full list below (root listing only, since only root children carry the flag). Both groups
+  // live in ONE table so their columns — thumbnail, title, sub-album tree — line up.
   const featured = items.filter((c) => c.featured);
-  const rows = (list: Child[]) =>
+  const rows = (list: Child[], keyPrefix = '') =>
     list.map((item) => (
-      <AlbumRow key={item.id} item={item} albumPath={albumPath} subalbums={subalbumsMap.get(item.id)} />
+      <AlbumRow key={keyPrefix + item.id} item={item} albumPath={albumPath} subalbums={subalbumsMap.get(item.id)} />
     ));
   return (
     <div className="gbBlock">
-      {featured.length > 0 && (
-        <div className="gsFeatured">
-          <h3 className="gsFeaturedTitle">Featured</h3>
-          <table className="gsThumbMatrix gsAlbumList">
-            <tbody>{rows(featured)}</tbody>
-          </table>
-        </div>
-      )}
       <table className="gsThumbMatrix gsAlbumList">
-        <tbody>{rows(items)}</tbody>
+        <tbody>
+          {featured.length > 0 && (
+            <>
+              <tr className="gsFeaturedHead">
+                <td colSpan={3}>
+                  <span className="gsFeaturedTitle">Featured</span>
+                </td>
+              </tr>
+              {rows(featured, 'featured-')}
+              <tr className="gsFeaturedSep" aria-hidden="true">
+                <td colSpan={3} />
+              </tr>
+            </>
+          )}
+          {rows(items)}
+        </tbody>
       </table>
     </div>
   );
