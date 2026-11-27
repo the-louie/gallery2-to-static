@@ -47,6 +47,16 @@ describe('MatrixAlbumList (the classic root, S13 T-09 / S14 T-01)', () => {
     expect(links[0]).toHaveAttribute('href', '/internationella/hackers_at_large_2001/');
   });
 
+  it('PIN-01: renders rows in the given array order (the classic list does not re-sort)', () => {
+    // generate.ts emits the root children already in recency order; the classic list must render that
+    // array order as-is so newly-updated albums stay at the top.
+    const mk = (id: number, title: string): Child =>
+      ({ id, type: 'GalleryAlbumItem', hasChildren: false, title, path: `/${title.toLowerCase()}` }) as unknown as Child;
+    render(<MatrixAlbumList albumPath="/" items={[mk(1, 'Zeta'), mk(2, 'Alpha'), mk(3, 'Mid')]} />);
+    const titles = Array.from(document.querySelectorAll('table.gsAlbumList .giTitle')).map((e) => e.textContent);
+    expect(titles).toEqual(['Album: Zeta', 'Album: Alpha', 'Album: Mid']);
+  });
+
   it('an album without sub-albums keeps an empty tree cell; no pager inside the list', () => {
     render(<MatrixAlbumList albumPath="/" items={[skogslan]} />);
     const tree = document.querySelector('td.tree')!;

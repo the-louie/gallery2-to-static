@@ -8,8 +8,8 @@ import { render, screen } from '@/test-utils';
 import userEvent from '@testing-library/user-event';
 import { RootAlbumListView } from './RootAlbumListView';
 import { FilterProvider } from '@/contexts/FilterContext';
-import { mockAlbums } from '@/__mocks__/mockData';
-import type { Child } from '@/types';
+import { mockAlbums, mockAlbum } from '@/__mocks__/mockData';
+import type { Child, Album } from '@/types';
 import * as useAlbumDataHook from '@/hooks/useAlbumData';
 import * as useSubalbumsMapHook from '@/hooks/useSubalbumsMap';
 
@@ -98,6 +98,32 @@ describe('RootAlbumListView', () => {
     expect(screen.getByRole('region', { name: /root albums/i })).toBeInTheDocument();
     expect(screen.getByText('Test Album')).toBeInTheDocument();
     expect(screen.getByText('Parent Album')).toBeInTheDocument();
+  });
+
+  it('PIN-01: renders root albums by the backend `order` (recency) on the default sort', () => {
+    // generate.ts sets each root child's `order` to its recency rank (newest upload first). The modern
+    // list's default 'order-asc' must therefore honour it regardless of the array order it is given.
+    const mk = (id: number, title: string, order: number): Album => ({
+      ...mockAlbum,
+      id,
+      title,
+      path: `/${title.toLowerCase()}`,
+      hasChildren: false,
+      order,
+    });
+    mockUseAlbumData.mockReturnValue({
+      data: [mk(1, 'Alpha', 2), mk(2, 'Beta', 0), mk(3, 'Gamma', 1)] as Child[],
+      metadata: null,
+      isLoading: false,
+      error: null,
+      refetch: vi.fn(),
+    });
+
+    const { container } = renderWithProviders(<RootAlbumListView albumId={7} />);
+    const titles = Array.from(container.querySelectorAll('[id^="root-album-title-"]')).map(
+      (el) => el.textContent,
+    );
+    expect(titles).toEqual(['Beta', 'Gamma', 'Alpha']);
   });
 
   it('applies filter and sort via context', () => {
