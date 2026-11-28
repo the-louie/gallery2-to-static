@@ -40,6 +40,20 @@ describe('useLocalStorage', () => {
     expect(JSON.parse(localStorage.getItem('testKey')!)).toBe('newValue');
   });
 
+  it('syncs two instances of the same key within the same tab', () => {
+    // The native 'storage' event only fires in other tabs; a custom same-tab event must keep two
+    // hook instances (e.g. the header sort dropdown and the grid) in sync.
+    const a = renderHook(() => useLocalStorage('sameKey', 'init'));
+    const b = renderHook(() => useLocalStorage('sameKey', 'init'));
+
+    act(() => {
+      a.result.current[1]('fromA');
+    });
+
+    expect(a.result.current[0]).toBe('fromA');
+    expect(b.result.current[0]).toBe('fromA');
+  });
+
   it('updates value with function', () => {
     const { result } = renderHook(() => useLocalStorage('counter', 0));
 

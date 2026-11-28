@@ -42,7 +42,19 @@
  * ```
  */
 
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect } from "react";
+
+/**
+ * Same-tab sync event. The native `storage` event fires only in OTHER tabs, so two hook instances
+ * sharing a key in the same document would drift apart. Each write dispatches this so every instance
+ * of that key in this tab updates too.
+ */
+const LOCAL_STORAGE_SYNC_EVENT = "app:local-storage-sync";
+
+interface LocalStorageSyncDetail {
+  key: string;
+  value: unknown;
+}
 
 /**
  * Check if localStorage is available and working
@@ -50,7 +62,7 @@ import { useState, useCallback, useEffect } from 'react';
  */
 function isLocalStorageAvailable(): boolean {
   try {
-    const testKey = '__localStorage_test__';
+    const testKey = "__localStorage_test__";
     window.localStorage.setItem(testKey, testKey);
     window.localStorage.removeItem(testKey);
     return true;
@@ -75,7 +87,7 @@ function getErrorType(error: unknown): string {
   if (error instanceof DOMException) {
     return error.name;
   }
-  return 'UNKNOWN_ERROR';
+  return "UNKNOWN_ERROR";
 }
 
 /**
@@ -105,7 +117,9 @@ export function useLocalStorage<T>(
     // Return initial value if localStorage is not available
     if (!isLocalStorageAvailable()) {
       if (import.meta.env.DEV) {
-        console.warn(`localStorage is not available. Using initial value for key "${key}".`);
+        console.warn(
+          `localStorage is not available. Using initial value for key "${key}".`
+        );
       }
       return initialValue;
     }
@@ -148,6 +162,17 @@ export function useLocalStorage<T>(
         // Save state first (optimistic update)
         setStoredValue(valueToStore);
 
+        // Notify other instances of this key in the SAME tab (the native 'storage' event does not).
+        try {
+          window.dispatchEvent(
+            new CustomEvent<LocalStorageSyncDetail>(LOCAL_STORAGE_SYNC_EVENT, {
+              detail: { key, value: valueToStore },
+            })
+          );
+        } catch {
+          // CustomEvent unavailable (very old/SSR env): same-tab sync is best-effort.
+        }
+
         // Save to localStorage if available
         if (isLocalStorageAvailable()) {
           try {
@@ -156,7 +181,7 @@ export function useLocalStorage<T>(
             const errorType = getErrorType(storageError);
 
             // Handle quota exceeded error
-            if (errorType === 'QuotaExceededError') {
+            if (errorType === "QuotaExceededError") {
               if (import.meta.env.DEV) {
                 console.warn(
                   `localStorage quota exceeded for key "${key}". Value will not be persisted.`
@@ -168,7 +193,7 @@ export function useLocalStorage<T>(
             }
 
             // Handle security error (private browsing)
-            if (errorType === 'SecurityError') {
+            if (errorType === "SecurityError") {
               if (import.meta.env.DEV) {
                 console.warn(
                   `localStorage access denied for key "${key}" (likely private browsing mode). Value will not be persisted.`
@@ -182,7 +207,9 @@ export function useLocalStorage<T>(
             if (import.meta.env.DEV) {
               console.warn(
                 `Error setting localStorage key "${key}" (${errorType}):`,
-                storageError instanceof Error ? storageError.message : storageError
+                storageError instanceof Error
+                  ? storageError.message
+                  : storageError
               );
             }
           }
@@ -213,7 +240,10 @@ export function useLocalStorage<T>(
           setStoredValue(JSON.parse(event.newValue) as T);
         } catch (error) {
           if (import.meta.env.DEV) {
-            console.warn(`Error parsing storage event for key "${key}":`, error);
+            console.warn(
+              `Error parsing storage event for key "${key}":`,
+              error
+            );
           }
         }
       } else if (event.key === key && event.newValue === null) {
@@ -222,12 +252,26 @@ export function useLocalStorage<T>(
       }
     };
 
-    window.addEventListener('storage', handleStorageChange);
+    window.addEventListener("storage", handleStorageChange);
 
     return () => {
-      window.removeEventListener('storage', handleStorageChange);
+      window.removeEventListener("storage", handleStorageChange);
     };
   }, [key, initialValue]);
+
+  // Same-tab sync: another instance of this key wrote a new value (see LOCAL_STORAGE_SYNC_EVENT).
+  useEffect(() => {
+    const handleSameTab = (event: Event) => {
+      const detail = (event as CustomEvent<LocalStorageSyncDetail>).detail;
+      if (detail && detail.key === key) {
+        setStoredValue(detail.value as T);
+      }
+    };
+    window.addEventListener(LOCAL_STORAGE_SYNC_EVENT, handleSameTab);
+    return () => {
+      window.removeEventListener(LOCAL_STORAGE_SYNC_EVENT, handleSameTab);
+    };
+  }, [key]);
 
   return [storedValue, setValue];
 }
