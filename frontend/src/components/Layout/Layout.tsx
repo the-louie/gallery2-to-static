@@ -1,17 +1,18 @@
-import React, { useCallback, useEffect, useRef } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { ThemeDropdown } from '../ThemeDropdown';
-import { MatrixFrame } from '../MatrixFrame';
-import { getImageCache } from '@/utils/imageCache';
-import { getViewKey } from '@/utils/viewKey';
-import { SearchBar } from '../SearchBar';
-import { SortDropdown } from '../SortDropdown';
-import { useTheme } from '@/contexts/ThemeContext';
-import { useViewBeacon } from '@/hooks/useViewBeacon';
-import { useSiteMetadata } from '@/hooks/useSiteMetadata';
-import { parseBBCodeDecoded } from '@/utils/bbcode';
-import { useSort } from '@/hooks/useSort';
-import './Layout.css';
+import React, { useCallback, useEffect, useRef } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { ThemeDropdown } from "../ThemeDropdown";
+import { MatrixFrame } from "../MatrixFrame";
+import { getImageCache } from "@/utils/imageCache";
+import { getViewKey } from "@/utils/viewKey";
+import { SearchBar } from "../SearchBar";
+import { SortDropdown } from "../SortDropdown";
+import { useTheme } from "@/contexts/ThemeContext";
+import { useViewBeacon } from "@/hooks/useViewBeacon";
+import { useSiteMetadata } from "@/hooks/useSiteMetadata";
+import { parseBBCodeDecoded } from "@/utils/bbcode";
+import { useSort } from "@/hooks/useSort";
+import { useSortControl } from "@/contexts/SortControlContext";
+import "./Layout.css";
 
 /**
  * Props for the Layout component
@@ -47,7 +48,10 @@ export function Layout({ children, className }: LayoutProps) {
   const { siteName, siteDescription } = useSiteMetadata();
   const { isClassic } = useTheme();
   useViewBeacon(); // counts the album/photo view in every theme (S15 T-09)
-  const { option: sortOption, setOption: setSortOption } = useSort('albums');
+  const { option: sortOption, setOption: setSortOption } = useSort("albums");
+  // The album reorder dropdown only shows where a page opted it in (an album with photos). The root
+  // list and album-only (sub-albums only) pages render no reorder control.
+  const { albumSortVisible } = useSortControl();
   const location = useLocation();
   const isInitialMountRef = useRef(true);
 
@@ -63,14 +67,17 @@ export function Layout({ children, className }: LayoutProps) {
     getImageCache().clear();
   }, [viewKey]);
 
-  const handleSkipClick = useCallback((e: React.MouseEvent<HTMLAnchorElement>) => {
-    e.preventDefault();
-    const mainContent = document.getElementById('main-content');
-    if (mainContent) {
-      mainContent.focus();
-      mainContent.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  }, []);
+  const handleSkipClick = useCallback(
+    (e: React.MouseEvent<HTMLAnchorElement>) => {
+      e.preventDefault();
+      const mainContent = document.getElementById("main-content");
+      if (mainContent) {
+        mainContent.focus();
+        mainContent.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    },
+    []
+  );
 
   // Update document title
   useEffect(() => {
@@ -93,7 +100,13 @@ export function Layout({ children, className }: LayoutProps) {
   // Classic theme: Gallery 2's Matrix frame, no app header or footer (THEME-01)
   if (isClassic) {
     return (
-      <div className={className ? `layout layout-matrix ${className}` : 'layout layout-matrix'}>
+      <div
+        className={
+          className
+            ? `layout layout-matrix ${className}`
+            : "layout layout-matrix"
+        }
+      >
         {skipLink}
         <MatrixFrame>{children}</MatrixFrame>
       </div>
@@ -101,13 +114,19 @@ export function Layout({ children, className }: LayoutProps) {
   }
 
   return (
-    <div className={className ? `layout ${className}` : 'layout'}>
+    <div className={className ? `layout ${className}` : "layout"}>
       {skipLink}
       <header className="layout-header">
         <div className="layout-header-content">
           <div className="layout-header-branding">
-            <Link to="/" className="layout-title-link" aria-label="Go to home page">
-              <h1 className="layout-title">{siteName || 'Gallery 2 to Static'}</h1>
+            <Link
+              to="/"
+              className="layout-title-link"
+              aria-label="Go to home page"
+            >
+              <h1 className="layout-title">
+                {siteName || "Gallery 2 to Static"}
+              </h1>
             </Link>
             {siteDescription?.trim() && (
               <p className="layout-header-description">
@@ -119,10 +138,12 @@ export function Layout({ children, className }: LayoutProps) {
             <SearchBar />
             <div className="layout-header-dropdowns">
               <ThemeDropdown />
-              <SortDropdown
-                currentOption={sortOption}
-                onOptionChange={setSortOption}
-              />
+              {albumSortVisible && (
+                <SortDropdown
+                  currentOption={sortOption}
+                  onOptionChange={setSortOption}
+                />
+              )}
             </div>
           </div>
         </div>

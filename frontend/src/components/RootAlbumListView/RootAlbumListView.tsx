@@ -9,21 +9,20 @@
  * @module frontend/src/components/RootAlbumListView
  */
 
-import { useMemo, useCallback, useEffect } from 'react';
-import { ErrorBoundary } from '@/components/ErrorBoundary';
-import { useAlbumData } from '@/hooks/useAlbumData';
-import { useSort } from '@/hooks/useSort';
-import { useFilter } from '@/contexts/FilterContext';
-import { useScrollPosition } from '@/hooks/useScrollPosition';
-import { applyFilters } from '@/utils/filterUtils';
-import { sortItems } from '@/utils/sorting';
-import { useSubalbumsMap } from '@/hooks/useSubalbumsMap';
-import { AlbumGridSkeleton } from '@/components/AlbumGrid/AlbumGridSkeleton';
-import { AlbumGridEmpty } from '@/components/AlbumGrid/AlbumGridEmpty';
-import { RootAlbumListBlock } from '@/components/RootAlbumListBlock';
-import type { Album, Child } from '@/types';
-import { isAlbum } from '@/types';
-import './RootAlbumListView.css';
+import { useMemo, useCallback, useEffect } from "react";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
+import { useAlbumData } from "@/hooks/useAlbumData";
+import { useFilter } from "@/contexts/FilterContext";
+import { useScrollPosition } from "@/hooks/useScrollPosition";
+import { applyFilters } from "@/utils/filterUtils";
+import { sortItems } from "@/utils/sorting";
+import { useSubalbumsMap } from "@/hooks/useSubalbumsMap";
+import { AlbumGridSkeleton } from "@/components/AlbumGrid/AlbumGridSkeleton";
+import { AlbumGridEmpty } from "@/components/AlbumGrid/AlbumGridEmpty";
+import { RootAlbumListBlock } from "@/components/RootAlbumListBlock";
+import type { Album, Child } from "@/types";
+import { isAlbum } from "@/types";
+import "./RootAlbumListView.css";
 
 export interface RootAlbumListViewProps {
   /** Root album ID (from findRootAlbumId). */
@@ -47,16 +46,17 @@ export function RootAlbumListView({
 }: RootAlbumListViewProps) {
   const { data, isLoading, error, refetch } = useAlbumData(albumId);
   const { criteria } = useFilter();
-  const { option: sortOption } = useSort('albums');
 
   const albums = useMemo(() => {
     if (!data) return [];
     const all = data.filter(isAlbum) as Album[];
     if (all.length === 0) return all;
     const filtered = applyFilters(all as Child[], criteria);
-    const sorted = sortItems(filtered.filter(isAlbum) as Album[], sortOption);
+    // The root list is always alphabetical (A→Z); there is no reorder control. Featured albums
+    // appear in the Featured section AND here in their normal alphabetical place.
+    const sorted = sortItems(filtered.filter(isAlbum) as Album[], "name-asc");
     return sorted;
-  }, [data, criteria, sortOption]);
+  }, [data, criteria]);
 
   // FEATURED-01: albums flagged featured ALSO render in a distinct section at the very top (they still
   // appear in their normal place in the main list below).
@@ -64,10 +64,11 @@ export function RootAlbumListView({
 
   const subalbumIds = useMemo(
     () => albums.filter((a) => a.hasChildren).map((a) => a.id),
-    [albums],
+    [albums]
   );
-  const { subalbumsMap, isLoading: subalbumsLoading } = useSubalbumsMap(subalbumIds);
-  const { saveScrollPosition } = useScrollPosition(albumId, 'root-album-list');
+  const { subalbumsMap, isLoading: subalbumsLoading } =
+    useSubalbumsMap(subalbumIds);
+  const { saveScrollPosition } = useScrollPosition(albumId, "root-album-list");
 
   const handleRetry = useCallback(() => {
     refetch();
@@ -75,8 +76,8 @@ export function RootAlbumListView({
 
   useEffect(() => {
     const onScroll = () => saveScrollPosition(window.scrollY);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, [saveScrollPosition]);
 
   if (isLoading) {
@@ -91,12 +92,20 @@ export function RootAlbumListView({
     return (
       <ErrorBoundary>
         <div
-          className={className ? `root-album-list-error ${className}` : 'root-album-list-error'}
+          className={
+            className
+              ? `root-album-list-error ${className}`
+              : "root-album-list-error"
+          }
           role="alert"
           aria-live="assertive"
         >
           <p>Error loading albums: {error.message}</p>
-          <button type="button" onClick={handleRetry} aria-label="Retry loading albums">
+          <button
+            type="button"
+            onClick={handleRetry}
+            aria-label="Retry loading albums"
+          >
             Retry
           </button>
         </div>
@@ -115,7 +124,11 @@ export function RootAlbumListView({
   return (
     <ErrorBoundary>
       <div
-        className={className ? `root-album-list-view ${className}` : 'root-album-list-view'}
+        className={
+          className
+            ? `root-album-list-view ${className}`
+            : "root-album-list-view"
+        }
         role="region"
         aria-label="Root albums"
         aria-busy={subalbumsLoading}

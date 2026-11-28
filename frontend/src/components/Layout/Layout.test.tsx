@@ -37,6 +37,10 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, userEvent } from "@/test-utils";
 import { Layout } from "./Layout";
+import {
+  SortControlProvider,
+  useShowAlbumSort,
+} from "@/contexts/SortControlContext";
 import App from "@/App";
 import {
   loadIndex,
@@ -420,23 +424,43 @@ describe("Layout Theme Dropdown", () => {
 });
 
 describe("Layout Sort Dropdown", () => {
-  it("renders sort dropdown in header", () => {
+  // A page opts the header album reorder dropdown in (an album with photos).
+  function OptInSort() {
+    useShowAlbumSort(true);
+    return null;
+  }
+  function renderWithSort() {
+    return render(
+      <SortControlProvider>
+        <Layout>
+          <OptInSort />
+          <div>Content</div>
+        </Layout>
+      </SortControlProvider>
+    );
+  }
+
+  it("hides the sort dropdown by default (root and no-image pages opt out)", () => {
     render(
       <Layout>
         <div>Content</div>
       </Layout>
     );
 
+    expect(
+      screen.queryByRole("combobox", { name: /sort by/i })
+    ).not.toBeInTheDocument();
+  });
+
+  it("renders sort dropdown in header when a page opts it in", () => {
+    renderWithSort();
+
     const sortDropdown = screen.getByRole("combobox", { name: /sort by/i });
     expect(sortDropdown).toBeInTheDocument();
   });
 
   it("sort dropdown is in header actions area", () => {
-    const { container } = render(
-      <Layout>
-        <div>Content</div>
-      </Layout>
-    );
+    const { container } = renderWithSort();
 
     const headerActions = container.querySelector(".layout-header-actions");
     expect(headerActions).toBeInTheDocument();
@@ -446,11 +470,7 @@ describe("Layout Sort Dropdown", () => {
   });
 
   it("sort dropdown is positioned after theme dropdown", () => {
-    const { container } = render(
-      <Layout>
-        <div>Content</div>
-      </Layout>
-    );
+    const { container } = renderWithSort();
 
     const themeDropdown = container.querySelector(".theme-dropdown");
     const sortDropdown = container.querySelector(".sort-dropdown");
@@ -464,11 +484,7 @@ describe("Layout Sort Dropdown", () => {
   });
 
   it("sort dropdown is keyboard accessible", () => {
-    render(
-      <Layout>
-        <div>Content</div>
-      </Layout>
-    );
+    renderWithSort();
 
     const sortDropdown = screen.getByRole("combobox", { name: /sort by/i });
     sortDropdown.focus();
@@ -478,11 +494,7 @@ describe("Layout Sort Dropdown", () => {
   it("sort dropdown allows selecting sort options", async () => {
     const user = userEvent.setup();
 
-    render(
-      <Layout>
-        <div>Content</div>
-      </Layout>
-    );
+    renderWithSort();
 
     const sortDropdown = screen.getByRole("combobox", { name: /sort by/i });
 

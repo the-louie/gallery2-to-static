@@ -12,29 +12,34 @@
  * @module frontend/src/components/AlbumDetail
  */
 
-import { useMemo, useCallback, useState, useRef, useEffect } from 'react';
-import { useNavigate, useLocation, useNavigationType } from 'react-router-dom';
-import { rememberAlbumScroll, takeAlbumScroll } from '@/utils/albumScroll';
-import { ErrorBoundary } from '@/components/ErrorBoundary';
-import { useAlbumData } from '@/hooks/useAlbumData';
-import { useSkin } from '@/contexts';
-import { SkinBanner } from '@/components/SkinBanner';
-import { useSort } from '@/hooks/useSort';
-import { useFilter } from '@/contexts/FilterContext';
-import { useSiteMetadata } from '@/hooks/useSiteMetadata';
-import { applyFilters } from '@/utils/filterUtils';
-import { parseBBCodeDecoded } from '@/utils/bbcode';
-import { decodeHtmlEntities } from '@/utils/decodeHtmlEntities';
-import { albumFromMetadata } from '@/utils/albumMetadata';
-import { getChildAlbumPath, getImagePath, withTrailingSlash } from '@/utils/albumPath';
-import { AlbumGrid } from '@/components/AlbumGrid';
-import { ImageGrid } from '@/components/ImageGrid';
-import { SortDropdown } from '@/components/SortDropdown';
-import { Breadcrumbs } from '@/components/Breadcrumbs';
-import { AlbumDetailEmpty } from './AlbumDetailEmpty';
-import type { Album, Image, Child, BreadcrumbPath } from '@/types';
-import { isAlbum, isImage } from '@/types';
-import './AlbumDetail.css';
+import { useMemo, useCallback, useState, useRef, useEffect } from "react";
+import { useNavigate, useLocation, useNavigationType } from "react-router-dom";
+import { rememberAlbumScroll, takeAlbumScroll } from "@/utils/albumScroll";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
+import { useAlbumData } from "@/hooks/useAlbumData";
+import { useSkin } from "@/contexts";
+import { SkinBanner } from "@/components/SkinBanner";
+import { useSort } from "@/hooks/useSort";
+import { useShowAlbumSort } from "@/contexts/SortControlContext";
+import { useFilter } from "@/contexts/FilterContext";
+import { useSiteMetadata } from "@/hooks/useSiteMetadata";
+import { applyFilters } from "@/utils/filterUtils";
+import { parseBBCodeDecoded } from "@/utils/bbcode";
+import { decodeHtmlEntities } from "@/utils/decodeHtmlEntities";
+import { albumFromMetadata } from "@/utils/albumMetadata";
+import {
+  getChildAlbumPath,
+  getImagePath,
+  withTrailingSlash,
+} from "@/utils/albumPath";
+import { AlbumGrid } from "@/components/AlbumGrid";
+import { ImageGrid } from "@/components/ImageGrid";
+import { SortDropdown } from "@/components/SortDropdown";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { AlbumDetailEmpty } from "./AlbumDetailEmpty";
+import type { Album, Image, Child, BreadcrumbPath } from "@/types";
+import { isAlbum, isImage } from "@/types";
+import "./AlbumDetail.css";
 
 /**
  * Props for the AlbumDetail component
@@ -92,7 +97,7 @@ export function AlbumDetail({
   useEffect(() => {
     if (restoredRef.current || isLoading || !data) return;
     restoredRef.current = true;
-    if (navigationType !== 'POP') return;
+    if (navigationType !== "POP") return;
     const y = takeAlbumScroll(location.pathname);
     if (y !== null) requestAnimationFrame(() => window.scrollTo(0, y));
   }, [isLoading, data, navigationType, location.pathname]);
@@ -104,12 +109,12 @@ export function AlbumDetail({
   const { criteria } = useFilter();
 
   // Get sort preferences for albums and images
-  const albumsSort = useSort('albums');
-  const imagesSort = useSort('images');
+  const albumsSort = useSort("albums");
+  const imagesSort = useSort("images");
 
   const albumPropFromFile = useMemo(
     () => (metadata ? albumFromMetadata(metadata) : null),
-    [metadata],
+    [metadata]
   );
   const albumPropToUse = albumPropFromFile ?? albumProp ?? undefined;
   const album = albumPropToUse ?? null; // was useAlbumMetadata: copied the prop into state one render late (REFAC-01)
@@ -161,6 +166,10 @@ export function AlbumDetail({
     return allImages;
   }, [data, criteria]);
 
+  // Show the header album reorder dropdown only on albums that contain photos; the root and
+  // sub-albums-only pages show no reorder control.
+  useShowAlbumSort(images.length > 0);
+
   // Default navigation handlers (path-based URLs when breadcrumbPath available)
   const handleAlbumClick = useCallback(
     (clickedAlbum: Album) => {
@@ -173,13 +182,13 @@ export function AlbumDetail({
                 breadcrumbPath,
                 clickedAlbum.title,
                 clickedAlbum.id,
-                (clickedAlbum as Child).path,
+                (clickedAlbum as Child).path
               )
             : `/album/${clickedAlbum.id}`;
         navigate(path);
       }
     },
-    [onAlbumClick, navigate, breadcrumbPath],
+    [onAlbumClick, navigate, breadcrumbPath]
   );
 
   const handleImageClick = useCallback(
@@ -195,7 +204,7 @@ export function AlbumDetail({
         navigate(path, { state: { fromAlbum: true } });
       }
     },
-    [onImageClick, navigate, albumId, breadcrumbPath, location.pathname],
+    [onImageClick, navigate, albumId, breadcrumbPath, location.pathname]
   );
 
   const handleBackClick = useCallback(() => {
@@ -220,11 +229,11 @@ export function AlbumDetail({
         const parent = breadcrumbPath[breadcrumbPath.length - 2];
         navigate(withTrailingSlash(parent.path));
       } else {
-        navigate('/');
+        navigate("/");
       }
     } catch (err) {
-      console.warn('Error navigating to parent, navigating to home:', err);
-      navigate('/');
+      console.warn("Error navigating to parent, navigating to home:", err);
+      navigate("/");
     } finally {
       isNavigatingRef.current = false;
       setIsNavigatingUp(false);
@@ -242,7 +251,7 @@ export function AlbumDetail({
         className={
           className
             ? `album-detail album-detail-loading ${className}`
-            : 'album-detail album-detail-loading'
+            : "album-detail album-detail-loading"
         }
       >
         {showBackButton && !isRootAlbum && (
@@ -274,7 +283,7 @@ export function AlbumDetail({
         className={
           className
             ? `album-detail album-detail-error ${className}`
-            : 'album-detail album-detail-error'
+            : "album-detail album-detail-error"
         }
       >
         {showBackButton && !isRootAlbum && (
@@ -293,16 +302,24 @@ export function AlbumDetail({
             <Breadcrumbs path={breadcrumbPath} />
           </div>
         )}
-        <div className="album-detail-error-content" role="alert" aria-live="assertive">
+        <div
+          className="album-detail-error-content"
+          role="alert"
+          aria-live="assertive"
+        >
           <h2>Error Loading Album</h2>
           <p>{error.message}</p>
-          <button type="button" onClick={handleRetry} aria-label="Retry loading album">
+          <button
+            type="button"
+            onClick={handleRetry}
+            aria-label="Retry loading album"
+          >
             Retry
           </button>
-          {error.code === 'NOT_FOUND' && (
+          {error.code === "NOT_FOUND" && (
             <button
               type="button"
-              onClick={() => navigate('/')}
+              onClick={() => navigate("/")}
               aria-label="Go to home page"
             >
               Go to Home
@@ -322,7 +339,7 @@ export function AlbumDetail({
         className={
           className
             ? `album-detail album-detail-empty ${className}`
-            : 'album-detail album-detail-empty'
+            : "album-detail album-detail-empty"
         }
       >
         {showBackButton && !isRootAlbum && (
@@ -341,7 +358,10 @@ export function AlbumDetail({
             <Breadcrumbs path={breadcrumbPath} />
           </div>
         )}
-        <AlbumDetailEmpty onBackClick={handleBackClick} showGoUp={!isRootAlbum} />
+        <AlbumDetailEmpty
+          onBackClick={handleBackClick}
+          showGoUp={!isRootAlbum}
+        />
       </div>
     );
   }
@@ -349,102 +369,92 @@ export function AlbumDetail({
   // Main content
   return (
     <ErrorBoundary>
-      <div
-        className={
-          className ? `album-detail ${className}` : 'album-detail'
-        }
-      >
-      {showBackButton && !isRootAlbum && (
-        <button
-          type="button"
-          className="album-detail-back"
-          onClick={handleBackClick}
-          aria-label="Go up"
-          disabled={isNavigatingUp}
-        >
-          ← Up
-        </button>
-      )}
-      {breadcrumbPath && breadcrumbPath.length > 0 && (
-        <div className="album-detail-breadcrumbs">
-          <Breadcrumbs path={breadcrumbPath} />
-        </div>
-      )}
-
-      {/* Album metadata */}
-      {album && (
-        <div className="album-detail-header">
-          <SkinBanner />
-          {!isRootAlbum &&
-            showTitle &&
-            parsedTitle &&
-            (skin?.logo && metadata?.skinOwned ? (
-              <img
-                className="album-detail-skin-logo"
-                src={skin.logo.image}
-                alt={skin.logo.alt ?? metadata?.albumTitle ?? 'Album'}
-              />
-            ) : (
-              <h2 className="album-detail-title">{parsedTitle}</h2>
-            ))}
-          {!isRootAlbum && showDescription && album.description && (
-            <p className="album-detail-description">
-              {parseBBCodeDecoded(album.description.trim())}
-            </p>
-          )}
-          {typeof album.summary === 'string' && album.summary.trim() && (
-            <p className="album-detail-summary">
-              {parseBBCodeDecoded(album.summary.trim())}
-            </p>
-          )}
-          {typeof album.ownerName === 'string' && album.ownerName.trim() && (
-            <p className="album-detail-owner">
-              Owner: {decodeHtmlEntities(album.ownerName.trim())}
-            </p>
-          )}
-          {!isRootAlbum && metadata?.totalDescendantImageCount != null && (
-            <p className="album-detail-images-total">
-              {metadata.totalDescendantImageCount} images total
-            </p>
-          )}
-        </div>
-      )}
-
-      {/* Child albums */}
-      {albums.length > 0 && (
-        <section
-          className="album-detail-albums"
-          aria-label="Child albums"
-        >
-          <AlbumGrid
-            albums={albums}
-            onAlbumClick={handleAlbumClick}
-            sortOption={albumsSort.option}
-          />
-        </section>
-      )}
-
-      {/* Child images */}
-      {images.length > 0 && (
-        <section
-          className="album-detail-images"
-          aria-label="Images"
-        >
-          <div className="album-detail-section-header">
-            <div className="album-detail-section-controls">
-              <SortDropdown
-                currentOption={imagesSort.option}
-                onOptionChange={imagesSort.setOption}
-              />
-            </div>
+      <div className={className ? `album-detail ${className}` : "album-detail"}>
+        {showBackButton && !isRootAlbum && (
+          <button
+            type="button"
+            className="album-detail-back"
+            onClick={handleBackClick}
+            aria-label="Go up"
+            disabled={isNavigatingUp}
+          >
+            ← Up
+          </button>
+        )}
+        {breadcrumbPath && breadcrumbPath.length > 0 && (
+          <div className="album-detail-breadcrumbs">
+            <Breadcrumbs path={breadcrumbPath} />
           </div>
-          <ImageGrid
-            images={images}
-            onImageClick={handleImageClick}
-            sortOption={imagesSort.option}
-          />
-        </section>
-      )}
+        )}
+
+        {/* Album metadata */}
+        {album && (
+          <div className="album-detail-header">
+            <SkinBanner />
+            {!isRootAlbum &&
+              showTitle &&
+              parsedTitle &&
+              (skin?.logo && metadata?.skinOwned ? (
+                <img
+                  className="album-detail-skin-logo"
+                  src={skin.logo.image}
+                  alt={skin.logo.alt ?? metadata?.albumTitle ?? "Album"}
+                />
+              ) : (
+                <h2 className="album-detail-title">{parsedTitle}</h2>
+              ))}
+            {!isRootAlbum && showDescription && album.description && (
+              <p className="album-detail-description">
+                {parseBBCodeDecoded(album.description.trim())}
+              </p>
+            )}
+            {typeof album.summary === "string" && album.summary.trim() && (
+              <p className="album-detail-summary">
+                {parseBBCodeDecoded(album.summary.trim())}
+              </p>
+            )}
+            {typeof album.ownerName === "string" && album.ownerName.trim() && (
+              <p className="album-detail-owner">
+                Owner: {decodeHtmlEntities(album.ownerName.trim())}
+              </p>
+            )}
+            {!isRootAlbum && metadata?.totalDescendantImageCount != null && (
+              <p className="album-detail-images-total">
+                {metadata.totalDescendantImageCount} images total
+              </p>
+            )}
+          </div>
+        )}
+
+        {/* Child albums */}
+        {albums.length > 0 && (
+          <section className="album-detail-albums" aria-label="Child albums">
+            <AlbumGrid
+              albums={albums}
+              onAlbumClick={handleAlbumClick}
+              sortOption={albumsSort.option}
+            />
+          </section>
+        )}
+
+        {/* Child images */}
+        {images.length > 0 && (
+          <section className="album-detail-images" aria-label="Images">
+            <div className="album-detail-section-header">
+              <div className="album-detail-section-controls">
+                <SortDropdown
+                  currentOption={imagesSort.option}
+                  onOptionChange={imagesSort.setOption}
+                />
+              </div>
+            </div>
+            <ImageGrid
+              images={images}
+              onImageClick={handleImageClick}
+              sortOption={imagesSort.option}
+            />
+          </section>
+        )}
       </div>
     </ErrorBoundary>
   );

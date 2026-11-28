@@ -1,21 +1,52 @@
-import { Suspense, lazy } from 'react';
-import { Routes, Route } from 'react-router-dom';
-import { Layout } from './components/Layout';
-import { PageLoader } from './components/PageLoader';
-import { OfflineIndicator } from './components/OfflineIndicator';
-import { FilterProvider } from './contexts/FilterContext';
-import { ViewAbortProvider } from './contexts/ViewAbortContext';
-import { useWebVitals } from './hooks/useWebVitals';
+import { Suspense, lazy } from "react";
+import { Routes, Route } from "react-router-dom";
+import { Layout } from "./components/Layout";
+import { PageLoader } from "./components/PageLoader";
+import { OfflineIndicator } from "./components/OfflineIndicator";
+import { FilterProvider } from "./contexts/FilterContext";
+import { ViewAbortProvider } from "./contexts/ViewAbortContext";
+import { SortControlProvider } from "./contexts/SortControlContext";
+import { useWebVitals } from "./hooks/useWebVitals";
 
 // Lazy load page components for code splitting
-const HomePage = lazy(() => import('./pages/HomePage').then((module) => ({ default: module.HomePage })));
-const AlbumDetailPage = lazy(() => import('./pages/AlbumDetailPage').then((module) => ({ default: module.AlbumDetailPage })));
-const ImageDetailPage = lazy(() => import('./pages/ImageDetailPage').then((module) => ({ default: module.ImageDetailPage })));
-const SearchResultsPage = lazy(() => import('./pages/SearchResultsPage').then((module) => ({ default: module.SearchResultsPage })));
-const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then((module) => ({ default: module.NotFoundPage })));
-const PathResolverPage = lazy(() => import('./pages/PathResolverPage').then((module) => ({ default: module.PathResolverPage })));
-const PlaceholderPage = lazy(() => import('./pages/PlaceholderPage').then((module) => ({ default: module.PlaceholderPage })));
-const LegacyRedirectPage = lazy(() => import('./pages/LegacyRedirectPage').then((module) => ({ default: module.LegacyRedirectPage })));
+const HomePage = lazy(() =>
+  import("./pages/HomePage").then((module) => ({ default: module.HomePage }))
+);
+const AlbumDetailPage = lazy(() =>
+  import("./pages/AlbumDetailPage").then((module) => ({
+    default: module.AlbumDetailPage,
+  }))
+);
+const ImageDetailPage = lazy(() =>
+  import("./pages/ImageDetailPage").then((module) => ({
+    default: module.ImageDetailPage,
+  }))
+);
+const SearchResultsPage = lazy(() =>
+  import("./pages/SearchResultsPage").then((module) => ({
+    default: module.SearchResultsPage,
+  }))
+);
+const NotFoundPage = lazy(() =>
+  import("./pages/NotFoundPage").then((module) => ({
+    default: module.NotFoundPage,
+  }))
+);
+const PathResolverPage = lazy(() =>
+  import("./pages/PathResolverPage").then((module) => ({
+    default: module.PathResolverPage,
+  }))
+);
+const PlaceholderPage = lazy(() =>
+  import("./pages/PlaceholderPage").then((module) => ({
+    default: module.PlaceholderPage,
+  }))
+);
+const LegacyRedirectPage = lazy(() =>
+  import("./pages/LegacyRedirectPage").then((module) => ({
+    default: module.LegacyRedirectPage,
+  }))
+);
 
 /**
  * App Component
@@ -48,25 +79,39 @@ function App() {
     <FilterProvider>
       <OfflineIndicator />
       <ViewAbortProvider>
-        <Layout>
-          <Suspense fallback={<PageLoader />}>
-            <Routes>
-              <Route path="/" element={<HomePage />} />
-              <Route path="/search" element={<SearchResultsPage />} />
-              <Route path="/rss" element={<PlaceholderPage title="RSS Feed" />} />
-              <Route path="/slideshow" element={<PlaceholderPage title="Slideshow" />} />
-              <Route path="/slideshow-fullscreen" element={<PlaceholderPage title="Slideshow (Fullscreen)" />} />
-              <Route path="/not-found" element={<NotFoundPage />} />
-              <Route path="/v/*" element={<LegacyRedirectPage />} />
-              <Route path="/main.php" element={<LegacyRedirectPage />} />
-              <Route path="/album/:albumId/image/:imageId" element={<ImageDetailPage />} />
-              <Route path="/album/:id" element={<AlbumDetailPage />} />
-              <Route path="/image/:id" element={<ImageDetailPage />} />
-              <Route path="/*" element={<PathResolverPage />} />
-              <Route path="*" element={<NotFoundPage />} />
-            </Routes>
-          </Suspense>
-        </Layout>
+        <SortControlProvider>
+          <Layout>
+            <Suspense fallback={<PageLoader />}>
+              <Routes>
+                <Route path="/" element={<HomePage />} />
+                <Route path="/search" element={<SearchResultsPage />} />
+                <Route
+                  path="/rss"
+                  element={<PlaceholderPage title="RSS Feed" />}
+                />
+                <Route
+                  path="/slideshow"
+                  element={<PlaceholderPage title="Slideshow" />}
+                />
+                <Route
+                  path="/slideshow-fullscreen"
+                  element={<PlaceholderPage title="Slideshow (Fullscreen)" />}
+                />
+                <Route path="/not-found" element={<NotFoundPage />} />
+                <Route path="/v/*" element={<LegacyRedirectPage />} />
+                <Route path="/main.php" element={<LegacyRedirectPage />} />
+                <Route
+                  path="/album/:albumId/image/:imageId"
+                  element={<ImageDetailPage />}
+                />
+                <Route path="/album/:id" element={<AlbumDetailPage />} />
+                <Route path="/image/:id" element={<ImageDetailPage />} />
+                <Route path="/*" element={<PathResolverPage />} />
+                <Route path="*" element={<NotFoundPage />} />
+              </Routes>
+            </Suspense>
+          </Layout>
+        </SortControlProvider>
       </ViewAbortProvider>
     </FilterProvider>
   );
