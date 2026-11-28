@@ -15,7 +15,7 @@ import { useAlbumData } from "@/hooks/useAlbumData";
 import { useFilter } from "@/contexts/FilterContext";
 import { useScrollPosition } from "@/hooks/useScrollPosition";
 import { applyFilters } from "@/utils/filterUtils";
-import { sortItems } from "@/utils/sorting";
+import { sortRootAlbums } from "@/utils/rootAlbumOrder";
 import { useSubalbumsMap } from "@/hooks/useSubalbumsMap";
 import { AlbumGridSkeleton } from "@/components/AlbumGrid/AlbumGridSkeleton";
 import { AlbumGridEmpty } from "@/components/AlbumGrid/AlbumGridEmpty";
@@ -52,9 +52,9 @@ export function RootAlbumListView({
     const all = data.filter(isAlbum) as Album[];
     if (all.length === 0) return all;
     const filtered = applyFilters(all as Child[], criteria);
-    // The root list is always alphabetical (A→Z); there is no reorder control. Featured albums
-    // appear in the Featured section AND here in their normal alphabetical place.
-    const sorted = sortItems(filtered.filter(isAlbum) as Album[], "name-asc");
+    // Root order: the pinned albums (Internationella, Demoparties) first, then Swedish A→Z; no reorder
+    // control. Featured albums appear in the Featured section AND here in their normal place.
+    const sorted = sortRootAlbums(filtered.filter(isAlbum) as Album[]);
     return sorted;
   }, [data, criteria]);
 

@@ -110,6 +110,37 @@ describe("MatrixAlbumList (the classic root, S13 T-09 / S14 T-01)", () => {
     expect(titles).toEqual(["Album: Alpha", "Album: Mid", "Album: Zeta"]);
   });
 
+  it("pins Internationella then Demoparties first, then A→Z", () => {
+    const mk = (id: number, title: string): Child =>
+      ({
+        id,
+        type: "GalleryAlbumItem",
+        hasChildren: false,
+        title,
+        path: `/${id}`,
+      }) as unknown as Child;
+    render(
+      <MatrixAlbumList
+        albumPath="/"
+        items={[
+          mk(1, "Zebra"),
+          mk(2, "Demoparties"),
+          mk(3, "Alpha"),
+          mk(4, "Internationella"),
+        ]}
+      />
+    );
+    const titles = Array.from(
+      document.querySelectorAll("table.gsAlbumList .giTitle")
+    ).map((e) => e.textContent);
+    expect(titles).toEqual([
+      "Album: Internationella",
+      "Album: Demoparties",
+      "Album: Alpha",
+      "Album: Zebra",
+    ]);
+  });
+
   it("FEATURED-01: Featured group above the full list, in ONE table so the columns line up", () => {
     const mk = (id: number, title: string, featured: boolean): Child =>
       ({

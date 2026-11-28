@@ -5,7 +5,7 @@ import { getAlbumThumbnailUrl } from "@/utils/imageUrl";
 import { parseBBCodeDecoded } from "@/utils/bbcode";
 import { formatG2Date } from "@/utils/matrixPaging";
 import { truncateTitle } from "@/utils/matrixPeers";
-import { sortItems } from "@/utils/sorting";
+import { sortRootAlbums } from "@/utils/rootAlbumOrder";
 import { useSubalbumsMap } from "@/hooks/useSubalbumsMap";
 
 /**
@@ -126,8 +126,8 @@ export function MatrixAlbumList({ albumPath, items }: MatrixAlbumListProps) {
     .filter((c) => c.type === "GalleryAlbumItem" && c.hasChildren !== false)
     .map((c) => c.id);
   const { subalbumsMap } = useSubalbumsMap(albumIds);
-  // The root list is always alphabetical (A→Z).
-  const sorted = sortItems(items, "name-asc");
+  // Root order: pinned albums (Internationella, Demoparties) first, then Swedish A→Z.
+  const sorted = sortRootAlbums(items);
   // FEATURED-01: featured albums render in a labelled group at the top AND stay in their normal place
   // in the full list below (root listing only, since only root children carry the flag). Both groups
   // live in ONE table so their columns — thumbnail, title, sub-album tree — line up.

@@ -34,7 +34,6 @@ import {
 } from "@/utils/albumPath";
 import { AlbumGrid } from "@/components/AlbumGrid";
 import { ImageGrid } from "@/components/ImageGrid";
-import { SortDropdown } from "@/components/SortDropdown";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { AlbumDetailEmpty } from "./AlbumDetailEmpty";
 import type { Album, Image, Child, BreadcrumbPath } from "@/types";
@@ -108,9 +107,9 @@ export function AlbumDetail({
   // Get filter criteria from context
   const { criteria } = useFilter();
 
-  // Get sort preferences for albums and images
+  // A single sort control (the Layout header dropdown) drives both the child-album grid and the image
+  // grid on this page; see useShowAlbumSort below.
   const albumsSort = useSort("albums");
-  const imagesSort = useSort("images");
 
   const albumPropFromFile = useMemo(
     () => (metadata ? albumFromMetadata(metadata) : null),
@@ -437,21 +436,13 @@ export function AlbumDetail({
           </section>
         )}
 
-        {/* Child images */}
+        {/* Child images — sorted by the single sort control in the header (see useShowAlbumSort). */}
         {images.length > 0 && (
           <section className="album-detail-images" aria-label="Images">
-            <div className="album-detail-section-header">
-              <div className="album-detail-section-controls">
-                <SortDropdown
-                  currentOption={imagesSort.option}
-                  onOptionChange={imagesSort.setOption}
-                />
-              </div>
-            </div>
             <ImageGrid
               images={images}
               onImageClick={handleImageClick}
-              sortOption={imagesSort.option}
+              sortOption={albumsSort.option}
             />
           </section>
         )}

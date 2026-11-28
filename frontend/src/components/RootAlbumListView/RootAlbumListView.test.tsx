@@ -132,6 +132,41 @@ describe("RootAlbumListView", () => {
     expect(titles).toEqual(["Alpha", "Beta", "Gamma"]);
   });
 
+  it("pins Internationella then Demoparties first, then Swedish A→Z", () => {
+    const mk = (id: number, title: string): Album => ({
+      ...mockAlbum,
+      id,
+      title,
+      path: `/${id}`,
+      hasChildren: false,
+    });
+    mockUseAlbumData.mockReturnValue({
+      data: [
+        mk(1, "Zebra"),
+        mk(2, "Demoparties"),
+        mk(3, "Alpha"),
+        mk(4, "Internationella"),
+      ] as Child[],
+      metadata: null,
+      isLoading: false,
+      error: null,
+      refetch: vi.fn(),
+    });
+
+    const { container } = renderWithProviders(
+      <RootAlbumListView albumId={7} />
+    );
+    const titles = Array.from(
+      container.querySelectorAll('[id^="root-album-title-"]')
+    ).map((el) => el.textContent);
+    expect(titles).toEqual([
+      "Internationella",
+      "Demoparties",
+      "Alpha",
+      "Zebra",
+    ]);
+  });
+
   it("FEATURED-01: shows featured albums in a top Featured section AND in their normal place", () => {
     const mk = (id: number, title: string, featured: boolean): Album => ({
       ...mockAlbum,
