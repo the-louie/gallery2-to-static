@@ -1,0 +1,11 @@
+# lanbilder-uptime: the site checks itself and pings Healthchecks (UPTIME-01, deploy/uptime.sh).
+# Install: cp deploy/lanbilder-uptime.{service,timer} /etc/systemd/system/ && systemctl daemon-reload && systemctl enable --now lanbilder-uptime.timer
+# /etc/lanbilder-uptime.env (mode 600) holds HC_URL.
+[Unit]
+Description=lanbilder.se uptime check (nginx, admin service, tunnel, nightly) -> Healthchecks
+After=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/lanbilder-uptime.env
+ExecStart=/bin/sh /mnt/storage/lanbilder-app/deploy/uptime.sh

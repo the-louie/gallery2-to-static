@@ -2,6 +2,14 @@
 
 This guide explains how to build the frontend application for production and deploy it to various hosting platforms.
 
+## Production (lanbilder.se)
+
+lanbilder.se is live on the lanbilder2 VM: nginx serves `/mnt/storage/lanbilder-app/frontend/dist`.
+A deploy is: build here, rsync to `dist.new`, write the static HTML pages into it
+(`generate.ts pages`, see `docs/architecture/static-pages.md`), then swap. The step-by-step how-to is
+`/srv/share/datorer-hemma/howto/hosting/howto-lanbilder2-deploy-frontend.md`. The rest of this guide is
+the general case.
+
 ## Building for Production
 
 ### Build Command

@@ -4,9 +4,9 @@ Backlog: `TODO.md` (repo root). Sprints are scope-boxed (~20–40h, tickets 1–
 
 **After every sprint (operator, 2026-10-25):** prune `TODO.md` and regenerate `TODO-summarized.md`: `python3 docs/planning/prune_todo.py . "Sprint NN"` moves closed (~~struck~~) rows, with their proof, to `docs/planning/done.md`.
 
-**Active sprint:** [Sprint 22](./sprints/sprint-22.md) — in progress (THEME-ALBUM-01 per-album skins). Sprint 21 closed: PIN-01 shipped + deployed; THEME-ALBUM-01 design approved. Site is already live; Sprint 20 (go-live) is historical, its leftover T-06/T-08 are operator/hosting cleanup parked for a quiet day.
-**Current ticket:** [Sprint 21 T-01](./sprints/sprint-21.md) (`todo` — PIN-01 research & design)
-**Last completed:** Sprint 20 T-09 (commit `0c42f7b`); recent operator-request features landed on master (PHOTOG-01 `0b26303`, OWNER-01 `d172c97`, HILITE-01 `634c33f`, GRID-01 `bb3cebe`, OWNER-02/UX-01 `e5a82f8`, ROOTCAUSE-01 `f3d2169`, VIEW-01/02 `a82c8b4`/`51da287`).
+**Active sprint:** none (2026-12-03). Sprints 20 (go-live), 21 (PIN-01 recency ordering of the root album) and 22 (THEME-ALBUM-01 per-album skins) are closed and live. Open rows: `TODO.md` "Open now" (2 rows) and "FUTURE" (2 rows, parked by the operator).
+**Current ticket:** none
+**Last completed:** 2026-12-03, outside a sprint: static HTML page per album and photo + real 404 for Google (`225ff1d`, deployed), uptime check to Healthchecks (`deploy/uptime.sh`, UPTIME-01), Sprint 20 T-08.
 
 | Sprint | Goal |
 |---|---|
@@ -28,7 +28,9 @@ Backlog: `TODO.md` (repo root). Sprints are scope-boxed (~20–40h, tickets 1–
 | S16 ✅ | FUT-02 part 1 (parallel worker track): admin service, Cloudflare Access JWT, TOTP, invite-only users, delegation, audit log (FUT-04). |
 | S17 ✅ | FUT-05 (parallel worker track): Plausible CE on lanbilder2, same-origin proxy, script tag. |
 | S18 ✅ | FUT-02 part 2 + FUT-03: album/photo write routes, upload pipeline (HEIC, GPS strip), regeneration wiring + URL lock, profiles + first admin, the admin UI (separate build), deploy on the admin hostname. |
-| S19 | Admin QA round: the operator's eight comments after the first real uploads. |
-| S20 (planned) | Go-live rehearsal and cutover: final sync from the origin, cutover, test hostnames off, password SSH off, MySQL password rotation. |
+| S19 ✅ | Admin QA round: the operator's eight comments after the first real uploads. |
+| S20 ✅ | Go-live and cutover (live on lanbilder2): final sync from the origin, cutover, test hostnames off, password SSH off, MySQL password rotation. |
+| S21 ✅ | PIN-01: newly-updated albums first in the root album; THEME-ALBUM-01 design plan. |
+| S22 ✅ | THEME-ALBUM-01: per-album skins (`skins.json`, `items.skin`), first skin Glitched. |
 | Operator | SENTRY-01 (after a Claude Code restart + Sentry login). DECISION-01: self-hosted on lanbilder2. FUT-01..05 **before** go-live (2026-10-26). |
 | (old) S05+ | P3 items, SEC-18 brotli check, hygiene, test-fixture type burn-down (BUILD-01 rest, LINT-01). DECISION-01 (hosting) with the operator. SEC-12 (permissions) when the Gallery 2 DB is available to test against. |

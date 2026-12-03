@@ -2,6 +2,138 @@
 
 Rows pruned from `TODO.md` after each sprint, with the proof they were closed on. Newest first.
 
+## Pruned 2026-12-03 (housekeeping after Sprints 20–22 and the SEO fix)
+
+- ~~**SEO-01: Google indexing: static HTML per album and photo, real 404**~~ — **DONE, deployed 2026-12-03 13:49** (commit `225ff1d`; PM brief, Search Console 0 of 1,391 indexed). 58,609 pages in `frontend/dist`, vhost `try_files $uri $uri/index.html =404`. Verified from outside: own `<title>` + canonical per page, 25 of 25 sampled sitemap URLs 200 with canonical = `<loc>`, unknown URL 404 (noindex), 4 old links 301 with targets 200, old image link 402, `/search` `/album/7` `/main.php` 200. `docs/architecture/static-pages.md`.
+- ~~**UPTIME-01: Healthchecks ping from lanbilder2**~~ — **DONE 2026-12-03** (operator: "go on uptime check"). `deploy/uptime.sh` + `lanbilder-uptime.{service,timer}` every 5 min on lanbilder2: nginx vhost, `lanbilder-admin` healthz, cloudflared + one request through Cloudflare, nightly timer + last run. Healthchecks check "lanbilder2 uptime (5 min)" in project "Drift (claude-host)", period 5 min, grace 10 min; first ping received 13:51, status up.
+
+### Operator requests 2026-11-26/27 (Glitched = first hosting customer): all built and live
+
+In priority order, as the operator set them:
+
+1. ~~**PHOTOG-01: per-photo photographer field**~~ — **DONE** (commit `0b26303`). Glitched requires the
+   photographer's name shown on each image. Nullable `photographer` column (migration 005); admin edits
+   it on one photo and **in bulk via multi-select** (`PATCH /api/photos`, PhotoGrid/PhotoCard); shown on
+   the public photo page ("Fotograf:") and the thumbnail caption below the date, only when set. Verified
+   live in admin + frontend Lightbox/MatrixPhoto.
+1b. ~~**OWNER-01: per-album free-text owner override**~~ — **DONE 2026-11-26** (Sprint 1 of the superloop).
+   Nullable `owner_override` on albums (migration 006, recreates the dirty trigger). Effective owner
+   resolved at generation (`Tree.effectiveOwner`: nearest ancestor-or-self album override, else the
+   account owner) and emitted as `ownerName`, so the frontend needed no change. Admin edits it on the
+   album form (`PATCH /api/albums/:id {ownerOverride}`), which marks the whole subtree dirty so the
+   cascade regenerates. Decision taken: cascade to subtree (matches intent). Original note: The displayed "Owner:" comes from the uploading account (e.g. the operator), but the
+   operator only helps Glitched publish; the album is Glitched's. Add a nullable free-text `owner`
+   override on albums that takes precedence over the account-resolved `ownerName` (set "Glitched",
+   "Anton", …). Proposed semantics: the override applies to the album and **cascades to the photos in
+   its subtree** (each item's effective owner = nearest ancestor-or-self album override, else resolved
+   `owner_name`), computed at generation. Distinct from PHOTOG-01 (photographer = who took the shot,
+   per photo; owner = who the images belong to, per album). **Confirm:** cascade to subtree vs album
+   only. Touches: migration (owner column on items), tree/generate (effective-owner resolution), admin
+   UI (album form field), display already uses `ownerName`.
+
+1c. ~~**OWNER-02: bulk per-photo owner override**~~ — **DONE 2026-11-26** (Sprint 4, with UX-01).
+   `Tree.effectiveOwner` now honours any item's own override (photo wins over album cascade over
+   account); `ownerOverride` added to `updatePhoto` and the bulk `PATCH /api/photos`; PhotoCard has an
+   Owner field and the bulk bar a "Set owner on N". No migration (column from 006). Original note:
+   selected photos the same way the photographer is bulk-set (the PhotoGrid multi-select bar), and on a
+   single photo in its editor. The `owner_override` column already exists on every item (migration 006),
+   so no migration: generalise `Tree.effectiveOwner` to honour an item's OWN override (drop the
+   album-only check) so a photo-level override wins over the album cascade over the account owner; add
+   `ownerOverride` to `updatePhoto` and to the bulk `PATCH /api/photos` body; add an Owner field to
+   PhotoCard and the bulk bar. Display is automatic (resolved into `ownerName`). Scheduled after GRID-01.
+
+1d. ~~**UX-01: click the thumbnail to toggle select**~~ — **DONE 2026-11-26** (Sprint 4). In the admin
+   PhotoGrid, a writable photo's thumbnail is a toggle button: clicking it selects/deselects the photo
+   for the bulk edit (the checkbox stays too). Original note:
+   bulk-select is active (at least one photo selected, or a select-mode affordance), a click anywhere on
+   a photo's thumbnail toggles its selection — not only the small checkbox. Admin-only UX. Pairs with
+   OWNER-02 / the existing photographer bulk edit. Scheduled with OWNER-02.
+
+2. ~~**HILITE-01: highlight selector for subalbum-only albums**~~ — **DONE 2026-11-26** (Sprint 2).
+   Admin-only: new `AlbumHighlightPicker` shown on an album with sub-albums and no direct photos (e.g.
+   the root), offering each sub-album's current highlight image plus "Default (first photo)". Picking
+   calls the existing `PUT /api/albums/:id/highlight` with that sub-album's highlight photo id (any
+   descendant photo is accepted). No backend/frontend change. Original note: An album with only sub-albums (e.g. the
+   root) auto-picks the first descendant image as its highlight. Add a selector to choose among the
+   direct sub-albums' highlight images instead. Backend `setHighlight` already stores any descendant
+   photo; the gap is the admin UI (no picker when the album has no direct photos) and perhaps a route
+   to list the candidate sub-album highlights.
+3. ~~**GRID-01: responsive thumbnail grid**~~ — **DONE 2026-11-26** (Sprint 3). The classic album grid
+   (`MatrixThumbMatrix`) is now a width-driven CSS grid (`repeat(auto-fill, minmax(140px,1fr))`, dense)
+   instead of the fixed 3-column table, and the classic pager is removed — all items on one page,
+   lazy-loaded (operator chose "always flow denser" + "no pager"). Modern grid (react-virtuoso) left
+   as-is (already responsive). Doc: `frontend/docs/theme-matrix.md` GRID-01 section. Original note: The thumbnail/album grid uses a fixed
+   column count; modern screens are much wider than the 2006 layout. Make the available width dictate
+   the number of columns and let the images flow freely (auto-fill/`minmax`, not a fixed count), and
+   allow up to **10 rows** per page instead of 4. Scoped before ROOTCAUSE-01. (Clarify which themes:
+   classic Matrix grid and/or the modern AlbumGrid; and what the current "4 rows" cap is — pager page
+   size vs a visible-rows limit.)
+3b. ~~**GRID-01 hotfix: long titles overflowed the dense cells**~~ — **DONE 2026-11-26.** The filename
+   titles were wider than the ~140px grid cells and overlapped neighbours (operator screenshot). Grid
+   cells get `min-width:0; overflow:hidden` and `.giTitle` gets `overflow-wrap:anywhere` + 1em.
+
+3b2. ~~**GRID-01 hotfix P1: the 2013 root list broke**~~ — **DONE 2026-11-26** (commit `6d8cca9`).
+   `MatrixAlbumList` renders `<table class="gsThumbMatrix gsAlbumList">`, so GRID-01's `display:grid` and
+   `.giThumbnail{width:100%}` rules collapsed the root list's table and shrank its thumbnails to nothing.
+   Scoped every grid rule to `.gsThumbMatrix:not(.gsAlbumList)`. (Caught by the operator, not tests — CSS
+   layout isn't covered by the unit tests.)
+
+3c. ~~**TITLE-01: clean photo titles for display**~~ — **DONE 2026-11-26** (operator: drop known file
+   suffixes like `.jpg`, replace `_` with space). Frontend display util `displayTitle` applied to photo
+   titles in the classic grid, the classic photo page and the modern Lightbox; stored title and URL slug
+   unchanged. Albums left alone.
+
+4. ~~**ROOTCAUSE-01: generation can leave a visible album with no page**~~ — **DONE 2026-11-26** (Sprint 5).
+   **Root cause:** a `--changed` run rebuilds `index.json`/`pathIndex` from every exported album but
+   writes a data file only for the dirty set. Glitched's photos were uploaded while the album was
+   hidden, then it was unhidden; during the settle window it was "waiting" (not in the write set), so a
+   changed run added its path to the index while never writing its page → the index referenced a page
+   that didn't exist (404). **Fix:** in `generateAll`'s changed path, also write an exported album's
+   file when it is missing on disk, so the index can never list a page that isn't there (self-heals a
+   newly-unhidden or settle-delayed album). Backend-only; test in `generate.test.ts`. Article:
+   [[ts-lanbilder-missing-album-page]].
+   Original note:
+   "Glitched 2025" (70 visible photos, in `index.json`) had no `data/565659.json` and was **not** in
+   `dirty_albums`, so `--changed` never wrote it → the public page 404'd. Five albums were in this
+   missing-page state (only 565659 was index-reachable). Fixed live by a full `generate.ts --all`
+   (it also made the album's 70 resizes for the first time). Root cause not yet found: how does an
+   album become visible-with-content without being marked dirty? Fix before the next customer upload so
+   it can't recur. Empty albums are fine (verified: 0 of 73 are linked from a parent or in the index).
+
+5. ~~**PIN-01: pin newly-updated albums to the top of the root album**~~ — **DONE, deployed 2026-11-27** (Sprint 21: automatic recency ordering, no pin flag). Original note: Recently-updated
+   top-level albums should float to the top of the root listing so visitors see fresh content first.
+   Open questions to resolve when picking this up: (a) which listings — the classic 2013 root list
+   (`MatrixAlbumList`) and/or the modern `HomePage` root list; (b) what "newly updated" means — a new
+   photo upload / the album's latest child `created_at` / the album `changed_at`; (c) automatic recency
+   sort vs an explicit admin "pin" flag, and if automatic, how long an album stays near the top; (d)
+   whether it reorders only within the root or is a separate "recently updated" strip. Likely touches
+   generation (emit a recency/pin signal per root child) + the root-list render + sort. Clarify with the
+   operator before building.
+
+6. ~~**THEME-ALBUM-01: per-album themes**~~ — **DONE, live** (Sprint 22: `skins.json` registry + `items.skin`; verified 2026-12-03: `/data/565659.json` carries `skin: glitched`). Original note: First goal: a Glitched-specific
+   theme for the Glitched album (Glitched = first hosting customer; album "Glitched 2025" id 565659).
+   Start with a design/plan deliverable, not code. A per-album override foundation already exists
+   (`frontend/public/album-themes.json` + `THEME_REGISTRY` in `config/themes.ts`, applied via
+   `data-theme`), so the plan should cover: how far a custom per-album theme can go on top of that
+   (colors/CSS vars only, or custom layout/assets); whether a customer theme is a new registry entry or
+   a per-album CSS bundle; how it cascades to subalbums/photo pages; how it interacts with the visitor's
+   own theme choice (classic/modern) and the theme dropdown; where the CSS/assets live and how they
+   deploy; and an admin story for assigning a theme to an album. Produce the plan, review with the
+   operator, then scope the Glitched theme as the first implementation.
+   **Includes ROOTBG (decorative / animated backgrounds behind select root albums, merged in 2026-11-27):**
+   like Discord's purchasable username "nameplates" (some animated) — select albums in the root listing
+   carry a decorative, optionally animated background behind their entry so they stand out. Reference
+   (animated GIF of Discord nameplate styles):
+   `https://cdn.prod.website-files.com/5f9072399b2640f14d6a2bf4/68016dd5f5b34dc0921d3aac_AD_4nXc_ObfuLYjz97qMQ6gXMA79-FDcHkXUxDnawzsHWaNO8kxAXViQgghd1xAVqwVK-I_kgXP6qrqFoF7aQjG1r3ID4vymyoxqajH7HEDC4J1VxgWs7a5ZFhYtCQZpS8BvkRFx_AjR2Q.gif`.
+   The per-album theme plan must cover these backgrounds too: a catalogue (static + animated) vs per-album
+   custom art, asset format/size + performance (prefer CSS/APNG/WebP over heavy GIF, respect
+   `prefers-reduced-motion`), and how they render in both root listings (classic 2013 `MatrixAlbumList`
+   rows vs modern `HomePage` cards) without breaking layout/legibility.
+
+7. ~~**ROOTBG-01: decorative / animated backgrounds behind select root albums**~~ — **MERGED into
+   THEME-ALBUM-01** (operator 2026-11-27): the Discord-nameplate-style decorative/animated album
+   backgrounds are now a sub-goal of the per-album theme work above, not a separate item.
+
 ## Pruned 2026-10-26 (Sprint 19 follow-up): operator comments on the admin site, second round
 
 - ~~**QA3-01: delegate picker searchable**~~ — **CLOSED, verified 2026-10-26:** `admin/src/components/DelegateBox` is a search field with up to 8 matches (name, e-mail, full name), one click delegates.

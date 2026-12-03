@@ -1,7 +1,7 @@
 # Sprint 20: go-live rehearsal and cutover of lanbilder.se
 
-**Status:** in progress (opened 2026-10-26, operator: "run sprint 20")
-**Current ticket:** T-08 (T-06 done 2026-12-01)
+**Status:** closed 2026-12-03 (opened 2026-10-26, operator: "run sprint 20")
+**Current ticket:** none (T-08 done 2026-12-03)
 **Last completed:** T-09 (`done` — commit `0c42f7b`)
 
 **Goal:** lanbilder.se and www.lanbilder.se are served by the new site on lanbilder2 through its tunnel, with everything that must be true before and after the switch checked, written down and rehearsed, and a rollback that takes one command.
@@ -19,7 +19,7 @@
 | T-05 | Go-live | – | 2h | T-04 + the operator's word | done | run the runbook; verify from outside (this machine and a phone); watch the nginx and service logs 15 min; Plausible shows lanbilder.se page views; ESXi todo updated; the old origin left untouched (read-only). Landed in `ff68a04` |
 | T-06 | After go-live | – | 2h | T-05 | done | **Done 2026-12-01 03:05–03:10:** quiet day checked (0 × 5xx in 37,743 nginx lines, nightly publish ok); `lanbilder-new.phetast.nu` removed from the tunnel ingress, the phetast.nu DNS and the `lanbilder-new` server_name (backups on the share + `.bak-20261201`; lanbilder.se 200, /api/event 202); `lanbilder2-test.phetast.nu` was already gone from DNS and ingress; the old-site link `sites-enabled/lanbilder.se` left in place (operator's call); SSH password + keyboard-interactive login off (`05-hardening.conf`, fresh key login checked, password refused); the `claude` MySQL user and `.my.cnf` no longer exist on the dev machine (session scratch cleared, no MySQL server here); MySQL password rotation passed to the operator; `cutover.py` SITES comment updated. Original scope: after one quiet day: remove `lanbilder-new.phetast.nu` and `lanbilder2-test.phetast.nu` from the tunnel ingress and DNS (the old-site vhost may stay disabled for the record); SSH password login off on lanbilder2 (key login confirmed 2026-10-26); drop the `claude` MySQL user on the dev machine and delete the local `.my.cnf`; operator rotates the MySQL password the origin's `config.py` leaks; `cutover.py` SITES note |
 | T-07 | ~~Uptime check for lanbilder.se~~ | TODO FUTURE UPTIME-01 | – | – | dropped | operator 2026-10-26: reuse the Healthchecks system, cron on lanbilder2 checks its services and pings `hc.phetast.nu`; **waits until after go-live** (TODO.md FUTURE) |
-| T-08 | Retro, docs, prune | – | 1h | T-01..T-06 | todo | sprint retro; CLAUDE.md and user guide 06 say the site is live on lanbilder2; `db-runbook`/`admin-runbook` final; TODO prune |
+| T-08 | Retro, docs, prune | – | 1h | T-01..T-06 | done | **Done 2026-12-03:** sprint retro; CLAUDE.md and user guide 06 say the site is live on lanbilder2; `db-runbook`/`admin-runbook` final; TODO prune |
 | T-09 | Published-tree retention | – | 1h | – | done | operator 2026-10-29 ("do both, and then the cleanup"): `publishImages` leaves a 58,538-symlink `published.prev-<stamp>` tree every night (5.7 M inodes free on the data disk ⇒ ~100 nights). (1) `promoteStagingDir` gets `keepPrevious`; the published tree keeps only the newest previous (data/ unchanged, still keeps all). (2) An identical rebuilt tree is discarded instead of rotated. Tests in `outputDir.test.ts` + `publishImages.test.ts`; deploy backend; remove the three existing prev trees on lanbilder2. **Proof 2026-10-29:** commit `0c42f7b`; 36/36 backend tests; deployed to lanbilder2 (tests pass there, admin restarted, `publishImages.ts` run as lanbilder → "tree unchanged (57149 images)", 74 s); three prev trees removed, inodes 28 % → 25 % |
 
 Total ≈ 12h (plus the quiet day before T-06).
@@ -29,7 +29,7 @@ Total ≈ 12h (plus the quiet day before T-06).
 - ~~T-06: confirm that your key login to lanbilder2 works before password login is turned off.~~ confirmed 2026-10-26 (kjelle3 key, login + su to root work).
 
 ## Retro
-(filled at sprint end)
+Closed 2026-12-03. The site went live on lanbilder2 (T-05) and has run since; the after-go-live clean-up (T-06) waited for a quiet day and was done 2026-12-01. The uptime check that was dropped from this sprint (T-07) was built 2026-12-03 (`deploy/uptime.sh`). What to keep: the runbook with a dry run of every command, and the one-command rollback. What cost time: the sprint stayed "in progress" for five weeks because its last two tickets waited on a quiet day; later sprints (21, 22) and operator requests ran past it, so the roadmap pointed at the wrong ticket.
 
 ## Demo notes
 (filled at sprint end)

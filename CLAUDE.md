@@ -25,6 +25,8 @@ Gallery 2 MySQL DB  --(once: backend/importG2.ts)-->  db/gallery.sqlite  (the da
                                    frontend/ (static React SPA, serves JSON + images)
 ```
 
+lanbilder.se is live on the lanbilder2 VM (`/mnt/storage/lanbilder-app`, a plain copy, not a git checkout; deploy how-to:
+`/srv/share/datorer-hemma/howto/hosting/howto-lanbilder2-deploy-frontend.md`).
 Since Sprint 15 (2026-10-26) the SQLite database is the master (docs/architecture/data-master.md);
 `backend/index.ts` / `extract.ts` is the historical one-shot extractor, kept as the reference the
 generator's equivalence test runs against. `backend/db/schema.sql` + `db/migrations/NNN-*.sql`.
@@ -57,7 +59,7 @@ generator's equivalence test runs against. `backend/db/schema.sql` + `db/migrati
 /workspace/
   CLAUDE.md              # This file
   README.md              # User-facing readme
-  TODO.md                # Task tracking (currently empty)
+  TODO.md                # The backlog (open rows; closed rows: docs/planning/done.md)
   shared/
     decodeHtmlEntities.ts  # Shared HTML entity decoding (single source of truth, imported by both backend and frontend)
   test-vectors/
@@ -144,7 +146,7 @@ generator's equivalence test runs against. `backend/db/schema.sql` + `db/migrati
     eslint.config.js      # ESLint 10 flat config (recommended + typescript-eslint + @eslint-react + hooks + prettier)
     .prettierrc           # Prettier config
   admin/                 # The admin UI (Vite + React, its own build -> admin/dist, served on the admin hostname behind Cloudflare Access; docs/architecture/admin-ui.md)
-  deploy/                # systemd units, nginx proposals, nightly.sh for lanbilder2
+  deploy/                # systemd units, nginx proposals, nightly.sh, uptime.sh (self-check -> Healthchecks) for lanbilder2
   scripts/e2e-admin.mjs  # end-to-end: backend (fake-Access mode) + admin dev server + headless Chrome
   docs/
     architecture/         # data-master.md, admin-service.md, admin-api.md, admin-ui.md, statistics.md, static-pages.md

@@ -1,6 +1,6 @@
 # Sprint 21: PIN-01 (recency ordering of the root album) + per-album theme plan (THEME-ALBUM-01)
 
-**Status:** in progress (opened 2026-11-27, operator: sprint-superloop over PIN-01 + THEME-ALBUM-01)
+**Status:** closed 2026-11-27, recorded 2026-12-03 (opened 2026-11-27, operator: sprint-superloop over PIN-01 + THEME-ALBUM-01)
 **Current ticket:** none open — PIN-01 DEPLOYED 2026-11-27 (Glitched now 3rd, below the two pins); T-07–T-09 await design approval
 **Last completed:** T-06 (THEME-ALBUM-01 design plan — `docs/dev-notes/THEME-ALBUM-01-design-plan.md`)
 **Goal:** PIN-01 implemented + tested and ready for the operator to deploy (newly-updated albums float to the top of the root listing, both themes); and the THEME-ALBUM-01 design plan (per-album themes incl. decorative/animated album backgrounds, scoped first to a Glitched-album theme) written and handed back for operator approval. Production deploy and the Glitched-theme build are operator-gated, not done in this sprint.
@@ -15,9 +15,9 @@ Scope note: only PIN-01 and THEME-ALBUM-01 (ROOTBG-01 merged into it). Everythin
 | T-04 | PIN-01 deploy | PIN-01 | 1h | T-02, T-03 + operator word | done | OPERATOR-TRIGGERED (visible change). Build+swap frontend, sync backend `generate`/`tree`, run `generate.ts --all --no-images --db /mnt/storage/lanbilder-app/db/gallery.sqlite`, verify root order at edge. Hand back for the operator's go; do not deploy autonomously. |
 | T-05 | THEME-ALBUM-01 research: existing theme system | THEME-ALBUM-01 | 2h | – | done | Document `THEME_REGISTRY` (`config/themes.ts`), `album-themes.json` per-album overrides, `data-theme` application, how themes cascade to album/photo pages, interaction with the visitor's theme choice + dropdown, and where theme CSS/assets live + how they deploy. Output: a dev-note capabilities/limits map. |
 | T-06 | THEME-ALBUM-01 design plan | THEME-ALBUM-01 | 4h | T-05 | done | Design doc: per-album custom themes (registry entry vs per-album CSS bundle; how far they go; cascade; visitor-theme interaction; asset storage/format/perf; admin assignment) AND the decorative/animated album backgrounds (catalogue vs custom art; CSS/APNG/WebP over heavy GIF; `prefers-reduced-motion`; rendering in both root listings without breaking layout). Recommended approach + a scoped first Glitched-album theme. **decision: hand back to the operator for approval; stop here.** |
-| T-07 | THEME-ALBUM-01 implement Glitched theme | THEME-ALBUM-01 | 4h | T-06 + operator approval | decision: | Blocked until the operator approves the T-06 design. |
-| T-08 | THEME-ALBUM-01 tests | THEME-ALBUM-01 | 2h | T-07 | decision: | Blocked until the operator approves the T-06 design. |
-| T-09 | THEME-ALBUM-01 deploy | THEME-ALBUM-01 | 1h | T-08 + operator word | decision: | Blocked; operator-triggered. |
+| T-07 | THEME-ALBUM-01 implement Glitched theme | THEME-ALBUM-01 | 4h | T-06 + operator approval | moved | Built in Sprint 22. Blocked until the operator approves the T-06 design. |
+| T-08 | THEME-ALBUM-01 tests | THEME-ALBUM-01 | 2h | T-07 | moved | Built in Sprint 22. Blocked until the operator approves the T-06 design. |
+| T-09 | THEME-ALBUM-01 deploy | THEME-ALBUM-01 | 1h | T-08 + operator word | moved | Deployed with Sprint 22. Blocked; operator-triggered. |
 
 Open/schedulable now: T-01, T-02, T-03, T-05, T-06 (~14h). Decision-gated: T-04, T-07, T-08, T-09.
 

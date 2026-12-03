@@ -1,6 +1,6 @@
 # Sprint 22: THEME-ALBUM-01 — per-album skins (data-driven registry)
 
-**Status:** in progress (opened 2026-11-27, operator: build THEME-ALBUM-01 via superloop, then tell `hosting` to deploy)
+**Status:** closed, deployed by hosting 2026-11-27/28; verified live 2026-12-03 (`/data/565659.json` has `skin: glitched`) (opened 2026-11-27, operator: build THEME-ALBUM-01 via superloop, then tell `hosting` to deploy)
 **Current ticket:** none — deploy handed to hosting 2026-11-27
 **Last completed:** T-09 (deploy handed to the hosting session with full steps)
 **Goal:** per-album "skins" — a data-driven `skins.json` registry on prod (name, description, colour

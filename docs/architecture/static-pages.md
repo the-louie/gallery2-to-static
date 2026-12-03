@@ -41,10 +41,16 @@ live. After the rsync into `dist.new`, and before the swap:
 
 ```sh
 cd /mnt/storage/lanbilder-app/backend
-sudo -u lanbilder node --no-warnings=ExperimentalWarning generate.ts pages --pages-root ../frontend/dist.new
+runuser -u lanbilder -- node --no-warnings=ExperimentalWarning generate.ts pages \
+  --db /mnt/storage/lanbilder-app/db/gallery.sqlite --pages-root /mnt/storage/lanbilder-app/frontend/dist.new
 ```
 
-58,609 pages take about 25 s and 470 MB (2026-12-03). A swap without this step leaves the site
+`--db` is required on the VM: without it (and without `GALLERY_DB`) the generator opens an empty
+`backend/db/gallery.sqlite` and writes 0 pages. A relative `--pages-root` is resolved from the project
+root (`/mnt/storage/lanbilder-app`), not from `backend/`. Expect `pages: 58609 written` (the number of
+albums + photos + 1).
+
+58,609 pages take about 76 s on lanbilder2 and 466 MB (2026-12-03). A swap without this step leaves the site
 without album pages (404) until the next generator run.
 
 ## nginx

@@ -1,9 +1,19 @@
 # TODO Summarized
 
-Generated 2026-10-26 from `TODO.md` (QA3-04). Closed rows: `docs/planning/done.md`.
+Generated 2026-12-03 from `TODO.md` (housekeeping after Sprints 20–22). Closed rows: `docs/planning/done.md`.
+
+## Open now
+
+- **SEO-02**: richer page titles (parent album + site name): waits on the operator's yes/no
+- **SEO-03**: re-check Search Console about 2026-12-17 (was 0 of 1,391 indexed)
+
+## FUTURE (parked by the operator)
+
+- **AUTH-FUT-01**: Discord as a login provider: skipped for now (operator 2026-12-03)
+- **BOT-01**: detect and slow down bot crawling: wait (operator 2026-12-03); the 2026-11-12 decisions stand, nothing built
 
 ---
 
 ## Summary
 
-**Open rows:** 0
+**Open rows:** 4
