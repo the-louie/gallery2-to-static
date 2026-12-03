@@ -1,0 +1,55 @@
+# Static HTML pages (SEO)
+
+Since 2026-12-03 the generator writes one HTML file per album and per photo into the served web
+root (`backend/pages.ts`). Reason: Search Console showed 0 of 1,391 sitemap URLs indexed, because the
+raw HTML of every URL was the same app shell (same `<title>`, no canonical, no links) and unknown
+URLs answered 200.
+
+## What is written
+
+In `pagesRoot` (config.json; on lanbilder2 `frontend/dist`):
+
+| File | URL | Content |
+|---|---|---|
+| `index.html` | `/` | the root album |
+| `<album path>/index.html` | `/<album path>/` | title, description, links to sub-albums and photos |
+| `<album path>/<slug>/index.html` | `/<album path>/<slug>` | photo title, the 1024px picture, previous/next |
+| `404.html` | nginx `error_page 404` | the shell with `noindex` |
+| `shell.html` | app-only routes (`/search`, `/album/<id>`, `/main.php`, `/v/…`) | the untouched build shell |
+| `.pages-manifest.json` | not served | what was written, to remove stale pages |
+
+Every page is the built shell (the build's `index.html`) with its own `<title>`, meta description,
+`<link rel="canonical">` and Open Graph tags, and the links inside `#root`. The app replaces `#root`
+when it starts. Titles and canonicals are the ones the app sets at runtime (`MatrixFrame`,
+`useDocumentHead`): an album's canonical is `https://lanbilder.se/<path>/`, a photo's canonical is its
+album. The sitemap `<loc>` values come from the same `canonicalPath()` (`backend/seo.ts`).
+The photo slug is shared code (`shared/photoSlug.ts`), so the file sits at the URL the app links to.
+
+## When
+
+- `generate.ts --all`: every page.
+- `generate.ts --changed` / `--fold-views` and the admin service: the pages of the albums whose data
+  file is written, and every page when the shell changed (new frontend build) or the manifest is missing.
+- `generate.ts pages [--pages-root <dir>]`: every page, no data files, no database writes.
+
+No `pagesRoot` or no `siteUrl` in config.json: no pages (the default).
+
+## Frontend deploy
+
+The pages hold the build's hashed asset names, so a new build needs new pages **before** it goes
+live. After the rsync into `dist.new`, and before the swap:
+
+```sh
+cd /mnt/storage/lanbilder-app/backend
+sudo -u lanbilder node --no-warnings=ExperimentalWarning generate.ts pages --pages-root ../frontend/dist.new
+```
+
+58,609 pages take about 25 s and 470 MB (2026-12-03). A swap without this step leaves the site
+without album pages (404) until the next generator run.
+
+## nginx
+
+`deploy/nginx-lanbilder-new-static-pages.diff` (against the live `lanbilder-new` vhost of 2026-12-03):
+`try_files $uri $uri/index.html =404`, `error_page 404 /404.html`, and one location that keeps the
+app-only routes at 200. Apply it only when the pages exist. Do not write pages under the old
+`try_files $uri $uri/ /index.html`: nginx would then 301 every photo URL to a trailing slash.

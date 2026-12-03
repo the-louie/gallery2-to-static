@@ -250,4 +250,10 @@ export interface Config {
      * root or absolute. Default: frontend/dist. These files must sit at the site root, not under /data/.
      */
     webRoot?: string;
+    /**
+     * The served web root (the frontend's dist) where the static HTML pages are written, one per album
+     * and photo (backend/pages.ts), relative to the project root or absolute. It must hold the built
+     * index.html. When unset (or `siteUrl` is unset), no pages are written.
+     */
+    pagesRoot?: string;
 }

@@ -18,6 +18,7 @@ import { Tree, type ItemRow } from './tree.ts';
 import { pinnedRank, PINNED_ALBUM_TITLES } from '../shared/albumOrder.ts';
 import { updateMedia, type MediaOptions } from './media.ts';
 import { writeSeoFiles, type SitemapEntry } from './seo.ts';
+import { PageWriter, type PagesResult } from './pages.ts';
 
 export { Tree, type ItemRow, type MediaRow } from './tree.ts';
 
@@ -266,6 +267,8 @@ export interface GenerateAllResult {
     pathIndex: Map<string, number>;
     /** Every exported album's path + lastmod, for sitemap.xml (always complete, even on a changed run). */
     sitemap: SitemapEntry[];
+    /** Static HTML pages written / removed (backend/pages.ts); absent when the run had no page writer. */
+    pages?: PagesResult;
 }
 
 /** Atomic file write: temp file in the same directory, then rename. */
@@ -290,8 +293,11 @@ async function fileExists(file: string): Promise<boolean> {
  * album files are written and album files of albums that stopped being exported are moved to
  * `.removed/`; index.json, legacy.json and the search index are always rebuilt from the whole
  * tree (they are cheap and must stay complete).
+ *
+ * With `pages` (backend/pages.ts) the static HTML page of each album written here, and of its photos,
+ * is written too; every album's when the writer says the shell changed (`pages.full`).
  */
-export async function generateAll(db: Db, dataDir: string, now: Date = new Date(), onlyAlbums?: Set<number>): Promise<GenerateAllResult> {
+export async function generateAll(db: Db, dataDir: string, now: Date = new Date(), onlyAlbums?: Set<number>, pages?: PageWriter | null): Promise<GenerateAllResult> {
     const t = new Tree(db);
     await fs.mkdir(path.join(dataDir, 'search'), { recursive: true });
     let removed = 0;
@@ -324,7 +330,9 @@ export async function generateAll(db: Db, dataDir: string, now: Date = new Date(
         // it was dirty while hidden so its page was never written, or it was waiting out the settle
         // window on an earlier run) would be listed in the index with no page behind it — a 404
         // (ROOTCAUSE-01). Write it too, so the index never references a missing page.
-        if (!onlyAlbums || onlyAlbums.has(id) || !(await fileExists(dest))) {
+        const write = !onlyAlbums || onlyAlbums.has(id) || !(await fileExists(dest));
+        if (pages && (write || pages.full || !pages.has(id))) await pages.writeAlbum(id, t.urlPath(id), file);
+        if (write) {
             await writeAtomic(dest, JSON.stringify(file, null, 2));
             albums += 1;
             // the album has been public: its URL segment is locked from now on (invariant 4)
@@ -342,13 +350,12 @@ export async function generateAll(db: Db, dataDir: string, now: Date = new Date(
     }
     const items = [...search.values()].sort((a, b) => a.id - b.id);
     await writeAtomic(path.join(dataDir, 'search', 'index.json'), JSON.stringify({ version: 1, generatedAt: now.toISOString(), itemCount: items.length, items }, null, 2));
-    const override = db.setting('site_description_override');
     const rootTs = db.setting('root_timestamp');
     const indexData = {
         rootAlbumId: t.rootId,
         rootAlbumFile: `${t.rootId}.json`,
         siteName: db.setting('site_name'),
-        siteDescription: decodeHtmlEntities(override && override.trim() ? override.trim() : (db.setting('site_description') ?? '')),
+        siteDescription: siteDescription(db),
         generatedAt: now.toISOString(),
         pathIndex: Object.fromEntries([...pathIndex.entries()]),
         metadata: {
@@ -360,7 +367,42 @@ export async function generateAll(db: Db, dataDir: string, now: Date = new Date(
     };
     await writeAtomic(path.join(dataDir, 'index.json'), JSON.stringify(indexData, null, 2));
     await writeAtomic(path.join(dataDir, 'legacy.json'), JSON.stringify({ albums: Object.fromEntries(legacyAlbums), photoAlbum: Object.fromEntries(legacyPhotos) }));
-    return { albums, removed, pathIndex, sitemap };
+    const pagesResult = pages ? await pages.finish(t.exported) : undefined;
+    return { albums, removed, pathIndex, sitemap, ...(pagesResult ? { pages: pagesResult } : {}) };
+}
+
+/** The site description as index.json carries it (the override setting wins). */
+function siteDescription(db: Db): string {
+    const override = db.setting('site_description_override');
+    return decodeHtmlEntities(override && override.trim() ? override.trim() : (db.setting('site_description') ?? ''));
+}
+
+/**
+ * The page writer for a run, or null when static pages are off (`pagesRoot` or `siteUrl` not set in
+ * config.json) or the pages root has no usable shell.
+ */
+export async function openPages(db: Db, config: import('./types.ts').Config, projectRoot: string, log?: (l: string) => void, pagesRootOverride?: string): Promise<PageWriter | null> {
+    const root = pagesRootOverride ?? config.pagesRoot;
+    if (!root || !config.siteUrl) return null;
+    return PageWriter.open({
+        pagesRoot: path.resolve(projectRoot, root),
+        siteUrl: config.siteUrl,
+        siteName: db.setting('site_name') ?? '',
+        siteDescription: siteDescription(db),
+        log,
+    });
+}
+
+/**
+ * Writes every album's and photo's static page from the database, without touching the data files
+ * or the database. For a new frontend build (`generate.ts pages --pages-root <dist.new>`, before the
+ * swap) and for a run that finds the shell changed while nothing is dirty.
+ */
+export async function writeAllPages(db: Db, pages: PageWriter): Promise<PagesResult> {
+    const t = new Tree(db);
+    const memo = new Map<number, { images: number; items: number }>();
+    for (const id of t.exported) await pages.writeAlbum(id, t.urlPath(id), buildAlbumFile(t, id, memo).file);
+    return pages.finish(t.exported);
 }
 
 /**
@@ -406,7 +448,7 @@ export interface ChangedOptions {
     settleMs?: number;
 }
 
-export async function generateChanged(db: Db, dataDir: string, media?: Omit<MediaOptions, 'albumIds'>, now: Date = new Date(), opts: ChangedOptions = {}): Promise<(GenerateAllResult & { dirty: number; waiting: number }) | null> {
+export async function generateChanged(db: Db, dataDir: string, media?: Omit<MediaOptions, 'albumIds'>, now: Date = new Date(), opts: ChangedOptions = {}, pages?: PageWriter | null): Promise<(GenerateAllResult & { dirty: number; waiting: number }) | null> {
     const settle = opts.settleMs ?? 0;
     const cutoff = new Date(now.getTime() - settle).toISOString();
     const all = db.all<{ album_id: number; since: string }>('SELECT album_id, since FROM dirty_albums');
@@ -414,11 +456,15 @@ export async function generateChanged(db: Db, dataDir: string, media?: Omit<Medi
         ? all.filter((r) => !db.get('SELECT 1 FROM items i WHERE (i.id = ? OR i.parent_id = ?) AND i.changed_at > ?', r.album_id, r.album_id, cutoff))
         : all;
     const waiting = all.length - dirtyRows.length;
-    if (dirtyRows.length === 0) return null;
+    if (dirtyRows.length === 0) {
+        // nothing to publish, but a new frontend build (another shell) still needs its pages
+        if (pages?.full) await writeAllPages(db, pages);
+        return null;
+    }
     const albums = dirtyWithAncestors(db, dirtyRows.map((r) => r.album_id));
     const runId = db.run("INSERT INTO generation_runs (mode, started_at, albums) VALUES ('changed', ?, ?)", now.toISOString(), albums.size).lastInsertRowid;
     if (media) await updateMedia(db, { ...media, albumIds: albums });
-    const result = await generateAll(db, dataDir, now, albums);
+    const result = await generateAll(db, dataDir, now, albums, pages);
     db.transaction(() => {
         for (const r of dirtyRows) db.run('DELETE FROM dirty_albums WHERE album_id = ? AND since = ?', r.album_id, r.since);
         db.run('UPDATE generation_runs SET finished_at = ?, ok = 1 WHERE id = ?', new Date().toISOString(), runId);
@@ -453,22 +499,22 @@ export function runtimePaths(config: import('./types.ts').Config, projectRoot: s
 export async function regenerateChanged(db: Db, config: import('./types.ts').Config, projectRoot: string, log?: (l: string) => void, opts: ChangedOptions = {}): Promise<{ dirty: number; waiting: number } | null> {
     const { publishImages } = await import('./publishImages.ts');
     const p = runtimePaths(config, projectRoot, log);
-    const r = await generateChanged(db, p.dataDir, p.media, new Date(), opts);
+    const r = await generateChanged(db, p.dataDir, p.media, new Date(), opts, await openPages(db, config, projectRoot, log));
     if (r) await publishImages(p.dataDir, p.albumsRoot, p.publishedRoot);
     // sitemap.xml / robots.txt always list every exported album; refresh them when anything changed
     if (r && config.siteUrl) await writeSeoFiles(p.webRoot, config.siteUrl, r.sitemap);
     return r ? { dirty: r.dirty, waiting: r.waiting } : null;
 }
 
-// CLI: node --no-warnings=ExperimentalWarning generate.ts --all | --changed | images [--db <file>] [--no-images] [--no-publish]
+// CLI: node --no-warnings=ExperimentalWarning generate.ts --all | --changed | --fold-views | images | pages [--db <file>] [--no-images] [--no-publish] [--pages-root <dir>]
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname)) {
     const [{ openDb }, { publishImages }, { runStamp, prepareStagingDir, promoteStagingDir }, fsSync] = await Promise.all([
         import('./db/db.ts'), import('./publishImages.ts'), import('./outputDir.ts'), import('node:fs'),
     ]);
     const args = process.argv.slice(2);
-    const mode = args.find((a) => a === '--all' || a === '--changed' || a === 'images' || a === '--fold-views');
+    const mode = args.find((a) => a === '--all' || a === '--changed' || a === 'images' || a === 'pages' || a === '--fold-views');
     if (!mode) {
-        console.error('usage: generate.ts --all | --changed | --fold-views | images [--db <file>] [--no-images] [--no-publish]');
+        console.error('usage: generate.ts --all | --changed | --fold-views | images | pages [--db <file>] [--no-images] [--no-publish] [--pages-root <dir>]');
         process.exit(2);
     }
     const projectRoot = path.join(import.meta.dirname, '..');
@@ -484,9 +530,19 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(im
         const { sitemapUrls } = await writeSeoFiles(webRoot, config.siteUrl, entries);
         console.log(`seo: wrote sitemap.xml (${sitemapUrls} urls) + robots.txt to ${webRoot}`);
     };
+    const pagesRootArg = args.includes('--pages-root') ? args[args.indexOf('--pages-root') + 1] : undefined;
+    const pageWriter = (): Promise<PageWriter | null> => openPages(db, config, projectRoot, (l) => console.warn(l), pagesRootArg);
+    const logPages = (r?: PagesResult): void => { if (r) console.log(`pages: ${r.written} written, ${r.removed} removed`); };
     const t0 = Date.now();
     try {
-        if (mode === 'images') {
+        if (mode === 'pages') {
+            // static HTML only (a new frontend build, before its swap): no data files, no database writes
+            const pages = await pageWriter();
+            if (!pages) {
+                console.error('pages: nothing written (set pagesRoot + siteUrl in config.json or pass --pages-root; the directory needs the built index.html)');
+                process.exitCode = 1;
+            } else logPages(await writeAllPages(db, pages));
+        } else if (mode === 'images') {
             const r = await updateMedia(db, media);
             console.log('media:', r);
         } else if (mode === '--all') {
@@ -494,7 +550,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(im
             const runId = db.run("INSERT INTO generation_runs (mode, started_at) VALUES ('all', ?)", new Date().toISOString()).lastInsertRowid;
             if (!args.includes('--no-images')) console.log('media:', await updateMedia(db, media));
             const staging = await prepareStagingDir(dataDir, stamp);
-            const r = await generateAll(db, staging);
+            const r = await generateAll(db, staging, undefined, undefined, await pageWriter());
+            logPages(r.pages);
             const previous = await promoteStagingDir(dataDir, staging, stamp);
             db.transaction(() => {
                 db.run('DELETE FROM dirty_albums');
@@ -504,11 +561,12 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(im
             await writeSeo(r.sitemap);
         } else {
             if (mode === '--fold-views') console.log(`view counts folded into ${foldViewCounts(db)} items`);
-            const r = await generateChanged(db, dataDir, args.includes('--no-images') ? undefined : media);
+            const r = await generateChanged(db, dataDir, args.includes('--no-images') ? undefined : media, undefined, undefined, await pageWriter());
+            logPages(r?.pages);
             console.log(r ? `changed: ${r.dirty} dirty albums -> ${r.albums} files written, ${r.removed} removed` : 'nothing changed');
             if (r) await writeSeo(r.sitemap);
         }
-        if (mode !== 'images' && !args.includes('--no-publish')) {
+        if (mode !== 'images' && mode !== 'pages' && !args.includes('--no-publish')) {
             const p = await publishImages(dataDir, albumsRoot, publishedRoot);
             console.log(`published ${p.linked} images${p.unchanged ? ' (tree unchanged)' : p.previous ? ` (previous tree kept as ${p.previous}, older ones pruned)` : ''}${p.missing.length ? `, ${p.missing.length} missing` : ''}`);
         }

@@ -147,7 +147,7 @@ generator's equivalence test runs against. `backend/db/schema.sql` + `db/migrati
   deploy/                # systemd units, nginx proposals, nightly.sh for lanbilder2
   scripts/e2e-admin.mjs  # end-to-end: backend (fake-Access mode) + admin dev server + headless Chrome
   docs/
-    architecture/         # data-master.md, admin-service.md, admin-api.md, admin-ui.md, statistics.md
+    architecture/         # data-master.md, admin-service.md, admin-api.md, admin-ui.md, statistics.md, static-pages.md
     theming/              # Theme system documentation
     dev-notes/            # 45+ implementation session notes
     orig-page/            # Original Gallery 2 design reference (HTML/CSS)
@@ -203,6 +203,7 @@ node --no-warnings=ExperimentalWarning generate.ts --all        # everything fro
 node --no-warnings=ExperimentalWarning generate.ts --changed    # only the dirty branches (+index/legacy/search), then publishImages
 node --no-warnings=ExperimentalWarning generate.ts --fold-views # nightly: view counts into the pages, then --changed
 node --no-warnings=ExperimentalWarning generate.ts images       # derivatives only (thumbnails, 1024px resizes, media table)
+node --no-warnings=ExperimentalWarning generate.ts pages [--pages-root <dir>]  # static HTML per album/photo only (docs/architecture/static-pages.md)
 node --no-warnings=ExperimentalWarning server.ts                # lanbilder-admin on 127.0.0.1:3100 (docs/architecture/admin-service.md)
 node index.ts            # (historical) the one-shot extraction straight to data/
 node publishImages.ts     # link tree of the exported full images only (generate.ts runs it itself)

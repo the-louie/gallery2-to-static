@@ -1,0 +1,25 @@
+--- lanbilder-new.live	2026-12-03 10:40:38.895603258 +0100
++++ lanbilder-new.proposed	2026-12-03 10:41:48.236268244 +0100
+@@ -106,11 +106,20 @@
+         proxy_buffering off;
+     }
+     include /etc/nginx/snippets/lanbilder-old-links.conf;
+-    # SPA: unknown paths get index.html; the app moves old path links into the hash URL
++    # Every album and photo has its own HTML file (generate.ts, backend/pages.ts): <path>/index.html.
++    # Anything else is a real 404 with the app shell as its page (SEO, 2026-12-03).
+     location / {
+         # Old static-site image links (/<album path>/<name>.jpg) are not served: 402 (operator, 2026-10-25)
+         location ~* \.(jpe?g|png|gif|webp|bmp|tiff?)$ { return 402; }
+-        try_files $uri $uri/ /index.html;
++        # App-only routes (search, id routes, old Gallery 2 links): the untouched app shell, 200
++        location ~ ^/(search|rss|slideshow|slideshow-fullscreen|main\.php|v|album|image)(/|$) {
++            try_files /shell.html =404;
++            add_header Cache-Control "no-cache";
++            add_header X-Content-Type-Options nosniff always;
++            add_header X-Powered-By "PHP/5.0.4" always;
++        }
++        try_files $uri $uri/index.html =404;
++        error_page 404 /404.html;
+         add_header Cache-Control "no-cache";
+         add_header X-Content-Type-Options nosniff always;
+         add_header X-Powered-By "PHP/5.0.4" always;

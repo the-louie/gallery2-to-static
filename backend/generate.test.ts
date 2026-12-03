@@ -9,6 +9,9 @@ import * as path from 'path';
 import { runExtraction } from './extract.ts';
 import { importG2 } from './importG2.ts';
 import { generateAll } from './generate.ts';
+import { PageWriter, GENERATED_MARK } from './pages.ts';
+import { buildSitemap, canonicalPath } from './seo.ts';
+import { getPhotoSlug } from '../shared/photoSlug.ts';
 import { updateMedia } from './media.ts';
 import sharp from 'sharp';
 import { openDb } from './db/db.ts';
@@ -115,6 +118,90 @@ async function run(): Promise<void> {
             assert.ok((await readJson(path.join(rc, `${id}.json`))).metadata, `index lists ${id} but has no page`);
         }
         assert.ok((await readJson(path.join(rc, '11.json'))).metadata, 'album 11 backfilled though not in the dirty set');
+
+        // Static pages (SEO, 2026-12-03): every album and photo URL has its own HTML file in the web
+        // root, with its own <title> and a canonical link that is exactly its sitemap <loc>.
+        const web = path.join(tmp, 'web');
+        await fs.mkdir(web);
+        const SHELL = '<!DOCTYPE html>\n<html lang="sv">\n  <head>\n    <title>shell title</title>\n    <script type="module" src="/assets/js/index-AAA.js"></script>\n    <meta name="description" content="shell text">\n  </head>\n  <body>\n    <div id="root"></div>\n  </body>\n</html>\n';
+        await fs.writeFile(path.join(web, 'index.html'), SHELL);
+        const site = { pagesRoot: web, siteUrl: 'https://lanbilder.se', siteName: 'lanbilder.se', siteDescription: 'Alla [b]bilder[/b]' };
+        const titleOf = (html: string): string => /<title>([^<]*)<\/title>/.exec(html)![1]!;
+        const canonicalOf = (html: string): string | null => /<link rel="canonical" href="([^"]*)"/.exec(html)?.[1] ?? null;
+        const pageFile = (p: string): string => path.join(web, ...canonicalPath(p).split('/').filter(Boolean), 'index.html');
+        const pw = await PageWriter.open(site);
+        assert.ok(pw && pw.full, 'first run: every page');
+        const pg = path.join(tmp, 'pg');
+        const rp = await generateAll(db, pg, new Date('2026-10-26T12:00:00.000Z'), undefined, pw);
+        assert.strictEqual(await fs.readFile(path.join(web, 'shell.html'), 'utf-8'), SHELL, 'the untouched shell is kept as shell.html');
+        const pgIndex = await readJson(path.join(pg, 'index.json'));
+        const canonicals = new Set<string>();
+        let photoPages = 0;
+        for (const [p, id] of Object.entries(pgIndex.pathIndex) as Array<[string, number]>) {
+            const html = await fs.readFile(pageFile(p), 'utf-8');
+            const file = await readJson(path.join(pg, `${id}.json`));
+            const expectedTitle = p === '/' ? 'lanbilder.se' : (file.metadata.albumTitle?.trim() || 'lanbilder.se');
+            assert.strictEqual(titleOf(html), expectedTitle, `title of ${p}`);
+            const canonical = canonicalOf(html);
+            assert.strictEqual(canonical, `https://lanbilder.se${canonicalPath(p)}`, `canonical of ${p}: the apex, one trailing slash`);
+            canonicals.add(canonical!);
+            assert.ok(html.includes('<script type="module" src="/assets/js/index-AAA.js"></script>'), 'the shell\'s scripts stay');
+            assert.ok(html.includes(GENERATED_MARK));
+            assert.ok(!html.includes('shell text'), 'the shell description is replaced');
+            for (const c of file.children) {
+                if (c.type === 'GalleryAlbumItem') {
+                    assert.ok(html.includes(`<a href="${canonicalPath(c.path)}">`), `${p} links to sub-album ${c.path}`);
+                } else {
+                    const slug = getPhotoSlug(c);
+                    assert.ok(html.includes(`<a href="${canonicalPath(p)}${slug}">`), `${p} links to photo ${slug}`);
+                    const photoHtml = await fs.readFile(path.join(path.dirname(pageFile(p)), slug, 'index.html'), 'utf-8');
+                    assert.strictEqual(titleOf(photoHtml), c.title, 'a photo page has the photo\'s title');
+                    assert.strictEqual(canonicalOf(photoHtml), canonical, 'a photo page\'s canonical is its album');
+                    assert.ok(photoHtml.includes(`<a href="${canonicalPath(p)}">`), 'a photo page links back to its album');
+                    photoPages += 1;
+                }
+            }
+        }
+        assert.strictEqual(canonicals.size, Object.keys(pgIndex.pathIndex).length, 'one canonical per album');
+        assert.ok(photoPages > 0);
+        assert.deepStrictEqual(rp.pages, { written: canonicals.size + photoPages, removed: 0 });
+        // sitemap <loc> = the same canonical URLs
+        const locs = [...buildSitemap(rp.sitemap, 'https://lanbilder.se').matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]!);
+        assert.deepStrictEqual(locs.sort(), [...canonicals].sort(), 'sitemap <loc> = the pages\' canonical URLs');
+        const rootHtml = await fs.readFile(path.join(web, 'index.html'), 'utf-8');
+        assert.ok(rootHtml.includes('<meta name="description" content="Alla bilder" />'), 'the root describes the site, BBCode stripped');
+        const notFound = await fs.readFile(path.join(web, '404.html'), 'utf-8');
+        assert.ok(notFound.includes('<meta name="robots" content="noindex" data-rh="1" />') && canonicalOf(notFound) === null, '404.html: noindex, no canonical');
+        // the next run: the generated index.html is not taken for the shell, and only the changed album is written
+        const pw2 = await PageWriter.open(site);
+        assert.ok(pw2 && !pw2.full, 'same shell: not a full run');
+        const lordag1 = Object.entries(pgIndex.pathIndex as Record<string, number>).find(([, id]) => id === 11)![0];
+        db.run("UPDATE items SET title = 'Nytt namn <1>' WHERE id = 101");
+        const rp2 = await generateAll(db, pg, new Date('2026-10-26T12:00:00.000Z'), new Set([11]), pw2);
+        assert.strictEqual(rp2.pages!.written, 1 + (await readJson(path.join(pg, '11.json'))).children.length, 'album 11 and its photos only');
+        const slug101 = getPhotoSlug((await readJson(path.join(pg, '11.json'))).children.find((c: { id: number }) => c.id === 101));
+        const page101 = path.join(path.dirname(pageFile(lordag1)), slug101, 'index.html');
+        assert.strictEqual(titleOf(await fs.readFile(page101, 'utf-8')), 'Nytt namn &lt;1&gt;', 'the new title, escaped');
+        // a photo that leaves its album loses its page
+        db.run('UPDATE items SET hidden = 1 WHERE id = 101');
+        const rp3 = await generateAll(db, pg, new Date('2026-10-26T12:00:00.000Z'), new Set([11]), (await PageWriter.open(site))!);
+        assert.ok(rp3.pages!.removed >= 1);
+        await assert.rejects(fs.access(page101), 'the hidden photo\'s page is removed');
+        db.run('UPDATE items SET hidden = 0 WHERE id = 101');
+        // an album that is no longer exported loses its pages, its directory too
+        db.run('UPDATE items SET hidden = 1 WHERE id = 11');
+        await generateAll(db, pg, new Date('2026-10-26T12:00:00.000Z'), new Set([11]), (await PageWriter.open(site))!);
+        await assert.rejects(fs.access(path.dirname(pageFile(lordag1))), 'the hidden album\'s directory is removed');
+        db.run('UPDATE items SET hidden = 0 WHERE id = 11');
+        // a new frontend build (another shell): every page is written again from it
+        await fs.writeFile(path.join(web, 'index.html'), SHELL.replace('index-AAA', 'index-BBB'));
+        const pw4 = await PageWriter.open(site);
+        assert.ok(pw4 && pw4.full, 'new shell: a full run');
+        await generateAll(db, pg, new Date('2026-10-26T12:00:00.000Z'), new Set([10]), pw4);
+        assert.ok((await fs.readFile(page101, 'utf-8')).includes('index-BBB'), 'album 11 was not dirty but has the new shell');
+        assert.ok((await fs.readFile(path.join(web, 'shell.html'), 'utf-8')).includes('index-BBB'));
+        // without a shell there is no writer (and so no pages)
+        assert.strictEqual(await PageWriter.open({ ...site, pagesRoot: path.join(tmp, 'no-web') }), null);
         db.close();
 
         // With derivatives (T-05): the extractor generates thumbnails and resizes; the media step
