@@ -5,6 +5,7 @@ import type { MatrixLocation } from "@/utils/matrixLocation";
 import { getAlbumPath, getItemPath } from "@/utils/albumPath";
 import { peerWindow, truncateTitle } from "@/utils/matrixPeers";
 import { MAX_SEARCH_QUERY_LENGTH } from "@/utils/searchUtils";
+import { ABOUT_PAGES } from "../../../../shared/aboutPages";
 import { MatrixThemeSwitch } from "../MatrixThemeSwitch";
 import "./MatrixSidebar.css";
 
@@ -14,6 +15,8 @@ import "./MatrixSidebar.css";
 export interface MatrixSidebarProps {
   /** The album/photo the page shows (null on search, not found, …) */
   location: MatrixLocation | null;
+  /** Show the links to "Om lanbilder" and the press page (PAGE-01) */
+  hasAbout?: boolean;
 }
 
 interface Peers {
@@ -64,7 +67,10 @@ function peerTitle(peer: Child): string {
  * <MatrixSidebar location={location} />
  * ```
  */
-export function MatrixSidebar({ location }: MatrixSidebarProps) {
+export function MatrixSidebar({
+  location,
+  hasAbout = false,
+}: MatrixSidebarProps) {
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
   const peers = getPeers(location);
@@ -145,6 +151,15 @@ export function MatrixSidebar({ location }: MatrixSidebarProps) {
               </React.Fragment>
             );
           })}
+        </div>
+      )}
+      {hasAbout && (
+        <div className="block-core-ItemLinks gbBlock">
+          {ABOUT_PAGES.map((page) => (
+            <Link key={page.path} to={page.path} className="gbAdminLink">
+              {page.title}
+            </Link>
+          ))}
         </div>
       )}
       {/* The way out of the 2006 look (operator, 2026-10-25). On phones a second copy sits above the

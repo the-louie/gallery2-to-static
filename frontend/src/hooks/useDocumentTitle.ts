@@ -6,6 +6,7 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { pageTitle } from "../../../shared/pageTitle";
+import { aboutPageAt } from "../../../shared/aboutPages";
 import { useMatrixLocation } from "@/hooks/useMatrixLocation";
 import { useSiteMetadata } from "@/hooks/useSiteMetadata";
 
@@ -20,7 +21,9 @@ export function useDocumentTitle(): void {
       ? null
       : pageTitle({
           siteName,
-          albumTitle: location?.album.metadata.albumTitle,
+          albumTitle:
+            aboutPageAt(pathname)?.title ??
+            location?.album.metadata.albumTitle,
           breadcrumb: location?.album.metadata.breadcrumbPath,
           photoTitle: location?.photo?.title,
           isPhoto: location?.photo != null,

@@ -7,6 +7,7 @@ import { FilterProvider } from "./contexts/FilterContext";
 import { ViewAbortProvider } from "./contexts/ViewAbortContext";
 import { SortControlProvider } from "./contexts/SortControlContext";
 import { useWebVitals } from "./hooks/useWebVitals";
+import { ABOUT_PAGES } from "../../shared/aboutPages";
 
 // Lazy load page components for code splitting
 const HomePage = lazy(() =>
@@ -42,6 +43,11 @@ const PlaceholderPage = lazy(() =>
     default: module.PlaceholderPage,
   }))
 );
+const AboutPage = lazy(() =>
+  import("./pages/AboutPage").then((module) => ({
+    default: module.AboutPage,
+  }))
+);
 const LegacyRedirectPage = lazy(() =>
   import("./pages/LegacyRedirectPage").then((module) => ({
     default: module.LegacyRedirectPage,
@@ -61,6 +67,7 @@ const LegacyRedirectPage = lazy(() =>
  * - `/album/:albumId/image/:imageId` - Image detail (ID-based)
  * - `/album/:id` - Album detail (ID-based, legacy)
  * - `/image/:id` - Image detail (legacy)
+ * - `/om/`, `/om/press/` - "Om lanbilder" and the logos/press page (PAGE-01)
  * - `/v/*`, `/main.php` - Old Gallery 2 URLs, redirected (URL-02)
  * - `/*` - Path-based album/image (e.g. /albums/photos, /albums/photos/image/123)
  * - `*` - 404 Not Found page
@@ -98,6 +105,13 @@ function App() {
                   element={<PlaceholderPage title="Slideshow (Fullscreen)" />}
                 />
                 <Route path="/not-found" element={<NotFoundPage />} />
+                {ABOUT_PAGES.map((page) => (
+                  <Route
+                    key={page.path}
+                    path={page.path}
+                    element={<AboutPage key={page.path} page={page} />}
+                  />
+                ))}
                 <Route path="/v/*" element={<LegacyRedirectPage />} />
                 <Route path="/main.php" element={<LegacyRedirectPage />} />
                 <Route

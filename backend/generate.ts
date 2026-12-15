@@ -19,6 +19,7 @@ import { pinnedRank, PINNED_ALBUM_TITLES } from '../shared/albumOrder.ts';
 import { updateMedia, type MediaOptions } from './media.ts';
 import { writeSeoFiles, type SitemapEntry } from './seo.ts';
 import { PageWriter, photoPreviewImage, type PagesResult } from './pages.ts';
+import { ABOUT_PAGES, ABOUT_SITE_NAME } from '../shared/aboutPages.ts';
 
 export { Tree, type ItemRow, type MediaRow } from './tree.ts';
 
@@ -364,6 +365,7 @@ export async function generateAll(db: Db, dataDir: string, now: Date = new Date(
         sitemap.push(lastmod ? { path: p, lastmod } : { path: p });
         legacyAlbums.set(legacyG2.get(id) ?? t.g2Chain(id).join('/'), p);
     }
+    if (db.setting('site_name') === ABOUT_SITE_NAME) for (const page of ABOUT_PAGES) sitemap.push({ path: page.path });
     const items = [...search.values()].sort((a, b) => a.id - b.id);
     await writeAtomic(path.join(dataDir, 'search', 'index.json'), JSON.stringify({ version: 1, generatedAt: now.toISOString(), itemCount: items.length, items }, null, 2));
     const rootTs = db.setting('root_timestamp');

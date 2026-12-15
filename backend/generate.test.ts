@@ -9,6 +9,7 @@ import * as path from 'path';
 import { runExtraction } from './extract.ts';
 import { importG2 } from './importG2.ts';
 import { generateAll } from './generate.ts';
+import { ABOUT_PAGES } from '../shared/aboutPages.ts';
 import { PageWriter, GENERATED_MARK } from './pages.ts';
 import { buildSitemap, canonicalPath } from './seo.ts';
 import { getPhotoSlug } from '../shared/photoSlug.ts';
@@ -137,6 +138,13 @@ async function run(): Promise<void> {
         const rp = await generateAll(db, pg, new Date('2026-10-26T12:00:00.000Z'), undefined, pw);
         assert.strictEqual(await fs.readFile(path.join(web, 'shell.html'), 'utf-8'), SHELL, 'the untouched shell is kept as shell.html');
         const pgIndex = await readJson(path.join(pg, 'index.json'));
+        // "Om lanbilder" and the press page (PAGE-01): own title, canonical and text in the raw HTML
+        for (const page of ABOUT_PAGES) {
+            const html = await fs.readFile(pageFile(page.path), 'utf-8');
+            assert.strictEqual(titleOf(html), `${page.title} - lanbilder.se`);
+            assert.strictEqual(canonicalOf(html), `https://lanbilder.se${page.path}`);
+            for (const b of page.blocks) if (b.type === 'h2') assert.ok(html.includes(`<h2>${b.text}</h2>`), b.text);
+        }
         const canonicals = new Set<string>();
         let photoPages = 0;
         for (const [p, id] of Object.entries(pgIndex.pathIndex) as Array<[string, number]>) {

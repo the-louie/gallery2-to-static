@@ -16,6 +16,7 @@ import { useSortControl } from "@/contexts/SortControlContext";
 import { LOGO_SITE_NAME } from "../../config/logo";
 import logoLight from "@/assets/logo/logo-light.svg";
 import logoDark from "@/assets/logo/logo-dark.svg";
+import { ABOUT_PAGES } from "../../../../shared/aboutPages";
 import "./Layout.css";
 
 /**
@@ -161,6 +162,15 @@ export function Layout({ children, className }: LayoutProps) {
       </main>
       <footer className="layout-footer">
         <div className="layout-footer-content">
+          {hasLogo && (
+            <nav className="layout-footer-links" aria-label="Om sidan">
+              {ABOUT_PAGES.map((page) => (
+                <Link key={page.path} to={page.path}>
+                  {page.title}
+                </Link>
+              ))}
+            </nav>
+          )}
           <p>&copy; 2026 the_louie</p>
         </div>
       </footer>

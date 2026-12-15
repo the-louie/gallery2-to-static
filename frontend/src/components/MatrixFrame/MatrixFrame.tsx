@@ -9,6 +9,7 @@ import xhtmlBadge from '@/assets/matrix/xhtml10.png';
 import galleryBadge from '@/assets/matrix/gallery.gif';
 import unpossibleBadge from '@/assets/matrix/g2-unpossible.png';
 import { LOGO_SITE_NAME } from '../../config/logo';
+import { ABOUT_PAGES, aboutPageAt } from '../../../../shared/aboutPages';
 import logoIcon from '@/assets/logo/icon.svg';
 import './MatrixFrame.css';
 
@@ -49,9 +50,12 @@ export function MatrixFrame({ children }: MatrixFrameProps) {
   }));
   if (trail.length === 0) trail.push({ title: rootTitle, path: '/' });
   if (location?.photo) trail.push({ title: location.photo.title ?? '', path: null });
+  // "Om lanbilder" and the press page below it (PAGE-01)
+  const aboutPage = aboutPageAt(pathname);
+  if (aboutPage) trail.push(...ABOUT_PAGES.filter((p) => aboutPage.path.startsWith(p.path)).map((p) => ({ title: p.title, path: p.path })));
   // On an album or photo the last crumb is the page itself: text, not a link. Other pages (search,
   // not found) keep the root as a link back.
-  const isAlbumPage = location !== null || pathname === '/';
+  const isAlbumPage = location !== null || aboutPage !== null || pathname === '/';
   const crumbs = trail.map((c, i) => (isAlbumPage && i === trail.length - 1 ? { ...c, path: null } : c));
 
   // Phones: the theme selector shares the breadcrumb row. When the breadcrumb grows past the row, drop
@@ -139,7 +143,7 @@ export function MatrixFrame({ children }: MatrixFrameProps) {
       <div className="gsColumns">
         <div className="gsSidebarCol">
           <aside className="gsSidebar gcBorder1" aria-label="Gallery navigation">
-            <MatrixSidebar location={location} />
+            <MatrixSidebar location={location} hasAbout={rootTitle === LOGO_SITE_NAME} />
           </aside>
         </div>
         <main id="main-content" className="gsContent gcBorder1" tabIndex={-1}>

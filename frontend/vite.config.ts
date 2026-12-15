@@ -60,8 +60,8 @@ function serveDataPlugin() {
  */
 const PUBLIC_FILES_TO_SHIP = ['album-themes.json', 'skins.json', 'favicon.ico', 'favicon.svg'];
 
-/** Directories under public/ shipped recursively — customer skin assets (logos, backgrounds). */
-const PUBLIC_DIRS_TO_SHIP = ['skins'];
+/** Directories under public/ shipped recursively: customer skin assets, and the logos other sites link to. */
+const PUBLIC_DIRS_TO_SHIP = ['skins', 'logo'];
 
 function copyPublicFilesPlugin(): Plugin {
   return {

@@ -14,6 +14,7 @@
  *   index.html                        the root album
  *   <album path>/index.html           an album          URL /<album path>/
  *   <album path>/<slug>/index.html    a photo           URL /<album path>/<slug>
+ *   om/index.html, om/press/index.html  "Om lanbilder" and the press page (shared/aboutPages.ts)
  *   404.html                          the shell with `noindex`; nginx `error_page 404`
  *   shell.html                        the untouched shell (also served for app-only routes)
  *   .pages-manifest.json              what was written, to remove stale pages
@@ -31,6 +32,7 @@ import { stripBBCode } from './bbcode.ts';
 import { getPhotoSlug } from '../shared/photoSlug.ts';
 import { pageTitle } from '../shared/pageTitle.ts';
 import { websiteLead } from '../shared/websiteLead.ts';
+import { ABOUT_PAGES, ABOUT_SITE_NAME, LOGO_GROUPS, aboutPhotoSrc, inlineParts, type AboutBlock, type AboutPage } from '../shared/aboutPages.ts';
 
 /** In every generated page; tells a generated index.html from the build's untouched shell. */
 export const GENERATED_MARK = '<!-- lanbilder-pages -->';
@@ -46,7 +48,7 @@ const DESCRIPTION_MAX = 300;
  */
 export const RESERVED_SEGMENTS = new Set([
     'assets', 'skins', 'data', 'g2data', 'api', 'js', 'vu04lg',
-    'search', 'rss', 'slideshow', 'slideshow-fullscreen', 'not-found', 'v', 'album', 'image',
+    'search', 'rss', 'slideshow', 'slideshow-fullscreen', 'not-found', 'v', 'album', 'image', 'om', 'logo',
 ]);
 
 export function escapeHtml(s: string): string {
@@ -215,6 +217,29 @@ export function renderPhotoPage(shell: string, site: SiteInfo, file: AlbumFile, 
     const ogImage = photo.urlPath ? site.siteUrl + photoPreviewImage(photo.urlPath, Boolean(photo.resizeUrlPath)) : null;
     const head = pageTitle({ siteName: site.siteName, albumTitle: isRoot ? null : file.metadata.albumTitle, breadcrumb: file.metadata.breadcrumbPath, photoTitle: photo.title, isPhoto: true });
     return renderPage(shell, site, { title: head, ogTitle: title, description, canonical: site.siteUrl + base, ogUrl: site.siteUrl + base + encodeURIComponent(slug), ogImage }, body);
+}
+
+function aboutBlock(block: AboutBlock): string {
+    const inline = (text: string): string => inlineParts(text)
+        .map((part) => (typeof part === 'string' ? escapeHtml(part) : `<a href="${escapeHtml(part.href)}">${escapeHtml(part.label)}</a>`)).join('');
+    switch (block.type) {
+        case 'h2': return `<h2>${escapeHtml(block.text)}</h2>`;
+        case 'lead': case 'p': case 'mark': return `<p>${inline(block.text)}</p>`;
+        case 'quote': return `<blockquote><p>${inline(block.text)}</p></blockquote>`;
+        case 'photos': case 'downloads':
+            return block.photos.map((p) => `<figure><a href="${escapeHtml(p.page)}"><img src="${escapeHtml(aboutPhotoSrc(p))}" alt="${escapeHtml(p.alt)}" loading="lazy" /></a><figcaption>${escapeHtml(p.caption)}. ${escapeHtml(p.credit)}</figcaption></figure>`).join('');
+        case 'films': return `<ul>${block.films.map((f) => `<li><a href="https://www.youtube.com/watch?v=${f.id}">${escapeHtml(f.title)}</a></li>`).join('')}</ul>`;
+        case 'facts': return `<dl>${block.facts.map(([k, v]) => `<dt>${escapeHtml(k)}</dt><dd>${escapeHtml(v)}</dd>`).join('')}</dl>`;
+        case 'logos': return LOGO_GROUPS.map((g) => `<h3>${escapeHtml(g.title)}</h3><ul>${g.files.map((f) => `<li><a href="/logo/${f.file}.svg">${escapeHtml(f.label)} (SVG)</a></li>`).join('')}</ul>`).join('');
+        case 'snippets': return '';
+    }
+}
+
+/** "Om lanbilder" or the press page: the same texts as the app shows (PAGE-01). */
+export function renderAboutPage(shell: string, site: SiteInfo, page: AboutPage): string {
+    const trail = [{ title: site.siteName, path: '/' }, ...ABOUT_PAGES.filter((p) => p !== page && page.path.startsWith(p.path))];
+    const body = `<div class="static-page">${crumbs(site, trail)}<h1>${escapeHtml(page.title)}</h1>${page.blocks.map(aboutBlock).join('')}</div>`;
+    return renderPage(shell, site, { title: pageTitle({ siteName: site.siteName, albumTitle: page.title }), ogTitle: page.title, description: page.description, canonical: site.siteUrl + page.path, ogImage: site.siteUrl + page.ogImage }, body);
 }
 
 /** The page nginx sends with status 404: the shell (the app still starts and shows its own message), not indexed. */
@@ -421,6 +446,13 @@ export class PageWriter {
             }
         }
         this.stale.length = 0;
+        if (this.site.siteName === ABOUT_SITE_NAME) {
+            for (const page of ABOUT_PAGES) {
+                const dir = this.dir(page.path.split('/').filter(Boolean));
+                await fs.mkdir(dir, { recursive: true });
+                await writeAtomic(path.join(dir, 'index.html'), renderAboutPage(this.shell, this.site, page));
+            }
+        }
         await writeAtomic(path.join(this.root, '404.html'), renderNotFoundPage(this.shell, this.site));
         const manifest: Manifest = { key: this.key, albums: Object.fromEntries([...this.albums.entries()].map(([id, a]) => [String(id), a])) };
         await writeAtomic(path.join(this.root, MANIFEST), JSON.stringify(manifest));

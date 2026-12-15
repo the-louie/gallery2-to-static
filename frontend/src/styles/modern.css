@@ -374,6 +374,20 @@
   text-align: center;
 }
 
+:is([data-theme="light"], [data-theme="dark"]) .layout-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 1.5rem;
+  margin-bottom: 0.5rem;
+  font-size: 0.95rem;
+}
+
+:is([data-theme="light"], [data-theme="dark"]) .layout-footer-links a {
+  padding: 0.35rem 0;
+  color: var(--color-text);
+}
+
 /* ---------- 3. Controls: search, dropdowns, buttons ---------- */
 
 :is([data-theme="light"], [data-theme="dark"]) .search-bar-input-wrapper {
