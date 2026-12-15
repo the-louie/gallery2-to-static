@@ -62,6 +62,7 @@ async function run(): Promise<void> {
             // (and their recency sort), which the legacy extractor predates. Compare the root album file
             // modulo that field; pin01.test.ts covers the ordering itself.
             if (f === '7.json') { stripChildOrder(a); stripChildOrder(b); }
+            if (b.metadata) delete b.metadata.previewImage; // newer than the extractor (SEO-04); the page test below covers it
             assert.deepStrictEqual(sortKeys(b), sortKeys(a), `${f} differs`);
         }
         const sa = await readJson(path.join(expected, 'search', 'index.json'));
@@ -75,7 +76,7 @@ async function run(): Promise<void> {
             // 7.json: PIN-01 adds the root children's `order` field, so it is no longer byte-identical
             // to the extractor's root file (compared structurally above instead).
             if (f === 'index.json' || f === 'legacy.json' || f === '7.json') continue;
-            assert.strictEqual(await fs.readFile(path.join(out, f), 'utf-8'), await fs.readFile(path.join(expected, f), 'utf-8'), `${f} not byte-identical`);
+            assert.strictEqual((await fs.readFile(path.join(out, f), 'utf-8')).replace(/\s*"previewImage": ?"[^"]*",/, ''), await fs.readFile(path.join(expected, f), 'utf-8'), `${f} not byte-identical`);
         }
         // album_sort 'title' (default): sub-albums alphabetically before the photos (Swedish collation, numbers in order)
         db.setSetting('album_sort', 'title');
@@ -128,6 +129,7 @@ async function run(): Promise<void> {
         const site = { pagesRoot: web, siteUrl: 'https://lanbilder.se', siteName: 'lanbilder.se', siteDescription: 'Alla [b]bilder[/b]' };
         const titleOf = (html: string): string => /<title>([^<]*)<\/title>/.exec(html)![1]!;
         const canonicalOf = (html: string): string | null => /<link rel="canonical" href="([^"]*)"/.exec(html)?.[1] ?? null;
+        const ogOf = (html: string, key: string): string | null => new RegExp(`<meta property="og:${key}" content="([^"]*)"`).exec(html)?.[1] ?? null;
         const pageFile = (p: string): string => path.join(web, ...canonicalPath(p).split('/').filter(Boolean), 'index.html');
         const pw = await PageWriter.open(site);
         assert.ok(pw && pw.full, 'first run: every page');
@@ -151,6 +153,9 @@ async function run(): Promise<void> {
             canonicals.add(canonical!);
             assert.ok(html.includes('<script type="module" src="/assets/js/index-AAA.js"></script>'), 'the shell\'s scripts stay');
             assert.ok(html.includes(GENERATED_MARK));
+            // link previews (SEO-04): the album's picture; a photo page is previewed as that photo
+            assert.strictEqual(ogOf(html, 'image'), file.metadata.previewImage ? `https://lanbilder.se${file.metadata.previewImage}` : null, `og:image of ${p}`);
+            assert.strictEqual(ogOf(html, 'url'), canonical);
             assert.ok(!html.includes('shell text'), 'the shell description is replaced');
             for (const c of file.children) {
                 if (c.type === 'GalleryAlbumItem') {
@@ -162,6 +167,8 @@ async function run(): Promise<void> {
                     assert.strictEqual(titleOf(photoHtml), titleFrom(c.title ?? '', p === '/' ? '' : albumTitle), 'a photo page: photo, album, site');
                     assert.strictEqual(canonicalOf(photoHtml), canonical, 'a photo page\'s canonical is its album');
                     assert.ok(photoHtml.includes(`<a href="${canonicalPath(p)}">`), 'a photo page links back to its album');
+                    assert.strictEqual(ogOf(photoHtml, 'url'), `https://lanbilder.se${canonicalPath(p)}${slug}`, 'og:url: the photo itself');
+                    assert.strictEqual(ogOf(photoHtml, 'image'), `https://lanbilder.se/g2data/${c.resizeUrlPath ? 'resized' : 'albums'}/${c.urlPath.split('/').map(encodeURIComponent).join('/')}`, 'og:image: the 1024px copy when there is one');
                     photoPages += 1;
                 }
             }
@@ -236,7 +243,7 @@ async function run(): Promise<void> {
             await generateAll(db2, out2);
             for (const f of (await fs.readdir(path.join(tmp2, 'data'))).filter((n) => /^\d+\.json$/.test(n))) {
                 if (f === '7.json') continue; // PIN-01 adds the root children's `order` field (see above)
-                assert.strictEqual(await fs.readFile(path.join(out2, f), 'utf-8'), await fs.readFile(path.join(tmp2, 'data', f), 'utf-8'), `${f} not byte-identical with derivatives`);
+                assert.strictEqual((await fs.readFile(path.join(out2, f), 'utf-8')).replace(/\s*"previewImage": ?"[^"]*",/, ''), await fs.readFile(path.join(tmp2, 'data', f), 'utf-8'), `${f} not byte-identical with derivatives`);
             }
             const l2 = await readJson(path.join(out2, '12.json'));
             assert.strictEqual(l2.children.find((c: { id: number }) => c.id === 107).resizeUrlPath, 'dreamhack/lordag2/big.jpg');

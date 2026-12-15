@@ -17,8 +17,8 @@ import { useAlbumData } from '@/hooks/useAlbumData';
 import { useLightbox } from '@/hooks/useLightbox';
 import { useSiteMetadata } from '@/hooks/useSiteMetadata';
 import { useDocumentHead } from '@/hooks/useDocumentHead';
-import { getAlbumPath } from '@/utils/albumPath';
-import { getImageUrl } from '@/utils/imageUrl';
+import { getAlbumPath, getItemPath } from '@/utils/albumPath';
+import { getImageUrl, getResizedImageUrl } from '@/utils/imageUrl';
 import { LoadingSpinner } from '@/components/LoadingSpinner';
 import { MatrixPhoto } from '@/components/MatrixPhoto';
 import { useTheme } from '@/contexts/ThemeContext';
@@ -119,13 +119,14 @@ export function ImageDetailPage({
   }, [params, routeParams, navigate]);
 
   // SEO head (SEO, 2026-11-26): an image page is thin and near-duplicate of its album, so its
-  // canonical points at the album; og:image is the photo so a shared link previews the picture.
+  // canonical points at the album; og:url and og:image are the photo's, so a shared link previews the picture (SEO-04).
   const { siteDescription } = useSiteMetadata();
   useDocumentHead({
     canonicalPath: albumPath,
     description: metadata?.albumDescription?.trim() || currentImage?.title || siteDescription,
     ogTitle: currentImage?.title ?? metadata?.albumTitle ?? undefined,
-    ogImage: currentImage ? getImageUrl(currentImage, false) : undefined,
+    ogUrlPath: currentImage && albumPath ? getItemPath(currentImage, albumPath) : undefined,
+    ogImage: currentImage ? (getResizedImageUrl(currentImage) ?? getImageUrl(currentImage, false)) : undefined,
     ogType: 'website',
   });
 

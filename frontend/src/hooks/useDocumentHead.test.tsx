@@ -44,6 +44,12 @@ describe('useDocumentHead', () => {
     expect(meta('meta[name="robots"]')).toBeNull();
   });
 
+  it('og:url can be a photo\'s own address while the canonical stays the album (SEO-04)', () => {
+    render(<Harness canonicalPath="/a/" ogUrlPath="/a/photo_1" />);
+    expect(meta('meta[property="og:url"]')).toBe('https://lanbilder.se/a/photo_1');
+    expect(canonical()).toBe('https://lanbilder.se/a/');
+  });
+
   it('removes its own og:image and canonical when the next page has none', () => {
     const { rerender } = render(<Harness canonicalPath="/a" ogImage="/g2data/albums/a.jpg" />);
     expect(meta('meta[property="og:image"]')).toBe('https://lanbilder.se/g2data/albums/a.jpg');

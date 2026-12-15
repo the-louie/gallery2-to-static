@@ -17,6 +17,7 @@ import { FilterPanel } from '@/components/FilterPanel';
 import { getAlbumPathFromAlbum } from '@/utils/albumPath';
 import { LoadingSpinner } from '@/components/LoadingSpinner';
 import { useSiteMetadata } from '@/hooks/useSiteMetadata';
+import { useAlbumData } from '@/hooks/useAlbumData';
 import { useDocumentHead } from '@/hooks/useDocumentHead';
 import { findRootAlbumId, DataLoadError } from '@/utils/dataLoader';
 import type { Album } from '@/types';
@@ -39,10 +40,12 @@ export function HomePage() {
 
   // SEO head (SEO, 2026-11-26): the home page is the site root.
   const { siteName, siteDescription } = useSiteMetadata();
+  const { metadata } = useAlbumData(rootAlbumId);
   useDocumentHead({
     description: siteDescription,
     canonicalPath: '/',
     ogTitle: siteName,
+    ogImage: metadata?.previewImage,
     ogType: 'website',
   });
 

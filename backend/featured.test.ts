@@ -40,6 +40,11 @@ function run(): void {
   assert.strictEqual(children.find((c) => c.id === 30)!.featured, undefined, 'non-featured omits the flag');
   assert.strictEqual(children.find((c) => c.id === 40)!.website, 'https://example.org/', 'web page on the list entry (WEB-01)');
   assert.ok(!('website' in children.find((c) => c.id === 30)!), 'omitted when unset');
+  // link previews (SEO-04): the root shows the first featured album's picture, the 1024px copy when there is one
+  assert.strictEqual(buildAlbumFile(new Tree(db), 1).file.metadata.previewImage, '/g2data/albums/glitched/d.jpg');
+  db.run("INSERT INTO media (item_id, resize_at) VALUES (1040, '2026-01-01')");
+  assert.strictEqual(buildAlbumFile(new Tree(db), 1).file.metadata.previewImage, '/g2data/resized/glitched/d.jpg');
+  assert.strictEqual(buildAlbumFile(new Tree(db), 30).file.metadata.previewImage, '/g2data/albums/alpha/c.jpg');
   // order field matches the array index so the modern list agrees
   assert.deepStrictEqual(children.map((c) => c.order), [0, 1, 2, 3], 'order reflects the array index');
 

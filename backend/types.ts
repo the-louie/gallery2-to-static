@@ -144,6 +144,12 @@ export interface AlbumMetadata {
      */
     highlightImageUrl?: string | null;
     /**
+     * Picture for link previews (og:image, SEO-04): the highlight's 1024px copy, or its original when
+     * there is no copy; for the root the first featured album's. Encoded, from the site root
+     * (`/g2data/resized/…`). Omitted when the album has no photo.
+     */
+    previewImage?: string | null;
+    /**
      * Total number of GalleryPhotoItem descendants in this album's subtree (exported tree only).
      * Omitted for root album; set for non-root albums so frontend can show "X images total".
      */

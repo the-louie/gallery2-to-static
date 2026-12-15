@@ -66,6 +66,7 @@ export function AlbumDetailPage({ resolvedAlbumId: resolvedId }: AlbumDetailPage
     canonicalPath: albumCanonicalPath,
     description: metadata?.albumDescription?.trim() || siteDescription,
     ogTitle: metadata?.albumTitle ?? undefined,
+    ogImage: metadata?.previewImage,
     ogType: 'website',
   });
 

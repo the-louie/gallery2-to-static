@@ -18,7 +18,7 @@ import { Tree, type ItemRow } from './tree.ts';
 import { pinnedRank, PINNED_ALBUM_TITLES } from '../shared/albumOrder.ts';
 import { updateMedia, type MediaOptions } from './media.ts';
 import { writeSeoFiles, type SitemapEntry } from './seo.ts';
-import { PageWriter, type PagesResult } from './pages.ts';
+import { PageWriter, photoPreviewImage, type PagesResult } from './pages.ts';
 
 export { Tree, type ItemRow, type MediaRow } from './tree.ts';
 
@@ -58,6 +58,18 @@ function chosenHighlight(t: Tree, albumId: number): { photo: ItemRow; album: num
 
 function highlightPaths(t: Tree, r: { photo: ItemRow; album: number }): { urlPath: string; thumbnailUrlPath: string } {
     return buildPathsFromPathComponent([...t.g2Chain(r.album), r.photo.path_component], t.thumbPrefix);
+}
+
+/** The album's picture for link previews (SEO-04); the root shows its first featured album's. */
+function previewImage(t: Tree, albumId: number): string | null {
+    const featured = albumId === t.rootId ? t.listed(albumId).filter((c) => c.type === 'album' && c.featured === 1).map((c) => c.id) : [];
+    for (const id of [...featured, albumId]) {
+        const hl = chosenHighlight(t, id) ?? firstPhotoRecursive(t, id);
+        if (!hl) continue;
+        const m = t.media.get(hl.photo.id);
+        return photoPreviewImage(highlightPaths(t, hl).urlPath, Boolean(m?.resize_at) && !m?.thumb_failed);
+    }
+    return null;
 }
 
 function truncateDescriptionToWords(text: string, maxWords: number): string {
@@ -239,6 +251,8 @@ export function buildAlbumFile(t: Tree, albumId: number, memo = new Map<number, 
     };
     const own = chosenHighlight(t, albumId) ?? firstPhotoRecursive(t, albumId);
     if (own) metadata.highlightImageUrl = highlightPaths(t, own).urlPath;
+    const preview = previewImage(t, albumId);
+    if (preview) metadata.previewImage = preview;
     // THEME-ALBUM-01: the album's effective skin (nearest ancestor-or-self), emitted only when set.
     const albumSkin = t.effectiveSkin(album);
     if (albumSkin) metadata.skin = albumSkin;

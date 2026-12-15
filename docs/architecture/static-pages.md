@@ -26,7 +26,9 @@ Every page is the built shell (the build's `index.html`) with its own `<title>`,
 `<link rel="canonical">` and Open Graph tags, and the links inside `#root`. The app replaces `#root`
 when it starts. Titles and canonicals are the ones the app sets at runtime (`MatrixFrame`,
 `useDocumentHead`): an album's canonical is `https://lanbilder.se/<path>/`, a photo's canonical is its
-album. The sitemap `<loc>` values come from the same `canonicalPath()` (`backend/seo.ts`).
+album. Link previews (Open Graph): `og:image` is the album's highlight (the start page: the first featured
+album's) or the linked photo, as the 1024px copy when there is one; a photo's `og:url` is its own
+address, not the album's. The sitemap `<loc>` values come from the same `canonicalPath()` (`backend/seo.ts`).
 The photo slug is shared code (`shared/photoSlug.ts`), so the file sits at the URL the app links to.
 
 ## When

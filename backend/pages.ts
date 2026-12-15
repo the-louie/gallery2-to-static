@@ -35,7 +35,7 @@ import { websiteLead } from '../shared/websiteLead.ts';
 /** In every generated page; tells a generated index.html from the build's untouched shell. */
 export const GENERATED_MARK = '<!-- lanbilder-pages -->';
 /** Bump when the page markup changes, so the next run writes every page again. */
-const PAGES_VERSION = 2;
+const PAGES_VERSION = 3;
 const MANIFEST = '.pages-manifest.json';
 const ROOT_SLOT = '<div id="root"></div>';
 const DESCRIPTION_MAX = 300;
@@ -56,6 +56,11 @@ export function escapeHtml(s: string): string {
 /** A URL path with each segment percent-encoded (the slashes stay). */
 export function encodePath(p: string): string {
     return p.split('/').map(encodeURIComponent).join('/');
+}
+
+/** A photo as a link-preview picture: the 1024px copy (about 100 KB; originals reach 10 MB), else the original. */
+export function photoPreviewImage(urlPath: string, hasResize: boolean): string {
+    return `/g2data/${hasResize ? 'resized' : 'albums'}/${encodePath(urlPath)}`;
 }
 
 /** Plain one-line text for a meta description: BBCode and line breaks out, cut at a word. */
@@ -82,6 +87,8 @@ export interface PageHead {
     description: string;
     /** Absolute canonical URL; null for the 404 page. */
     canonical: string | null;
+    /** og:url when it is not the canonical: a photo's own address, so a shared photo previews as itself. */
+    ogUrl?: string;
     /** Absolute image URL for og:image. */
     ogImage?: string | null;
     /** `<meta name="robots">`, e.g. 'noindex'. */
@@ -108,7 +115,8 @@ export function renderPage(shell: string, site: SiteInfo, head: PageHead, body: 
     extra += meta('property', 'og:site_name', site.siteName);
     extra += meta('property', 'og:title', head.ogTitle ?? head.title);
     extra += meta('property', 'og:description', head.description);
-    if (head.canonical) extra += meta('property', 'og:url', head.canonical);
+    const ogUrl = head.ogUrl ?? head.canonical;
+    if (ogUrl) extra += meta('property', 'og:url', ogUrl);
     if (head.ogImage) extra += meta('property', 'og:image', head.ogImage);
 
     let html = shell.replace(/<title>[\s\S]*?<\/title>/i, () => `<title>${escapeHtml(head.title)}</title>`);
@@ -180,7 +188,7 @@ export function renderAlbumPage(shell: string, site: SiteInfo, file: AlbumFile, 
     }
     body += '</div>';
     const head = pageTitle({ siteName: site.siteName, albumTitle: file.metadata.albumTitle, breadcrumb: isRoot ? null : file.metadata.breadcrumbPath });
-    return renderPage(shell, site, { title: isRoot ? site.siteName : head, ogTitle: title, description, canonical: site.siteUrl + base }, body);
+    return renderPage(shell, site, { title: isRoot ? site.siteName : head, ogTitle: title, description, canonical: site.siteUrl + base, ogImage: file.metadata.previewImage ? site.siteUrl + file.metadata.previewImage : null }, body);
 }
 
 /** A photo's page: breadcrumb, title, the picture, previous/next. Its canonical is the album. */
@@ -204,9 +212,9 @@ export function renderPhotoPage(shell: string, site: SiteInfo, file: AlbumFile, 
     if (next) nav.push(`<a rel="next" href="${escapeHtml(base + encodeURIComponent(next.slug))}">${escapeHtml(next.photo.title?.trim() || next.slug)}</a>`);
     if (nav.length > 0) body += `<p>${nav.join(' | ')}</p>`;
     body += '</div>';
-    const ogImage = photo.urlPath ? `${site.siteUrl}/g2data/albums/${encodePath(photo.urlPath)}` : null;
+    const ogImage = photo.urlPath ? site.siteUrl + photoPreviewImage(photo.urlPath, Boolean(photo.resizeUrlPath)) : null;
     const head = pageTitle({ siteName: site.siteName, albumTitle: isRoot ? null : file.metadata.albumTitle, breadcrumb: file.metadata.breadcrumbPath, photoTitle: photo.title, isPhoto: true });
-    return renderPage(shell, site, { title: head, ogTitle: title, description, canonical: site.siteUrl + base, ogImage }, body);
+    return renderPage(shell, site, { title: head, ogTitle: title, description, canonical: site.siteUrl + base, ogUrl: site.siteUrl + base + encodeURIComponent(slug), ogImage }, body);
 }
 
 /** The page nginx sends with status 404: the shell (the app still starts and shows its own message), not indexed. */

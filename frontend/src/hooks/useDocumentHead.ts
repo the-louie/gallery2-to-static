@@ -23,6 +23,8 @@ export interface DocumentHeadOptions {
   /** The page's canonical URL *path* (e.g. '/dreamhack/' or '/'); absolutised to the apex origin.
    * Omit/null for pages that should carry no canonical (e.g. search results). */
   canonicalPath?: string | null;
+  /** og:url path when it is not the canonical: a photo's own address. */
+  ogUrlPath?: string | null;
   /** og:title (usually the album or photo title). */
   ogTitle?: string | null;
   /** og:image: a site-relative image path (absolutised) or an absolute URL. Omit when none. */
@@ -70,7 +72,7 @@ function upsertCanonical(href: string | null): void {
  * Sync the document head to the given SEO fields. Runs in the browser only (no-op without `document`).
  */
 export function useDocumentHead(opts: DocumentHeadOptions): void {
-  const { description, canonicalPath, ogTitle, ogImage, ogType = "website", robots } = opts;
+  const { description, canonicalPath, ogUrlPath, ogTitle, ogImage, ogType = "website", robots } = opts;
   useEffect(() => {
     if (typeof document === "undefined") return;
     const href = canonicalPath != null ? absoluteUrl(toCanonicalPath(canonicalPath)) : null;
@@ -81,7 +83,7 @@ export function useDocumentHead(opts: DocumentHeadOptions): void {
     upsertMeta("property", "og:site_name", SITE_NAME);
     upsertMeta("property", "og:title", ogTitle);
     upsertMeta("property", "og:description", description);
-    upsertMeta("property", "og:url", href);
+    upsertMeta("property", "og:url", ogUrlPath ? absoluteUrl(ogUrlPath) : href);
     upsertMeta("property", "og:image", ogImage ? absoluteUrl(ogImage) : null);
-  }, [description, canonicalPath, ogTitle, ogImage, ogType, robots]);
+  }, [description, canonicalPath, ogUrlPath, ogTitle, ogImage, ogType, robots]);
 }
