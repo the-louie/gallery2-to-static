@@ -59,7 +59,7 @@ generator's equivalence test runs against. `backend/db/schema.sql` + `db/migrati
 /workspace/
   CLAUDE.md              # This file
   README.md              # User-facing readme
-  TODO.md                # The backlog (open rows; closed rows: docs/planning/done.md)
+  TODO.md                # The backlog (open rows only; closed rows: TODO-done.md, before 2026-12-15 docs/planning/done.md)
   shared/
     decodeHtmlEntities.ts  # Shared HTML entity decoding (single source of truth, imported by both backend and frontend)
   test-vectors/
