@@ -8,6 +8,8 @@ import { MatrixThemeSwitch } from '../MatrixThemeSwitch';
 import xhtmlBadge from '@/assets/matrix/xhtml10.png';
 import galleryBadge from '@/assets/matrix/gallery.gif';
 import unpossibleBadge from '@/assets/matrix/g2-unpossible.png';
+import { LOGO_SITE_NAME } from '../../config/logo';
+import logoIcon from '@/assets/logo/icon.svg';
 import './MatrixFrame.css';
 
 /**
@@ -85,6 +87,10 @@ export function MatrixFrame({ children }: MatrixFrameProps) {
     alt: import.meta.env.VITE_BANNER_ALT ?? '',
   } : null;
 
+  const icon = rootTitle === LOGO_SITE_NAME && (
+    <img className="gsLogoIcon" src={logoIcon} alt="" width={16} height={16} />
+  );
+
   return (
     <div id="gallery" className="g2-matrix">
       {banner && (
@@ -111,10 +117,12 @@ export function MatrixFrame({ children }: MatrixFrameProps) {
                 {i > 0 && ' '}
                 {c.path !== null ? (
                   <Link to={c.path} className={`BreadCrumb-${i + 1}`}>
+                    {i === 0 && icon}
                     {c.title}
                   </Link>
                 ) : (
                   <span className={`BreadCrumb-${i + 1}`} aria-current="page">
+                    {i === 0 && icon}
                     {c.title}
                   </span>
                 )}

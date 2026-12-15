@@ -325,6 +325,18 @@
   vertical-align: 0.02em;
 }
 
+/* The logo instead of the site name; 32px high keeps the icon's pixel grid sharp */
+:is([data-theme="light"], [data-theme="dark"]) .layout-title--logo::before {
+  content: none;
+}
+
+:is([data-theme="light"], [data-theme="dark"]) .layout-title--logo img {
+  display: block;
+  height: 32px;
+  width: auto;
+  margin-bottom: 6px;
+}
+
 :is([data-theme="light"], [data-theme="dark"]) .layout-title-link {
   text-decoration: none;
   color: inherit;

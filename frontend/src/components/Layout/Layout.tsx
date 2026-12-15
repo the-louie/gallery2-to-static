@@ -13,6 +13,9 @@ import { useSiteMetadata } from "@/hooks/useSiteMetadata";
 import { parseBBCodeDecoded } from "@/utils/bbcode";
 import { useSort } from "@/hooks/useSort";
 import { useSortControl } from "@/contexts/SortControlContext";
+import { LOGO_SITE_NAME } from "../../config/logo";
+import logoLight from "@/assets/logo/logo-light.svg";
+import logoDark from "@/assets/logo/logo-dark.svg";
 import "./Layout.css";
 
 /**
@@ -47,7 +50,9 @@ export interface LayoutProps {
  */
 export function Layout({ children, className }: LayoutProps) {
   const { siteName, siteDescription } = useSiteMetadata();
-  const { isClassic } = useTheme();
+  const { isClassic, isDark } = useTheme();
+  const title = siteName || import.meta.env.VITE_SITE_NAME || "Gallery 2 to Static";
+  const hasLogo = title === LOGO_SITE_NAME;
   useDocumentTitle();
   useViewBeacon(); // counts the album/photo view in every theme (S15 T-09)
   const { option: sortOption, setOption: setSortOption } = useSort("albums");
@@ -119,8 +124,16 @@ export function Layout({ children, className }: LayoutProps) {
               className="layout-title-link"
               aria-label="Go to home page"
             >
-              <h1 className="layout-title">
-                {siteName || "Gallery 2 to Static"}
+              <h1
+                className={
+                  hasLogo ? "layout-title layout-title--logo" : "layout-title"
+                }
+              >
+                {hasLogo ? (
+                  <img src={isDark ? logoDark : logoLight} alt={title} />
+                ) : (
+                  title
+                )}
               </h1>
             </Link>
             {siteDescription?.trim() && (

@@ -47,6 +47,7 @@ import {
   loadPathIndex,
   resolvePathToAlbumId,
 } from "@/utils/dataLoader";
+import { useSiteMetadata } from "@/hooks/useSiteMetadata";
 import { mockChildren } from "@/__mocks__/mockData";
 
 // jsdom does not implement scrollIntoView
@@ -189,6 +190,33 @@ describe("Layout", () => {
     const title = screen.getByText("Test Gallery");
     expect(title).toBeInTheDocument();
     expect(title).toHaveClass("layout-title");
+  });
+
+  it("shows the logo instead of the title text on lanbilder.se", () => {
+    const metadata = {
+      siteName: "lanbilder.se",
+      siteDescription: "Test",
+      rootAlbumId: 7,
+      isLoading: false,
+      error: null,
+    };
+    vi.mocked(useSiteMetadata).mockReturnValue(metadata);
+    try {
+      render(
+        <Layout>
+          <div>Content</div>
+        </Layout>
+      );
+      expect(
+        screen.getByRole("img", { name: "lanbilder.se" })
+      ).toBeInTheDocument();
+      expect(screen.queryByText("lanbilder.se")).not.toBeInTheDocument();
+    } finally {
+      vi.mocked(useSiteMetadata).mockReturnValue({
+        ...metadata,
+        siteName: "Test Gallery",
+      });
+    }
   });
 
   it("renders footer copyright", () => {

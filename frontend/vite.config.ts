@@ -58,7 +58,7 @@ function serveDataPlugin() {
  * false): it holds the g2data image symlink (the whole photo tree) plus example and backend-only
  * config files. The dev server still serves all of public/.
  */
-const PUBLIC_FILES_TO_SHIP = ['album-themes.json', 'skins.json'];
+const PUBLIC_FILES_TO_SHIP = ['album-themes.json', 'skins.json', 'favicon.ico', 'favicon.svg'];
 
 /** Directories under public/ shipped recursively — customer skin assets (logos, backgrounds). */
 const PUBLIC_DIRS_TO_SHIP = ['skins'];

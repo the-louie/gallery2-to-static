@@ -235,3 +235,9 @@
     padding: 8px 0 4px;
   }
 }
+
+/* The logo's 16px icon before the site name in the breadcrumb */
+.g2-matrix .gsLogoIcon {
+  margin-right: 5px;
+  vertical-align: -3px;
+}
