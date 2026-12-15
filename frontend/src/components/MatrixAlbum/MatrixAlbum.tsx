@@ -3,6 +3,7 @@ import { useAlbumData } from '@/hooks/useAlbumData';
 import { parseBBCodeDecoded } from '@/utils/bbcode';
 import { getAlbumPath } from '@/utils/albumPath';
 import { formatG2Date } from '@/utils/matrixPaging';
+import { AlbumWebsite } from '@/components/AlbumWebsite';
 import { LoadingSpinner } from '@/components/LoadingSpinner';
 import { MatrixThumbMatrix } from './MatrixThumbMatrix';
 import { MatrixAlbumList } from './MatrixAlbumList';
@@ -78,6 +79,7 @@ export function MatrixAlbum({ albumId, list = false }: MatrixAlbumProps) {
               <td>
                 {metadata.albumTitle && <h2> {metadata.albumTitle} </h2>}
                 {description && <p className="giDescription">{parseBBCodeDecoded(description)}</p>}
+                <AlbumWebsite title={metadata.albumTitle} url={metadata.website} className="giDescription" />
               </td>
               <td className="gbHeaderInfo">
                 <div className="block-core-ItemInfo giInfo">

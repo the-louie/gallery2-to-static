@@ -35,6 +35,7 @@ import {
   withTrailingSlash,
 } from "@/utils/albumPath";
 import { AlbumGrid } from "@/components/AlbumGrid";
+import { AlbumWebsite } from "@/components/AlbumWebsite";
 import { ImageGrid } from "@/components/ImageGrid";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { AlbumDetailEmpty } from "./AlbumDetailEmpty";
@@ -417,6 +418,13 @@ export function AlbumDetail({
               <p className="album-detail-description">
                 {parseBBCodeDecoded(album.description.trim())}
               </p>
+            )}
+            {!isRootAlbum && showDescription && (
+              <AlbumWebsite
+                title={metadata?.albumTitle ?? null}
+                url={metadata?.website}
+                className="album-detail-description"
+              />
             )}
             {typeof album.summary === "string" && album.summary.trim() && (
               <p className="album-detail-summary">

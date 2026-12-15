@@ -47,6 +47,7 @@ export function AlbumForm(props: AlbumFormProps): ReactNode {
   const [skin, setSkin] = useState(album?.skin ?? "");
   const [skinOptions, setSkinOptions] = useState<SkinOption[]>([]);
   const [featured, setFeatured] = useState(album?.featured ?? false);
+  const [website, setWebsite] = useState(album?.website ?? "");
   const [force, setForce] = useState(false);
 
   useEffect(() => {
@@ -96,6 +97,8 @@ export function AlbumForm(props: AlbumFormProps): ReactNode {
           patch.ownerOverride = ownerOverride;
         if (skin !== (a.skin ?? "")) patch.skin = skin === "" ? null : skin;
         if (featured !== (a.featured ?? false)) patch.featured = featured;
+        if (website.trim() !== (a.website ?? ""))
+          patch.website = website.trim();
         if (eventDate !== eventAtToDateInput(a.eventAt))
           patch.eventAt = dateInputToEventAt(eventDate);
         if (canEditSegment && urlSegment.trim() !== a.urlSegment) {
@@ -164,6 +167,26 @@ export function AlbumForm(props: AlbumFormProps): ReactNode {
           onChange={(ev) => setDescription(ev.target.value)}
         />
       </div>
+      {album && (
+        <div className="field">
+          <label htmlFor={`${idp}-website`}>Web page</label>
+          <input
+            id={`${idp}-website`}
+            type="text"
+            inputMode="url"
+            value={website}
+            onChange={(ev) => setWebsite(ev.target.value)}
+            maxLength={500}
+            placeholder="https://"
+            aria-describedby={`${idp}-website-help`}
+          />
+          <p id={`${idp}-website-help`} className="muted">
+            Shown under the description as a link: &ldquo;Läs mer om{" "}
+            {title.trim() || "…"} här: {website.trim() || "https://…"}&rdquo;.
+            Leave empty for no link.
+          </p>
+        </div>
+      )}
       <div className="field">
         <label htmlFor={`${idp}-date`}>Event date</label>
         <input

@@ -139,6 +139,35 @@ describe("AlbumForm", () => {
     expect(onSaved).toHaveBeenCalled();
   });
 
+  it("sets and clears the web page (WEB-01)", async () => {
+    const f = installFetchMock();
+    const album = item({ id: 8, type: "album", title: "Glitched" });
+    f.on("PATCH /api/albums/8", {
+      status: 200,
+      body: { ...album, website: "https://glitched.se/" },
+    });
+    render(
+      <AlbumForm
+        mode="edit"
+        album={album}
+        isAdmin={false}
+        onSaved={vi.fn()}
+        onCancel={vi.fn()}
+      />
+    );
+    await userEvent.type(
+      screen.getByLabelText("Web page"),
+      " https://glitched.se/ "
+    );
+    expect(
+      screen.getByText(/Läs mer om Glitched här: https:\/\/glitched.se\//)
+    ).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect(f.bodyOf("PATCH /api/albums/8")).toEqual({
+      website: "https://glitched.se/",
+    });
+  });
+
   it("toggles the featured flag (FEATURED-01)", async () => {
     const f = installFetchMock();
     const album = item({ id: 8, type: "album", title: "Glitched" });

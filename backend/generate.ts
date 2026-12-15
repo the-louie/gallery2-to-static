@@ -241,6 +241,7 @@ export function buildAlbumFile(t: Tree, albumId: number, memo = new Map<number, 
     // THEME-ALBUM-01: the album's effective skin (nearest ancestor-or-self), emitted only when set.
     const albumSkin = t.effectiveSkin(album);
     if (albumSkin) metadata.skin = albumSkin;
+    if (album.website) metadata.website = album.website;
     if (album.skin != null && album.skin.trim() !== '') metadata.skinOwned = true;
     if (!isRoot) {
         const c = counts(t, albumId, memo);

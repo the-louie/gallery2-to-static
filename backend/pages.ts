@@ -30,6 +30,7 @@ import { canonicalPath } from './seo.ts';
 import { stripBBCode } from './bbcode.ts';
 import { getPhotoSlug } from '../shared/photoSlug.ts';
 import { pageTitle } from '../shared/pageTitle.ts';
+import { websiteLead } from '../shared/websiteLead.ts';
 
 /** In every generated page; tells a generated index.html from the build's untouched shell. */
 export const GENERATED_MARK = '<!-- lanbilder-pages -->';
@@ -162,6 +163,8 @@ export function renderAlbumPage(shell: string, site: SiteInfo, file: AlbumFile, 
     body += crumbs(site, (file.metadata.breadcrumbPath ?? []).slice(0, -1));
     body += `<h1>${escapeHtml(title)}</h1>`;
     body += `<p>${escapeHtml(isRoot ? description : ownText)}</p>`;
+    const website = file.metadata.website;
+    if (website) body += `<p><a href="${escapeHtml(website)}">${escapeHtml(websiteLead(title))} ${escapeHtml(website)}</a></p>`;
     if (albums.length > 0) {
         body += '<ul>';
         for (const a of albums) {

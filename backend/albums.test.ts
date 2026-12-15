@@ -106,6 +106,16 @@ async function run(): Promise<void> {
         assert.ok(feDirty.includes(7), 'featured marks the root (parent) dirty');
         assert.strictEqual((await call(kalle, 'PATCH', '/api/albums/10', { featured: false })).body.featured, false, 'clears featured');
         assert.strictEqual((await call(kalle, 'PATCH', '/api/albums/10', { featured: 'yes' })).status, 400, 'non-boolean rejected');
+        // website (WEB-01): http(s) only, scheme added, '' clears; editing it marks the album dirty
+        db.run('DELETE FROM dirty_albums');
+        const web = await call(kalle, 'PATCH', '/api/albums/10', { website: ' glitched.se/sv/ ' });
+        assert.deepStrictEqual([web.status, web.body.website], [200, 'https://glitched.se/sv/'], 'trimmed, scheme added');
+        assert.ok(db.get('SELECT 1 FROM dirty_albums WHERE album_id = 10'), 'website marks the album dirty');
+        assert.strictEqual((await call(kalle, 'PATCH', '/api/albums/10', { website: 'http://example.org:8080/a?b=c' })).body.website, 'http://example.org:8080/a?b=c');
+        for (const bad of ['javascript:alert(1)', 'ftp://example.org/', 'not a page', 'https://', 'hej', 'https://u:p@example.org/', 5]) {
+            assert.strictEqual((await call(kalle, 'PATCH', '/api/albums/10', { website: bad })).status, 400, `rejected: ${bad}`);
+        }
+        assert.strictEqual((await call(kalle, 'PATCH', '/api/albums/10', { website: '' })).body.website, null, 'empty clears');
         db.run("UPDATE items SET url_locked_at = '2026-10-26T00:00:00.000Z' WHERE id = ?", a.id);
         assert.strictEqual((await call(kalle, 'PATCH', `/api/albums/${a.id}`, { urlSegment: 'other' })).status, 409, 'locked for a user');
         assert.strictEqual((await call(admin, 'PATCH', `/api/albums/${a.id}`, { urlSegment: 'other' })).status, 409, 'admin needs force');

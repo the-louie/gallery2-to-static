@@ -186,6 +186,13 @@ async function run(): Promise<void> {
         const slug101 = getPhotoSlug((await readJson(path.join(pg, '11.json'))).children.find((c: { id: number }) => c.id === 101));
         const page101 = path.join(path.dirname(pageFile(lordag1)), slug101, 'index.html');
         assert.ok(titleOf(await fs.readFile(page101, 'utf-8')).startsWith('Nytt namn &lt;1&gt; - '), 'the new title, escaped');
+        // an album's web page: in its metadata and as a link on its static page (WEB-01)
+        assert.ok(!('website' in (await readJson(path.join(pg, '11.json'))).metadata), 'omitted when unset');
+        db.run("UPDATE items SET website = 'https://example.org/?a=1&b=2' WHERE id = 11");
+        await generateAll(db, pg, new Date('2026-10-26T12:00:00.000Z'), new Set([11]), (await PageWriter.open(site))!);
+        assert.strictEqual((await readJson(path.join(pg, '11.json'))).metadata.website, 'https://example.org/?a=1&b=2');
+        assert.match(await fs.readFile(pageFile(lordag1), 'utf-8'), /<a href="https:\/\/example\.org\/\?a=1&amp;b=2">Läs mer om [^<]* här: https:\/\/example\.org\/\?a=1&amp;b=2<\/a>/);
+        db.run('UPDATE items SET website = NULL WHERE id = 11');
         // a photo that leaves its album loses its page
         db.run('UPDATE items SET hidden = 1 WHERE id = 101');
         const rp3 = await generateAll(db, pg, new Date('2026-10-26T12:00:00.000Z'), new Set([11]), (await PageWriter.open(site))!);

@@ -29,6 +29,8 @@ export interface AdminItem {
   skin: string | null;
   /** albums: whether this album is featured in the root listing's top section */
   featured: boolean;
+  /** albums: the event's own web page, linked under the description; null when unset */
+  website: string | null;
   viewCount: number | null;
   hidden: boolean;
   deletedAt: string | null;
@@ -144,6 +146,8 @@ export interface AlbumPatch {
   skin?: string | null;
   /** featured flag (root listing's top section) */
   featured?: boolean;
+  /** web page (http/https); "" or null clears it */
+  website?: string | null;
 }
 
 export interface PhotoPatch {

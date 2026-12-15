@@ -44,6 +44,7 @@ export interface ItemRow {
     owner_override: string | null;
     skin: string | null;
     featured: number;
+    website: string | null;
     path_component: string;
     url_segment: string;
     event_at: number | null;

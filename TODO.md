@@ -12,7 +12,7 @@ The reported test failures (214/1249) could **not** be reproduced — see TEST-0
 
 ## Open now
 
-Nothing open (2026-12-15). Parked rows: FUTURE, below.
+- **WEB-01: a "Web page" field on albums, shown as "Läs mer om <album> här: <url>" under the description** — operator 2026-12-15. Built and tested (migration 009, admin form, both themes, static pages); waits for the operator's go to deploy, then fill in the 14 checked addresses (`/srv/share/lanbilder-seo/websites-2026-12-15.md`).
 
 ## P0 — Blocks all other work
 

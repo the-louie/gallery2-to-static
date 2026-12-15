@@ -1,0 +1,31 @@
+/* AlbumWebsite (WEB-01): the line is one link, only the address looks like it.
+   .g2-matrix links are bold and blue, hence the second selector. */
+.album-website {
+  overflow-wrap: anywhere;
+}
+
+.album-website a,
+.g2-matrix .album-website a {
+  color: inherit;
+  font-weight: inherit;
+  text-decoration: none;
+}
+
+.album-website .album-website-url {
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+
+.album-website a:hover .album-website-url {
+  color: var(--color-primary-hover);
+}
+
+.g2-matrix .album-website .album-website-url {
+  color: #6b8cb7;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.g2-matrix .album-website a:hover .album-website-url {
+  color: #f4560f;
+}

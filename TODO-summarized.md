@@ -4,7 +4,7 @@ Generated 2026-12-03 from `TODO.md` (housekeeping after Sprints 20–22). Closed
 
 ## Open now
 
-Nothing open (2026-12-15).
+- **WEB-01**: "Web page" field on albums: built, waits for the go to deploy
 
 ## FUTURE (parked by the operator)
 
@@ -15,4 +15,4 @@ Nothing open (2026-12-15).
 
 ## Summary
 
-**Open rows:** 2 (both parked)
+**Open rows:** 3 (2 parked)

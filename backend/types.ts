@@ -130,6 +130,8 @@ export interface AlbumMetadata {
     albumId: number;
     albumTitle: string | null;
     albumDescription: string | null;
+    /** The event's own web page (WEB-01), http(s); omitted when unset. */
+    website?: string | null;
     albumTimestamp: number | null;
     ownerName: string | null;
     /** Breadcrumb path from root to this album */

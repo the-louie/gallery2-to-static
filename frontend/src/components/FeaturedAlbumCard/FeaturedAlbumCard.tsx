@@ -64,6 +64,7 @@ export function FeaturedAlbumCard({
   const imageUrl = useOriginal ? getAlbumHighlightImageUrl(album) : resizedUrl;
 
   const website =
+    (metadata?.website ? { url: metadata.website, label: undefined } : null) ??
     extractUrlFromBBCode(album.summary ?? "") ??
     extractUrlFromBBCode(description);
   const date = formatAlbumDate(album.timestamp ?? null);
