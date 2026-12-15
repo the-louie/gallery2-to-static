@@ -18,6 +18,10 @@ In `pagesRoot` (config.json; on lanbilder2 `frontend/dist`):
 | `shell.html` | app-only routes (`/search`, `/album/<id>`, `/main.php`, `/v/…`) | the untouched build shell |
 | `.pages-manifest.json` | not served | what was written, to remove stale pages |
 
+`<title>` is the item, what it is in, and the site ("Fredag - DreamHack Summer 08 - lanbilder.se"), from
+`shared/pageTitle.ts`, which the app uses too (`useDocumentTitle`); `<h1>` and `og:title` keep the item's
+own title. A change of format needs a higher `PAGES_VERSION` in `backend/pages.ts`.
+
 Every page is the built shell (the build's `index.html`) with its own `<title>`, meta description,
 `<link rel="canonical">` and Open Graph tags, and the links inside `#root`. The app replaces `#root`
 when it starts. Titles and canonicals are the ones the app sets at runtime (`MatrixFrame`,
