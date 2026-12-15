@@ -15,6 +15,7 @@ import { useScrollPosition } from '@/hooks/useScrollPosition';
 import { useSort } from '@/hooks/useSort';
 import { useFilter } from '@/contexts/FilterContext';
 import { applyFilters } from '@/utils/filterUtils';
+import { albumsChronological } from '@/utils/albumChronology';
 import { sortItems } from '@/utils/sorting';
 import type { AlbumGridProps, Album, Child, SortOption } from '@/types';
 import { isAlbum } from '@/types';
@@ -84,7 +85,9 @@ export function AlbumGrid({
 
     // Apply sorting
     if (filtered.length > 0 && sortOption) {
-      return sortItems(filtered, sortOption);
+      return sortOption === 'order-asc'
+        ? albumsChronological(filtered)
+        : sortItems(filtered, sortOption);
     }
 
     return filtered;

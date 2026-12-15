@@ -1,5 +1,5 @@
 /**
- * Sub-albums in chronological order, oldest first (classic theme; operator, 2026-12-15).
+ * Sub-albums in chronological order, oldest first (all themes; operator, 2026-12-15).
  *
  * Their dates can't decide it: albums moved into the gallery in 2005 carry that day (DreamHack 97 and 00
  * both say May 2005). Gallery 2's own order (`order`) was kept chronological by hand, so it goes first.

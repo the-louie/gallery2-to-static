@@ -430,7 +430,7 @@ All implemented and tested:
 - The `classic` theme reproduces the original Gallery 2 Classic appearance from the lanbilder.se site, including the two-column sidebar layout, specific color palette (#6b8cb7 links, #f4560f hover), and Verdana/Arial typography.
 - Album ID 7 is the default root album for this specific gallery instance. The frontend tries ID 7 first, then falls back to discovery via `data/index.json`.
 - "Om lanbilder" (`/om/`) and the logos/press page (`/om/press/`): texts and pictures in `shared/aboutPages.ts`, used by both `AboutPage.tsx` and `backend/pages.ts`; only when the site name is lanbilder.se. A text change needs the frontend build and `shared/aboutPages.ts` on the VM. Logos other sites link to: `frontend/public/logo/*.svg` (never rename).
-- Sub-albums in the classic theme are oldest first (`utils/albumChronology.ts`), by Gallery 2's `order`: the dates of albums imported in 2005 are import dates, so never sort old albums by `timestamp`.
+- Sub-albums are oldest first in all themes (`utils/albumChronology.ts`), by Gallery 2's `order`: the dates of albums imported in 2005 are import dates, so never sort old albums by `timestamp`.
 - `data/` directory (album JSONs) is gitignored because it's generated output.
 - `frontend/public/g2data/` (local images/thumbnails) is gitignored because it contains large binary assets.
 - `THEME_REGISTRY` in `config/themes.ts` is frozen with `Object.freeze()` for runtime immutability.

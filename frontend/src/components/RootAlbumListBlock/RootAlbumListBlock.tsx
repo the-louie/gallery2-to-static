@@ -6,8 +6,8 @@
  * website link and the subalbums section are excluded so they keep their own behavior.
  *
  * Contains: album title (bold), description, optional website link (`album.website`),
- * metadata (Date, Owner), and subalbums list. Subalbums show at most the latest 10 (by
- * timestamp descending); when more exist, "...and more!" is shown. Original theme shows all
+ * metadata (Date, Owner), and subalbums list. Subalbums show at most 10, oldest
+ * first; when more exist, "...and more!" is shown. Original theme shows all
  * subalbums. Two-column layout (album left, subalbums right); stacks on narrow viewports.
  *
  * Block background uses the album highlight image when present (faded, blurred layer).
@@ -24,7 +24,7 @@ import { decodeHtmlEntities } from '@/utils/decodeHtmlEntities';
 import { formatAlbumDate } from '@/utils/dateUtils';
 import { getAlbumHighlightImageUrl, getAlbumThumbnailUrl } from '@/utils/imageUrl';
 import { titleToSegment, withTrailingSlash } from '@/utils/albumPath';
-import { sortItems } from '@/utils/sorting';
+import { albumsChronological } from '@/utils/albumChronology';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useSkin } from '@/contexts';
 import type { Album } from '@/types';
@@ -72,7 +72,7 @@ export function RootAlbumListBlock({
   const showSubalbums = subalbums.length > 0;
 
   const displaySubalbums = useMemo(() => {
-    const sorted = sortItems([...subalbums], 'date-desc');
+    const sorted = albumsChronological(subalbums);
     if (isClassic) {
       return sorted;
     }

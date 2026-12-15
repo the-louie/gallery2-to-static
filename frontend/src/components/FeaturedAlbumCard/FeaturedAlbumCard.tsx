@@ -16,7 +16,7 @@ import { decodeHtmlEntities } from "@/utils/decodeHtmlEntities";
 import { formatAlbumDate } from "@/utils/dateUtils";
 import { getAlbumHighlightImageUrl, RESIZED_BASE_URL } from "@/utils/imageUrl";
 import { titleToSegment, withTrailingSlash } from "@/utils/albumPath";
-import { sortItems } from "@/utils/sorting";
+import { albumsChronological } from "@/utils/albumChronology";
 import type { Album } from "@/types";
 import "./FeaturedAlbumCard.css";
 
@@ -26,7 +26,7 @@ const SUBALBUMS_HALF = 4;
 
 export interface FeaturedAlbumCardProps {
   album: Album;
-  /** The album's sub-albums; the newest are linked (8 on the wide card, 4 on the half one). */
+  /** The album's sub-albums; the oldest are linked (8 on the wide card, 4 on the half one). */
   subalbums: Album[];
   /** The whole row instead of half of it. */
   wide?: boolean;
@@ -69,15 +69,15 @@ export function FeaturedAlbumCard({
   const title = album.title?.trim();
   const images = album.totalDescendantImageCount;
 
-  const newest = useMemo(
+  const shown = useMemo(
     () =>
-      sortItems([...subalbums], "date-desc").slice(
+      albumsChronological(subalbums).slice(
         0,
         wide ? SUBALBUMS_WIDE : SUBALBUMS_HALF
       ),
     [subalbums, wide]
   );
-  const more = subalbums.length - newest.length;
+  const more = subalbums.length - shown.length;
 
   return (
     <article
@@ -123,9 +123,9 @@ export function FeaturedAlbumCard({
             </li>
           )}
         </ul>
-        {newest.length > 0 && (
+        {shown.length > 0 && (
           <ul className="featured-album-subalbums" aria-label="Subalbums">
-            {newest.map((sub) => (
+            {shown.map((sub) => (
               <li key={sub.id}>
                 <Link to={sub.path ? withTrailingSlash(sub.path) : `/album/${sub.id}`}>
                   {sub.title?.trim()

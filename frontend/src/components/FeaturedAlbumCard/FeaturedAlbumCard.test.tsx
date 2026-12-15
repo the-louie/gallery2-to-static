@@ -73,7 +73,7 @@ describe("FeaturedAlbumCard (VIEW-06)", () => {
   it.each([
     [true, 8, "3 more"],
     [false, 4, "7 more"],
-  ])("wide=%s links the %i newest sub-albums and counts the rest", (wide, shown, more) => {
+  ])("wide=%s links the %i oldest sub-albums and counts the rest", (wide, shown, more) => {
     render(
       <FeaturedAlbumCard
         album={album}
@@ -81,9 +81,9 @@ describe("FeaturedAlbumCard (VIEW-06)", () => {
         wide={wide}
       />
     );
-    expect(screen.getByRole("link", { name: "Sub 11" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Sub 1" })).toHaveAttribute(
       "href",
-      "/glitched/s11/"
+      "/glitched/s1/"
     );
     expect(screen.getAllByRole("link", { name: /^Sub / })).toHaveLength(shown);
     expect(screen.getByRole("link", { name: more })).toHaveAttribute(
