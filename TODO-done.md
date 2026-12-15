@@ -2,6 +2,7 @@
 
 Rows closed before 2026-12-15: `docs/planning/done.md`.
 
+- 2026-12-15 · Made every album list (start page, featured card, sub-album grid) show the album's web page from the "Web page" field, and moved the links that sat as code in 40 album summaries into it. 51 albums have an address. · evidence: `99f88f8`, deployed 2026-12-15 11:10; 29 of 45 start-page albums show a link in classic, light and dark, 0 link codes left in their summaries · (operator request the same day, never had a row)
 - 2026-12-15 · Made the "Album highlight" section in the admin collapsible, closed to its title by default. · evidence: `96d629f`, deployed 2026-12-15 10:50, 41 px closed / 242 px open in headless Chrome against the mock API · (was ADMIN-01)
 - 2026-12-15 · Added a "Web page" field to albums (admin, Edit), shown under the description as "Läs mer om <album> här: <url>" in all themes and the static pages, and filled it in on 14 albums whose event page still exists. · evidence: `1fa6f0f`, migration 009, deployed 2026-12-15 10:50; the link is in the live JSON and static page of 14 of 14 albums; list `/srv/share/lanbilder-seo/websites-2026-12-15.md` · (was WEB-01)
 - 2026-12-15 · Built the wide featured-album cards for the modern themes: picture left, text right, with the album's full description. 1 featured album takes the whole row, 2 take half each, 3 = one whole + two halves; phones stack the picture on top. · evidence: `abd1781`, deployed 2026-12-15 10:19, live 1400x478 px at 1440 px window · (was VIEW-06)
