@@ -18,6 +18,7 @@ export interface AlbumHighlightPickerProps {
  * sub-albums (e.g. the root) otherwise falls back to the first descendant photo; this lets the operator
  * choose which sub-album represents it. Backed by the existing `PUT /api/albums/:id/highlight`, which
  * accepts any descendant photo (a sub-album's highlight is one); `{photoId: null}` restores the default.
+ * Collapsed to its title until opened (ADMIN-01).
  */
 export function AlbumHighlightPicker(
   props: AlbumHighlightPickerProps
@@ -47,8 +48,10 @@ export function AlbumHighlightPicker(
   }
 
   return (
-    <div className="album-highlight-picker">
-      <h3>Album highlight</h3>
+    <details className="album-highlight-picker" key={album.id}>
+      <summary>
+        <h3>Album highlight</h3>
+      </summary>
       <p className="muted">
         This album has no photos of its own. Choose which sub-album's image
         represents it, or use the first photo found.
@@ -94,6 +97,6 @@ export function AlbumHighlightPicker(
           );
         })}
       </ul>
-    </div>
+    </details>
   );
 }

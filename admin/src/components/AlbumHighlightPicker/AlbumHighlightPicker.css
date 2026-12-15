@@ -6,8 +6,13 @@
   border-radius: var(--radius);
 }
 
+.album-highlight-picker summary {
+  cursor: pointer;
+}
+
 .album-highlight-picker h3 {
-  margin: 0 0 4px;
+  display: inline;
+  margin: 0;
 }
 
 .album-highlight-options {

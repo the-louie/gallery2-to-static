@@ -53,6 +53,21 @@ describe("AlbumHighlightPicker", () => {
     );
   });
 
+  it("is collapsed to its title until opened (ADMIN-01)", async () => {
+    render(
+      <AlbumHighlightPicker
+        album={album}
+        subAlbums={subAlbums}
+        onChanged={vi.fn()}
+      />
+    );
+    const title = screen.getByRole("heading", { name: "Album highlight" });
+    expect(title).toBeVisible();
+    expect(screen.getByText("Default (first photo)")).not.toBeVisible();
+    await userEvent.click(title);
+    expect(screen.getByText("Default (first photo)")).toBeVisible();
+  });
+
   it("marks default as chosen when no highlight is set", () => {
     render(
       <AlbumHighlightPicker
