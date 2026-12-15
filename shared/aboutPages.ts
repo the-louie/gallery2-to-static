@@ -170,7 +170,7 @@ export const ABOUT_PAGE: AboutPage = {
         { type: 'p', text: '00-talets LAN-våg ebbade ut. De som hade ordnat partyn slutade, och vi orkade inte leta upp nästa generation, så det kom allt färre nya bilder. Sidan gick på Menalto Gallery, ett PHP-program som till slut inte utvecklades längre. När det blev en säkerhetsrisk gjorde vi om allt till en statisk kopia, och så fick den stå.' },
 
         { type: 'h2', text: 'En fråga vid lunchen' },
-        { type: 'p', text: 'På [Glitched](/glitched/) 2025 åt vi lunch med Grekarn, gammal DreamHack-räv och en av Glitcheds tre grundare. Han undrade om sidan med bilderna från DreamHack förr i tiden också kunde ha bilderna från nästa generations stora LAN.' },
+        { type: 'p', text: 'På [Glitched](/glitched/) 2025 åt vi lunch med Greykarn, gammal DreamHack-räv och en av Glitcheds tre grundare. Han undrade om sidan med bilderna från DreamHack förr i tiden också kunde ha bilderna från nästa generations stora LAN.' },
         { type: 'p', text: 'Det var knuffen som behövdes. 2026 byggdes hela lanbilder.se om. Temat Classic ser fortfarande ut som sidan gjorde 2006.' },
         { type: 'p', text: `Glitched var först ut med nya bilder, och vi hoppas på fler. Ordnar du LAN, eller har du gamla bilder på en disk någonstans? Mejla ${CONTACT} så får du ett album.` },
 
