@@ -14,6 +14,7 @@ The reported test failures (214/1249) could **not** be reproduced — see TEST-0
 
 - **SEO-02: richer page titles** — waits on the operator: yes/no on titles with the parent album and the site name ("Fredag - DreamHack Summer 08 - lanbilder.se") instead of the bare item title ("Fredag" is the title of 36 albums; 894 distinct titles on 1,391 albums). Needs the same change in the app (`MatrixFrame`, `useDocumentHead`) and in `backend/pages.ts`, then a frontend deploy.
 - **VIEW-03: scroll wheel goes to the previous/next image** — operator 2026-12-15: "when looking at a image the scroll-wheel up/down should go to the prev/next image" (up = previous, down = next). To settle when built: one image per wheel step (trackpads send many small events), and what the wheel does where it already has a job (zoomed image, a photo page taller than the window).
+- **VIEW-04: the album "up" button's arrow points left-up** — operator 2026-12-15: "the up button in albums have an arrow pointing left, it should point left-up; like a 90° CW rotated version of `↲`": the line runs left along the bottom, then turns up, with the arrow head at the top (Font Awesome `arrow-turn-up` mirrored horizontally has that shape).
 - **SEO-03: re-check Search Console** — about 2026-12-17: indexed pages of the 1,391 in the sitemap (was 0 on 2026-12-03, `/srv/share/hosting/lanbilder2/gsc-check-2026-12-03.md`). The operator or the hosting session reads Search Console.
 
 ## P0 — Blocks all other work

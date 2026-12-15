@@ -6,6 +6,7 @@ Generated 2026-12-03 from `TODO.md` (housekeeping after Sprints 20–22). Closed
 
 - **SEO-02**: richer page titles (parent album + site name): waits on the operator's yes/no
 - **VIEW-03**: scroll wheel goes to the previous/next image (operator 2026-12-15)
+- **VIEW-04**: the album "up" button's arrow points left-up instead of left (operator 2026-12-15)
 - **SEO-03**: re-check Search Console about 2026-12-17 (was 0 of 1,391 indexed)
 
 ## FUTURE (parked by the operator)
@@ -17,4 +18,4 @@ Generated 2026-12-03 from `TODO.md` (housekeeping after Sprints 20–22). Closed
 
 ## Summary
 
-**Open rows:** 5
+**Open rows:** 6
