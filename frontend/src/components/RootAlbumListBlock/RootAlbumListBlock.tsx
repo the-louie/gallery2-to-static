@@ -6,8 +6,8 @@
  * website link and the subalbums section are excluded so they keep their own behavior.
  *
  * Contains: album title (bold), description, optional website link (`album.website`),
- * metadata (Date, Owner), and subalbums list. Subalbums show at most 10, oldest
- * first; when more exist, "...and more!" is shown. Original theme shows all
+ * metadata (Date, Owner), and subalbums list. Subalbums show the latest 10, oldest
+ * of them first; when more exist, "...and more!" is shown. Original theme shows all
  * subalbums. Two-column layout (album left, subalbums right); stacks on narrow viewports.
  *
  * Block background uses the album highlight image when present (faded, blurred layer).
@@ -76,7 +76,7 @@ export function RootAlbumListBlock({
     if (isClassic) {
       return sorted;
     }
-    return sorted.slice(0, ROOT_ALBUM_SUBALBUMS_DISPLAY_LIMIT);
+    return sorted.slice(-ROOT_ALBUM_SUBALBUMS_DISPLAY_LIMIT);
   }, [subalbums, isClassic]);
   const hasMoreSubalbums =
     !isClassic && subalbums.length > ROOT_ALBUM_SUBALBUMS_DISPLAY_LIMIT;

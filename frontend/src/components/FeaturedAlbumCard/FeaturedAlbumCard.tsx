@@ -26,7 +26,7 @@ const SUBALBUMS_HALF = 4;
 
 export interface FeaturedAlbumCardProps {
   album: Album;
-  /** The album's sub-albums; the oldest are linked (8 on the wide card, 4 on the half one). */
+  /** The album's sub-albums; the latest are linked, oldest of them first (8 on the wide card, 4 on the half one). */
   subalbums: Album[];
   /** The whole row instead of half of it. */
   wide?: boolean;
@@ -72,8 +72,7 @@ export function FeaturedAlbumCard({
   const shown = useMemo(
     () =>
       albumsChronological(subalbums).slice(
-        0,
-        wide ? SUBALBUMS_WIDE : SUBALBUMS_HALF
+        -(wide ? SUBALBUMS_WIDE : SUBALBUMS_HALF)
       ),
     [subalbums, wide]
   );

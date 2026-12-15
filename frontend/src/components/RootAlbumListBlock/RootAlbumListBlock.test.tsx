@@ -161,26 +161,17 @@ describe('RootAlbumListBlock', () => {
     expect(screen.queryByText('...and more!')).not.toBeInTheDocument();
   });
 
-  it('shows only 10 subalbum links and "...and more!" when >10 subalbums', () => {
-    const subs: Album[] = [
-      makeSub(10, 'Sub 1', 1609459200),
-      makeSub(11, 'Sub 2', 1609459100),
-      makeSub(12, 'Sub 3', 1609459000),
-      makeSub(13, 'Sub 4', 1609458900),
-      makeSub(14, 'Sub 5', 1609458800),
-      makeSub(15, 'Sub 6', 1609458700),
-      makeSub(16, 'Sub 7', 1609458600),
-      makeSub(17, 'Sub 8', 1609458500),
-      makeSub(18, 'Sub 9', 1609458400),
-      makeSub(19, 'Sub 10', 1609458300),
-      makeSub(20, 'Sub 11', 1609458200),
-    ];
+  it('shows the 10 latest subalbum links, oldest of them first, and "...and more!" when >10 subalbums', () => {
+    // newest first in, so the component's own sorting is what puts them right
+    const subs: Album[] = Array.from({ length: 11 }, (_, i) => ({
+      ...makeSub(20 - i, `Sub ${11 - i}`, 1609459200),
+      order: 11 - i,
+    }));
     render(<RootAlbumListBlock album={baseAlbum} subalbums={subs} />);
     expect(screen.getByRole('region', { name: 'Subalbums' })).toBeInTheDocument();
-    for (let i = 1; i <= 10; i++) {
-      expect(screen.getByRole('link', { name: `Sub ${i}` })).toBeInTheDocument();
-    }
-    expect(screen.queryByRole('link', { name: 'Sub 11' })).not.toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: /^Sub / }).map((a) => a.textContent)).toEqual(
+      Array.from({ length: 10 }, (_, i) => `Sub ${i + 2}`),
+    );
     expect(screen.getByText('...and more!')).toBeInTheDocument();
   });
 
