@@ -21,7 +21,13 @@ import './VirtualGrid.css';
 // which can oscillate into "RangeError: Maximum call stack size exceeded" in the
 // VirtuosoGrid gridLayout stream (unacms/UNA#5824). Hoisting these out of render
 // keeps their identity constant across renders.
-const INCREASE_VIEWPORT_BY = { top: 200, bottom: 200 } as const;
+//
+// No `overscan` prop, for the same reason: it extends the rendered range on one side only, depending
+// on which list edge is short. The list gap is measured as 0 at mount and then as 16px, and while that
+// change propagates the two edges are computed with different gaps: the range flips between its "up"
+// and "down" form (2 rows, 3 rows, 2 rows, …) until the stack overflows. With overscan 0 the range
+// depends on the scroll position only. The extra 50px is in increaseViewportBy instead.
+const INCREASE_VIEWPORT_BY = { top: 250, bottom: 250 } as const;
 const GRID_STYLE: React.CSSProperties = { minHeight: 400 };
 
 /**
@@ -149,7 +155,6 @@ export function VirtualGrid<T>({
         itemContent={itemContent}
         useWindowScroll
         listClassName={listClassName}
-        overscan={50}
         increaseViewportBy={INCREASE_VIEWPORT_BY}
         computeItemKey={computeItemKey}
         style={GRID_STYLE}
