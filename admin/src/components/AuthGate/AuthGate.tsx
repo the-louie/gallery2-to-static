@@ -117,6 +117,10 @@ export function AuthGate({ children }: { children: ReactNode }): ReactNode {
               )}{" "}
               Ask the gallery admin for an invitation.
             </p>
+            {/* Cloudflare Access logout: ends the Access session so the login page offers the account choice again. */}
+            <p className="auth-gate-footer">
+              <a href="/cdn-cgi/access/logout">Use another account</a>
+            </p>
           </div>
         </div>
       );

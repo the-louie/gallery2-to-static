@@ -103,6 +103,10 @@ describe("AuthGate", () => {
       await screen.findByRole("heading", { name: "Not invited" })
     ).toBeInTheDocument();
     expect(screen.getByText("x@example.com")).toBeInTheDocument();
+    // Ends the Cloudflare Access session, so the login page offers the account choice again.
+    expect(
+      screen.getByRole("link", { name: "Use another account" })
+    ).toHaveAttribute("href", "/cdn-cgi/access/logout");
   });
 
   it("logs out from the TOTP screen", async () => {
