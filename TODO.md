@@ -12,7 +12,7 @@ The reported test failures (214/1249) could **not** be reproduced — see TEST-0
 
 ## Open now
 
-- **SEO-04: pictures in Open Graph link previews** — operator 2026-12-15: "the open-graph views should include the featured image, or the thumbnail of the actual image linked". An album link previews its highlight image, a photo link that photo (`backend/pages.ts` static pages; the app's own head tags to match). Seen live 2026-12-15: the start page and `/glitched/` have no `og:image`; a photo page has one, but it is the full original, and its `og:url` points at the album, so a service that follows `og:url` may preview the album without a picture. Use the 1024px copy (`g2data/resized/`), and the photo's own address in `og:url`.
+Nothing open (2026-12-15). Parked rows: FUTURE, below.
 
 ## P0 — Blocks all other work
 
