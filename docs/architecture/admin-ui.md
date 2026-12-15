@@ -88,7 +88,8 @@ true; restore only for admins.
   with the **full** list of direct child ids, albums kept in place), Set as highlight
   (`PUT …/highlight`), Delete / Restore.
 - Upload: file picker + drop zone → `POST /api/albums/:id/photos` as multipart `files[]` through
-  `XMLHttpRequest` (progress bar, Cancel aborts). Files over 50 MB or batches over 500 MB are
+  `XMLHttpRequest` (progress bar, Cancel aborts). A batch goes up in requests of at most
+  90 MB, one after the other (Cloudflare refuses bodies over 100 MB). Files over 50 MB or batches over 500 MB are
   refused before sending. The reply's `created` items are appended to the grid, `rejected` rows
   are listed with their reason.
 - After every write `notifyWrite()` wakes the regeneration indicator, which polls

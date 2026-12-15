@@ -5,6 +5,30 @@ import "./UploadZone.css";
 
 const MAX_FILE = 50 * 1024 * 1024;
 const MAX_BATCH = 500 * 1024 * 1024;
+/** Cloudflare refuses a request body over 100 MB (413), so a batch goes up in parts. */
+const MAX_REQUEST = 90 * 1024 * 1024;
+
+/** Splits the files, in order, into requests of at most MAX_REQUEST bytes. */
+function splitIntoRequests(files: File[]): File[][] {
+  const parts: File[][] = [];
+  let size = 0;
+  for (const f of files) {
+    const last = parts[parts.length - 1];
+    if (last && size + f.size <= MAX_REQUEST) {
+      last.push(f);
+      size += f.size;
+    } else {
+      parts.push([f]);
+      size = f.size;
+    }
+  }
+  return parts;
+}
+
+function errorText(e: unknown): string {
+  if (!(e instanceof ApiError)) return String(e);
+  return e.status === 0 ? e.message : `${e.message} (${e.status})`;
+}
 
 type Phase =
   | { kind: "idle" }
@@ -12,10 +36,12 @@ type Phase =
   /** the bytes are up; the server checks, stores and thumbnails the files */
   | { kind: "processing"; count: number }
   | { kind: "done"; result: UploadResult }
-  | { kind: "failed"; message: string };
+  /** `result`: what earlier parts of the batch already stored */
+  | { kind: "failed"; message: string; result?: UploadResult };
 
 /**
- * Multi-file upload to `POST /api/albums/:id/photos` (multipart `files[]`):
+ * Multi-file upload to `POST /api/albums/:id/photos` (multipart `files[]`), in
+ * as many requests as Cloudflare's body limit needs, one after the other:
  * file picker plus drop zone, a progress bar from XMLHttpRequest, then the
  * per-file outcome (created / rejected). Files over the contract's limits are
  * refused before sending.
@@ -33,7 +59,7 @@ export function UploadZone({
   const inputRef = useRef<HTMLInputElement>(null);
   const abortRef = useRef<(() => void) | null>(null);
 
-  function start(list: FileList | File[]): void {
+  async function start(list: FileList | File[]): Promise<void> {
     const files = Array.from(list);
     if (files.length === 0) return;
     const tooBig = files.filter((f) => f.size > MAX_FILE);
@@ -50,41 +76,59 @@ export function UploadZone({
       return;
     }
     setPhase({ kind: "uploading", loaded: 0, total, count: files.length });
-    const { promise, abort } = uploadPhotos(albumId, files, (loaded, t) =>
+    const result: UploadResult = { created: [], rejected: [] };
+    let sent = 0; // bytes of the parts already stored
+    let handled = 0; // files of the parts already stored
+    try {
+      for (const part of splitIntoRequests(files)) {
+        const partSize = part.reduce((n, f) => n + f.size, 0);
+        const before = sent;
+        const isLast = handled + part.length === files.length;
+        const { promise, abort } = uploadPhotos(albumId, part, (loaded, t) =>
+          setPhase(
+            isLast && loaded >= t
+              ? { kind: "processing", count: files.length }
+              : {
+                  kind: "uploading",
+                  // t includes the multipart overhead: scale to file bytes
+                  loaded: before + (t > 0 ? (partSize * loaded) / t : 0),
+                  total,
+                  count: files.length,
+                }
+          )
+        );
+        abortRef.current = abort;
+        const r = await promise;
+        result.created.push(...r.created);
+        result.rejected.push(...r.rejected);
+        sent += partSize;
+        handled += part.length;
+      }
+      setPhase({ kind: "done", result });
+      onUploaded(result.created);
+    } catch (e: unknown) {
+      const left = files.slice(handled);
       setPhase(
-        loaded >= t
-          ? { kind: "processing", count: files.length }
-          : { kind: "uploading", loaded, total: t, count: files.length }
-      )
-    );
-    abortRef.current = abort;
-    promise
-      .then((result) => {
-        setPhase({ kind: "done", result });
-        onUploaded(result.created);
-      })
-      .catch((e: unknown) => {
-        setPhase({
-          kind: "failed",
-          message:
-            e instanceof ApiError
-              ? e.status === 0
-                ? e.message
-                : `${e.message} (${e.status})`
-              : String(e),
-        });
-      })
-      .finally(() => {
-        abortRef.current = null;
-        if (inputRef.current) inputRef.current.value = "";
-      });
+        handled === 0
+          ? { kind: "failed", message: errorText(e) }
+          : {
+              kind: "failed",
+              message: `${errorText(e)}. ${handled} of ${files.length} files went through; not uploaded: ${left.map((f) => f.name).join(", ")}`,
+              result,
+            }
+      );
+      if (result.created.length > 0) onUploaded(result.created);
+    } finally {
+      abortRef.current = null;
+      if (inputRef.current) inputRef.current.value = "";
+    }
   }
 
   function onDrop(ev: DragEvent<HTMLDivElement>): void {
     ev.preventDefault();
     setDragOver(false);
     if (phase.kind === "uploading" || phase.kind === "processing") return;
-    start(ev.dataTransfer.files);
+    void start(ev.dataTransfer.files);
   }
 
   const uploading = phase.kind === "uploading" || phase.kind === "processing";
@@ -115,7 +159,7 @@ export function UploadZone({
           accept="image/jpeg,image/png,image/gif,image/webp,image/heic,.heic"
           disabled={uploading}
           onChange={(ev) => {
-            if (ev.target.files) start(ev.target.files);
+            if (ev.target.files) void start(ev.target.files);
           }}
         />
         <p className="muted upload-zone-hint">
@@ -155,6 +199,15 @@ export function UploadZone({
         <p className="error" role="alert">
           Upload failed: {phase.message}
         </p>
+      )}
+      {phase.kind === "failed" && phase.result && (
+        <ul className="upload-result-list">
+          {phase.result.rejected.map((r, i) => (
+            <li key={`f-${i}`} className="upload-result-rejected">
+              {r.name}: {r.reason}
+            </li>
+          ))}
+        </ul>
       )}
 
       {phase.kind === "done" && (

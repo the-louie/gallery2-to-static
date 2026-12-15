@@ -198,7 +198,12 @@ export function uploadPhotos(
         if (typeof parsed === "object" && parsed !== null)
           body = parsed as Record<string, unknown>;
       } catch {
-        body = { error: xhr.responseText };
+        // a proxy (Cloudflare, nginx) answers with an HTML page: not for the user
+        body = {
+          error: xhr.responseText.trimStart().startsWith("<")
+            ? "the upload was refused before it reached the gallery"
+            : xhr.responseText,
+        };
       }
       if (xhr.status >= 200 && xhr.status < 300) {
         resolve(body as unknown as UploadResult);
