@@ -4,7 +4,7 @@ Generated 2026-12-03 from `TODO.md` (housekeeping after Sprints 20–22). Closed
 
 ## Open now
 
-Nothing open (2026-12-15).
+- **SEO-04**: Open Graph link previews show the album's highlight image, or the linked photo (operator 2026-12-15)
 
 ## FUTURE (parked by the operator)
 
@@ -15,4 +15,4 @@ Nothing open (2026-12-15).
 
 ## Summary
 
-**Open rows:** 2 (both parked)
+**Open rows:** 3 (2 parked)
