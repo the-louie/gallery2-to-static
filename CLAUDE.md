@@ -429,6 +429,7 @@ All implemented and tested:
 - Nordic character normalization (Swedish: a, o, a with diacritics) is a recurring concern in path handling. Both backend and frontend normalize these for URL-safe paths while preserving display titles. Coupling is documented in JSDoc and validated via shared test vectors in `test-vectors/`.
 - The `classic` theme reproduces the original Gallery 2 Classic appearance from the lanbilder.se site, including the two-column sidebar layout, specific color palette (#6b8cb7 links, #f4560f hover), and Verdana/Arial typography.
 - Album ID 7 is the default root album for this specific gallery instance. The frontend tries ID 7 first, then falls back to discovery via `data/index.json`.
+- "Om lanbilder" (`/om/`) and the logos/press page (`/om/press/`): texts and pictures in `shared/aboutPages.ts`, used by both `AboutPage.tsx` and `backend/pages.ts`; only when the site name is lanbilder.se. A text change needs the frontend build and `shared/aboutPages.ts` on the VM. Logos other sites link to: `frontend/public/logo/*.svg` (never rename).
 - `data/` directory (album JSONs) is gitignored because it's generated output.
 - `frontend/public/g2data/` (local images/thumbnails) is gitignored because it contains large binary assets.
 - `THEME_REGISTRY` in `config/themes.ts` is frozen with `Object.freeze()` for runtime immutability.

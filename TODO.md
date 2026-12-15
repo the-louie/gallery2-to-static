@@ -17,17 +17,7 @@ The reported test failures (214/1249) could **not** be reproduced — see TEST-0
   in the classic view. Covers the album pages, the start page's sub-album lists and the sidebar's peer list. To settle:
   oldest or newest first, and what an album without an event date sorts by.
 
-- **PAGE-01: "Om lanbilder" page** — operator 2026-12-15: add a page on the site that expands on the history of lanbilder and includes information about Rabbitwalker (the LAN/gaming association) and lana.nu (the site that collected information about upcoming LAN parties).
-  - **Source material in the repo:** `docs/orig-page/2006/` (the start page calls lanbilder.se "världens största samling lanparty-bilder" and links to lana.nu, also from the photo pages). Nothing about Rabbitwalker in the repo. Further leads, not checked: the Wayback Machine for lana.nu and lanbilder.se.
-  - **Logos and press page** (operator 2026-12-15): the about page links to a separate page with the logos and press material. Logos: the chosen mark, the logo with text and the small icons, on white and on black, as SVG and PNG, with HTML to copy for sites that link to us (files: `/srv/share/lanbilder-logo-candidates/WINNER-9b/`; black/white first, "Screen light" as the colour version, operator 2026-12-15). Press material, proposal: a short text about the site, key figures, a few pictures cleared for press use, and a contact address.
-  - **Needed from the operator:** the facts (who started it and when, how the three belong together, what happened to lana.nu and Rabbitwalker), any pictures, and whether people may be named.
-  - **To decide when it is planned:** the address (it must not collide with an album path), where the link goes in the classic and the modern themes, and Swedish only or also English. It also needs a static HTML version and a sitemap entry, like the album pages.
-
 Parked rows: FUTURE, below.
-  **Status 2026-12-15:** built at `/om/` and `/om/press/` (texts in `shared/aboutPages.ts`), linked from the classic sidebar
-  and the modern footer. Not live: waits for the operator's yes to the texts and the five press pictures
-  (screenshots in `/srv/share/lanbilder-about/preview/`). Deploy: `dist/`, plus `backend/pages.ts`, `backend/generate.ts` and
-  `shared/aboutPages.ts` on the VM, before the pages are generated.
 
 ## P0 — Blocks all other work
 
