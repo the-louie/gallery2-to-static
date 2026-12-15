@@ -28,7 +28,9 @@ when it starts. Titles and canonicals are the ones the app sets at runtime (`Mat
 `useDocumentHead`): an album's canonical is `https://lanbilder.se/<path>/`, a photo's canonical is its
 album. Link previews (Open Graph): `og:image` is the album's highlight (the start page: the first featured
 album's) or the linked photo, as the 1024px copy when there is one; a photo's `og:url` is its own
-address, not the album's. The sitemap `<loc>` values come from the same `canonicalPath()` (`backend/seo.ts`).
+address, not the album's. There are no `twitter:card` tags. Cloudflare Hotlink Protection blocks pictures shown
+from other sites' pages; a Configuration Rule exempts `/g2data/resized/` only, so a highlight without a 1024px
+copy stays blank in browser-based preview testers. The sitemap `<loc>` values come from the same `canonicalPath()` (`backend/seo.ts`).
 The photo slug is shared code (`shared/photoSlug.ts`), so the file sits at the URL the app links to.
 
 ## When

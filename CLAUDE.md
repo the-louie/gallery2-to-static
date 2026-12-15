@@ -346,6 +346,8 @@ The core type is `Child` (defined in `backend/types.ts`):
 - `viewCount` (optional): Gallery 2 view counter, frozen at export time
 - `childCount` (albums): items directly in the album, as exported
 - `totalDescendantImageCount`: recursive image count (albums)
+- `website` (albums, optional): the event's own web page (`items.website`, migration 009, the admin's "Web page" field). The only source of album links: "Läs mer om <album> här: <url>" under the description, the site's name in album lists (`AlbumWebsite/`, `shared/websiteLead.ts`). `[url]` codes in a summary are not picked up, and HTML does not work in descriptions
+- `metadata.previewImage` (album files): the Open Graph picture, the highlight's 1024px copy when there is one (`docs/architecture/static-pages.md`)
 - `breadcrumbPath`: `BreadcrumbItem[]` for navigation
 
 Album JSON files (`data/{albumId}.json`) contain:

@@ -75,7 +75,8 @@ Added since: `items.blocked` (migration 004: the Gallery 2 ignore lists, never s
 highlight; `hidden` alone is the operator's choice and a hidden photo may still be an album's chosen
 highlight), `settings.album_sort` (`title` default: sub-albums alphabetically before the photos, "Internationella" then "Demoparties" pinned first (`shared/albumOrder.ts`);
 `position` = Gallery 2 order), `items.url_locked_at` (migration 003), `items.order_weight`, `thumb_width/height`
-(the Gallery 2 values the extractor emitted), `media.thumb_failed`; the generator shows
+(the Gallery 2 values the extractor emitted), `media.thumb_failed`, `items.website` (migration 009: the album's
+own web page; a change marks the album and its parent dirty, so `lanbilder-admin` republishes both); the generator shows
 `owners.full_name` instead of the nickname when `show_full_name = 1`.
 
 Not carried over on purpose: Gallery 2 comments (operator, 2026-10-26: not imported), Gallery 2

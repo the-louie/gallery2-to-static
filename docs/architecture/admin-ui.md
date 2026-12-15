@@ -81,9 +81,10 @@ true; restore only for admins.
 
 - Toolbar: **New album** (form → `POST /api/albums`; the server starts it hidden, the form says
   so), **Edit** (`PATCH`; the URL segment is editable only while `!urlLocked`, admins get an
-  "override" checkbox that sends `force: true`), **Hidden** checkbox (`PUT …/hidden`),
+  "override" checkbox that sends `force: true`; **Web page** = the event's own address, sent as `website`), **Hidden** checkbox (`PUT …/hidden`),
   **Default highlight** (`PUT …/highlight {photoId: null}`, shown when a highlight is set),
   **Delete** (`DELETE`, confirm dialog, soft) and **Restore** (`POST …/restore`, admins).
+- **Album highlight** (`AlbumHighlightPicker`): a `<details>`, closed to its title until clicked.
 - Photo cards: Edit (inline title/description → `PATCH /api/photos/:id`), ↑/↓ (`PUT …/order`
   with the **full** list of direct child ids, albums kept in place), Set as highlight
   (`PUT …/highlight`), Delete / Restore.
