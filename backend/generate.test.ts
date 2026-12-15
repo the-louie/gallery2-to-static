@@ -140,7 +140,11 @@ async function run(): Promise<void> {
         for (const [p, id] of Object.entries(pgIndex.pathIndex) as Array<[string, number]>) {
             const html = await fs.readFile(pageFile(p), 'utf-8');
             const file = await readJson(path.join(pg, `${id}.json`));
-            const expectedTitle = p === '/' ? 'lanbilder.se' : (file.metadata.albumTitle?.trim() || 'lanbilder.se');
+            const albumTitle = file.metadata.albumTitle?.trim() ?? '';
+            const trail = file.metadata.breadcrumbPath as Array<{ title: string }>;
+            const parent = trail.length > 2 ? trail[trail.length - 2]!.title : '';
+            const titleFrom = (...parts: string[]): string => [...parts.filter((t, i) => t !== '' && t !== parts[i - 1]), 'lanbilder.se'].join(' - ');
+            const expectedTitle = p === '/' ? 'lanbilder.se' : titleFrom(albumTitle, parent);
             assert.strictEqual(titleOf(html), expectedTitle, `title of ${p}`);
             const canonical = canonicalOf(html);
             assert.strictEqual(canonical, `https://lanbilder.se${canonicalPath(p)}`, `canonical of ${p}: the apex, one trailing slash`);
@@ -155,7 +159,7 @@ async function run(): Promise<void> {
                     const slug = getPhotoSlug(c);
                     assert.ok(html.includes(`<a href="${canonicalPath(p)}${slug}">`), `${p} links to photo ${slug}`);
                     const photoHtml = await fs.readFile(path.join(path.dirname(pageFile(p)), slug, 'index.html'), 'utf-8');
-                    assert.strictEqual(titleOf(photoHtml), c.title, 'a photo page has the photo\'s title');
+                    assert.strictEqual(titleOf(photoHtml), titleFrom(c.title ?? '', p === '/' ? '' : albumTitle), 'a photo page: photo, album, site');
                     assert.strictEqual(canonicalOf(photoHtml), canonical, 'a photo page\'s canonical is its album');
                     assert.ok(photoHtml.includes(`<a href="${canonicalPath(p)}">`), 'a photo page links back to its album');
                     photoPages += 1;
@@ -181,7 +185,7 @@ async function run(): Promise<void> {
         assert.strictEqual(rp2.pages!.written, 1 + (await readJson(path.join(pg, '11.json'))).children.length, 'album 11 and its photos only');
         const slug101 = getPhotoSlug((await readJson(path.join(pg, '11.json'))).children.find((c: { id: number }) => c.id === 101));
         const page101 = path.join(path.dirname(pageFile(lordag1)), slug101, 'index.html');
-        assert.strictEqual(titleOf(await fs.readFile(page101, 'utf-8')), 'Nytt namn &lt;1&gt;', 'the new title, escaped');
+        assert.ok(titleOf(await fs.readFile(page101, 'utf-8')).startsWith('Nytt namn &lt;1&gt; - '), 'the new title, escaped');
         // a photo that leaves its album loses its page
         db.run('UPDATE items SET hidden = 1 WHERE id = 101');
         const rp3 = await generateAll(db, pg, new Date('2026-10-26T12:00:00.000Z'), new Set([11]), (await PageWriter.open(site))!);

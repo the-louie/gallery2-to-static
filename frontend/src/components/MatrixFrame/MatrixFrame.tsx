@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useRef } from 'react';
+import React, { useLayoutEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useMatrixLocation } from '@/hooks/useMatrixLocation';
 import { useSiteMetadata } from '@/hooks/useSiteMetadata';
@@ -41,11 +41,6 @@ export function MatrixFrame({ children }: MatrixFrameProps) {
   const { siteName } = useSiteMetadata();
 
   const rootTitle = siteName || import.meta.env.VITE_SITE_NAME || 'Gallery';
-  // Gallery 2 titled every page with the item's title (the root album's is the site name)
-  const pageTitle = location?.photo?.title || location?.album.metadata.albumTitle || rootTitle;
-  useEffect(() => {
-    document.title = pageTitle;
-  }, [pageTitle]);
   const trail: Crumb[] = (location?.album.metadata.breadcrumbPath ?? []).map((item, i) => ({
     title: i === 0 ? rootTitle : item.title,
     path: withTrailingSlash(item.path),

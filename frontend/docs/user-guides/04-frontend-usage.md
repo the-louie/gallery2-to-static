@@ -201,6 +201,7 @@ See [06-building-deployment.md](06-building-deployment.md) for building for prod
 - **Arrow Left**: Previous image
 - **Arrow Right**: Next image
 - **Escape**: Close lightbox
+- **Mouse Wheel**: Previous/next image (up/down)
 - **Ctrl/Cmd + Mouse Wheel**: Zoom in/out
 - **Mouse Drag**: Pan when zoomed
 

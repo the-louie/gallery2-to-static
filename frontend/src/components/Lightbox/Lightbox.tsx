@@ -21,6 +21,7 @@
  * - Responsive design (mobile and desktop)
  * - Loading and error states
  * - Image zoom and pan functionality
+ * - Mouse wheel: previous/next image
  * - Mouse wheel zoom (Ctrl/Cmd + scroll)
  * - Touch pinch zoom for mobile devices
  * - Touch swipe left/right - Navigate between images
@@ -50,6 +51,7 @@
  * - `Enter` or `Space` - Activate close button
  * - `ArrowLeft` - Navigate to previous image (when navigation available)
  * - `ArrowRight` - Navigate to next image (when navigation available)
+ * - `Mouse Wheel` - Previous/next image
  * - `Ctrl/Cmd + Mouse Wheel` - Zoom in/out
  * - `Mouse Drag` - Pan when zoomed
  * - `Touch Pinch` - Zoom on mobile devices
@@ -95,6 +97,7 @@ import { displayTitle } from "@/utils/displayTitle";
 import { useImageNavigation } from "@/hooks/useImageNavigation";
 import { useImagePreload } from "@/hooks/useImagePreload";
 import { useImageZoom } from "@/hooks/useImageZoom";
+import { useWheelNavigation } from "@/hooks/useWheelNavigation";
 import { UPSCALE_MIN_SIDE } from "@/utils/imageUrl";
 import { useProgressiveImage } from "@/hooks/useProgressiveImage";
 import { useSwipeGesture } from "@/hooks/useSwipeGesture";
@@ -641,6 +644,13 @@ export function Lightbox({
     navigation.hasPrevious,
     chromeHidden,
   ]);
+
+  // Scroll wheel: previous/next image (VIEW-03). Off while zoomed in, so a stray turn does not lose the spot.
+  useWheelNavigation({
+    enabled: isOpen && canNavigate && !zoom.isZoomed,
+    onPrevious: navigation.hasPrevious ? onPrevious : undefined,
+    onNext: navigation.hasNext ? onNext : undefined,
+  });
 
   // Handle mouse wheel zoom (Ctrl/Cmd + scroll)
   useEffect(() => {

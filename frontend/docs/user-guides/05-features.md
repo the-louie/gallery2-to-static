@@ -213,6 +213,7 @@ Click on any image thumbnail to open it in the lightbox.
 - **Arrow Left**: Previous image
 - **Arrow Right**: Next image
 - **Escape**: Close lightbox
+- **Mouse Wheel**: Previous/next image (up/down)
 - **Ctrl/Cmd + Mouse Wheel**: Zoom in/out
 - **Tab**: Navigate between controls
 

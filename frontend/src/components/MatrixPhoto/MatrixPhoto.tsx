@@ -4,6 +4,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faChevronLeft, faChevronRight } from "@fortawesome/free-solid-svg-icons";
 import type { Child, Image } from "@/types";
 import { useAlbumData } from "@/hooks/useAlbumData";
+import { useWheelNavigation } from "@/hooks/useWheelNavigation";
 import { getAlbumPath, getItemPath } from "@/utils/albumPath";
 import { getImageUrl, getResizedImageUrl } from "@/utils/imageUrl";
 import { parseBBCodeDecoded } from "@/utils/bbcode";
@@ -136,6 +137,13 @@ export function MatrixPhoto({ albumId, imageId }: MatrixPhotoProps) {
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [prevHref, nextHref, navigate, fullscreen]);
+
+  // Scroll wheel in the fullscreen view (VIEW-03); on the normal page the wheel scrolls the page
+  useWheelNavigation({
+    enabled: fullscreen,
+    onPrevious: prevHref ? () => navigate(prevHref) : undefined,
+    onNext: nextHref ? () => navigate(nextHref) : undefined,
+  });
 
   // Lock the page scroll while the fullscreen overlay is up.
   useEffect(() => {

@@ -29,11 +29,12 @@ import type { AlbumFile, Child } from './types.ts';
 import { canonicalPath } from './seo.ts';
 import { stripBBCode } from './bbcode.ts';
 import { getPhotoSlug } from '../shared/photoSlug.ts';
+import { pageTitle } from '../shared/pageTitle.ts';
 
 /** In every generated page; tells a generated index.html from the build's untouched shell. */
 export const GENERATED_MARK = '<!-- lanbilder-pages -->';
 /** Bump when the page markup changes, so the next run writes every page again. */
-const PAGES_VERSION = 1;
+const PAGES_VERSION = 2;
 const MANIFEST = '.pages-manifest.json';
 const ROOT_SLOT = '<div id="root"></div>';
 const DESCRIPTION_MAX = 300;
@@ -73,7 +74,10 @@ export interface SiteInfo {
 }
 
 export interface PageHead {
+    /** `<title>`: shared/pageTitle.ts, as the app sets it */
     title: string;
+    /** og:title: the item's own title (og:site_name is a tag of its own); default `title` */
+    ogTitle?: string;
     description: string;
     /** Absolute canonical URL; null for the 404 page. */
     canonical: string | null;
@@ -101,7 +105,7 @@ export function renderPage(shell: string, site: SiteInfo, head: PageHead, body: 
     if (head.robots) extra += meta('name', 'robots', head.robots);
     extra += meta('property', 'og:type', 'website');
     extra += meta('property', 'og:site_name', site.siteName);
-    extra += meta('property', 'og:title', head.title);
+    extra += meta('property', 'og:title', head.ogTitle ?? head.title);
     extra += meta('property', 'og:description', head.description);
     if (head.canonical) extra += meta('property', 'og:url', head.canonical);
     if (head.ogImage) extra += meta('property', 'og:image', head.ogImage);
@@ -141,7 +145,7 @@ export function photoSlugs(file: AlbumFile): Array<{ photo: Child; slug: string 
 }
 
 function albumTitle(site: SiteInfo, file: AlbumFile, isRoot: boolean): string {
-    // as the app titles the page (MatrixFrame): the album's title, the site name for the root
+    // the album's own title (heading, og:title as the app sets it); the site name for the root
     return isRoot ? site.siteName : (file.metadata.albumTitle?.trim() || site.siteName);
 }
 
@@ -172,7 +176,8 @@ export function renderAlbumPage(shell: string, site: SiteInfo, file: AlbumFile, 
         body += '</ul>';
     }
     body += '</div>';
-    return renderPage(shell, site, { title, description, canonical: site.siteUrl + base }, body);
+    const head = pageTitle({ siteName: site.siteName, albumTitle: file.metadata.albumTitle, breadcrumb: isRoot ? null : file.metadata.breadcrumbPath });
+    return renderPage(shell, site, { title: isRoot ? site.siteName : head, ogTitle: title, description, canonical: site.siteUrl + base }, body);
 }
 
 /** A photo's page: breadcrumb, title, the picture, previous/next. Its canonical is the album. */
@@ -197,7 +202,8 @@ export function renderPhotoPage(shell: string, site: SiteInfo, file: AlbumFile, 
     if (nav.length > 0) body += `<p>${nav.join(' | ')}</p>`;
     body += '</div>';
     const ogImage = photo.urlPath ? `${site.siteUrl}/g2data/albums/${encodePath(photo.urlPath)}` : null;
-    return renderPage(shell, site, { title, description, canonical: site.siteUrl + base, ogImage }, body);
+    const head = pageTitle({ siteName: site.siteName, albumTitle: isRoot ? null : file.metadata.albumTitle, breadcrumb: file.metadata.breadcrumbPath, photoTitle: photo.title, isPhoto: true });
+    return renderPage(shell, site, { title: head, ogTitle: title, description, canonical: site.siteUrl + base, ogImage }, body);
 }
 
 /** The page nginx sends with status 404: the shell (the app still starts and shows its own message), not indexed. */

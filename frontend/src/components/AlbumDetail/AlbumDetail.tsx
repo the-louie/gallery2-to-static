@@ -14,6 +14,8 @@
 
 import { useMemo, useCallback, useState, useRef, useEffect } from "react";
 import { useNavigate, useLocation, useNavigationType } from "react-router-dom";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faArrowTurnUp } from "@fortawesome/free-solid-svg-icons";
 import { rememberAlbumScroll, takeAlbumScroll } from "@/utils/albumScroll";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { useAlbumData } from "@/hooks/useAlbumData";
@@ -39,6 +41,15 @@ import { AlbumDetailEmpty } from "./AlbumDetailEmpty";
 import type { Album, Image, Child, BreadcrumbPath } from "@/types";
 import { isAlbum, isImage } from "@/types";
 import "./AlbumDetail.css";
+
+/** The Up button's label: an arrow that runs left, then up (VIEW-04) */
+function UpLabel() {
+  return (
+    <>
+      <FontAwesomeIcon icon={faArrowTurnUp} flip="horizontal" aria-hidden /> Up
+    </>
+  );
+}
 
 /**
  * Props for the AlbumDetail component
@@ -261,7 +272,7 @@ export function AlbumDetail({
             aria-label="Go up"
             disabled={isNavigatingUp}
           >
-            ↑ Up
+            <UpLabel />
           </button>
         )}
         {breadcrumbPath && breadcrumbPath.length > 0 && (
@@ -293,7 +304,7 @@ export function AlbumDetail({
             aria-label="Go up"
             disabled={isNavigatingUp}
           >
-            ↑ Up
+            <UpLabel />
           </button>
         )}
         {breadcrumbPath && breadcrumbPath.length > 0 && (
@@ -349,7 +360,7 @@ export function AlbumDetail({
             aria-label="Go up"
             disabled={isNavigatingUp}
           >
-            ↑ Up
+            <UpLabel />
           </button>
         )}
         {breadcrumbPath && breadcrumbPath.length > 0 && (
@@ -377,7 +388,7 @@ export function AlbumDetail({
             aria-label="Go up"
             disabled={isNavigatingUp}
           >
-            ← Up
+            <UpLabel />
           </button>
         )}
         {breadcrumbPath && breadcrumbPath.length > 0 && (

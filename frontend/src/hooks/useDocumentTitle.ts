@@ -1,0 +1,31 @@
+/**
+ * Keeps `document.title` in step with the URL in every theme (SEO-02): the album or photo, its parent
+ * and the site name; only the site name on the root and on pages that are neither (search, not found).
+ * While the next page's album loads, the title stays as it is (on the first load: the static page's).
+ */
+import { useEffect } from "react";
+import { useLocation } from "react-router-dom";
+import { pageTitle } from "../../../shared/pageTitle";
+import { useMatrixLocation } from "@/hooks/useMatrixLocation";
+import { useSiteMetadata } from "@/hooks/useSiteMetadata";
+
+export function useDocumentTitle(): void {
+  const { pathname } = useLocation();
+  const { location, isLoading } = useMatrixLocation(pathname);
+  const { siteName: loadedName } = useSiteMetadata();
+  const siteName = loadedName || import.meta.env.VITE_SITE_NAME;
+
+  const title =
+    isLoading || !siteName
+      ? null
+      : pageTitle({
+          siteName,
+          albumTitle: location?.album.metadata.albumTitle,
+          breadcrumb: location?.album.metadata.breadcrumbPath,
+          photoTitle: location?.photo?.title,
+          isPhoto: location?.photo != null,
+        });
+  useEffect(() => {
+    if (title) document.title = title;
+  }, [title]);
+}

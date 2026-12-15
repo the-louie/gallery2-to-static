@@ -8,6 +8,7 @@ import { SearchBar } from "../SearchBar";
 import { SortDropdown } from "../SortDropdown";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useViewBeacon } from "@/hooks/useViewBeacon";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useSiteMetadata } from "@/hooks/useSiteMetadata";
 import { parseBBCodeDecoded } from "@/utils/bbcode";
 import { useSort } from "@/hooks/useSort";
@@ -47,6 +48,7 @@ export interface LayoutProps {
 export function Layout({ children, className }: LayoutProps) {
   const { siteName, siteDescription } = useSiteMetadata();
   const { isClassic } = useTheme();
+  useDocumentTitle();
   useViewBeacon(); // counts the album/photo view in every theme (S15 T-09)
   const { option: sortOption, setOption: setSortOption } = useSort("albums");
   // The album reorder dropdown only shows where a page opted it in (an album with photos). The root
@@ -78,13 +80,6 @@ export function Layout({ children, className }: LayoutProps) {
     },
     []
   );
-
-  // Update document title
-  useEffect(() => {
-    if (siteName) {
-      document.title = siteName;
-    }
-  }, [siteName]);
 
   const skipLink = (
     <a
