@@ -4,8 +4,7 @@ Generated 2026-12-03 from `TODO.md` (housekeeping after Sprints 20–22). Closed
 
 ## Open now
 
-- **WEB-01**: "Web page" field on albums: built, waits for the go to deploy
-- **ADMIN-01**: admin: album highlight section collapsible, collapsed by default (operator 2026-12-15)
+Nothing open (2026-12-15).
 
 ## FUTURE (parked by the operator)
 
@@ -16,4 +15,4 @@ Generated 2026-12-03 from `TODO.md` (housekeeping after Sprints 20–22). Closed
 
 ## Summary
 
-**Open rows:** 4 (2 parked)
+**Open rows:** 2 (both parked)
