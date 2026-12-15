@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import type { AlbumFile, Child } from "@/types";
 import type { MatrixLocation } from "@/utils/matrixLocation";
+import { albumsChronological } from "@/utils/albumChronology";
 import { getAlbumPath, getItemPath } from "@/utils/albumPath";
 import { peerWindow, truncateTitle } from "@/utils/matrixPeers";
 import { MAX_SEARCH_QUERY_LENGTH } from "@/utils/searchUtils";
@@ -34,7 +35,7 @@ function getPeers(location: MatrixLocation | null): Peers | null {
     const { album, photo } = location;
     return {
       parentTitle: album.metadata.albumTitle ?? "",
-      items: album.children,
+      items: albumsChronological(album.children),
       currentId: photo.id,
       owner: album,
     };
@@ -43,7 +44,11 @@ function getPeers(location: MatrixLocation | null): Peers | null {
   const { album, parent } = location;
   return {
     parentTitle: parent.metadata.albumTitle ?? "",
-    items: parent.children,
+    // the start page's albums keep its order (pinned ones first, then A to Z)
+    items:
+      (parent.metadata.breadcrumbPath ?? []).length <= 1
+        ? parent.children
+        : albumsChronological(parent.children),
     currentId: album.metadata.albumId,
     owner: parent,
   };

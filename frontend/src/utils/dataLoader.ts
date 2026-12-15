@@ -148,6 +148,7 @@ export function setCachedData(url: string, data: AlbumFile): void {
 
 /** Cached loadIndex() result; null until the first call or after a failure / clearCache(). */
 let indexPromise: Promise<IndexMetadata | null> | null = null;
+let refreshPromise: Promise<void> | null = null;
 
 /**
  * Clear all cached data (album files and index.json)
@@ -156,6 +157,7 @@ let indexPromise: Promise<IndexMetadata | null> | null = null;
 export function clearCache(): void {
   cache.clear();
   indexPromise = null;
+  refreshPromise = null;
 }
 
 /**
@@ -393,6 +395,23 @@ export async function loadIndex(): Promise<IndexMetadata | null> {
   return indexPromise;
 }
 
+/**
+ * Fetches index.json again and uses it from then on; calls at the same time share one request.
+ * When it fails, the index already loaded stays.
+ */
+function refreshIndex(): Promise<void> {
+  refreshPromise ??= fetchIndex()
+    .then(
+      (index) => {
+        if (index !== null) indexPromise = Promise.resolve(index);
+      },
+      () => {},
+    )
+    .finally(() => {
+      refreshPromise = null;
+    });
+  return refreshPromise;
+}
 
 async function fetchIndex(): Promise<IndexMetadata | null> {
   const url = '/data/index.json';
@@ -537,10 +556,18 @@ export async function loadPathIndex(): Promise<Record<string, number>> {
 /**
  * Resolve path-based URL to album ID. Loads path index from index.json, normalizes path, returns albumId or null.
  * Handles trailing slash, empty path (root), invalid path.
+ *
+ * An unknown album address (ending in `/`, as every album link does) is looked up once more in a fresh
+ * index: in a tab opened before the album was published, the loaded index does not have it yet.
  */
 export async function resolvePathToAlbumId(path: string): Promise<number | null> {
-  const pathIndex = await loadPathIndex();
   const key = normalizePathForLookup(path);
-  const albumId = pathIndex[key];
-  return albumId != null && Number.isFinite(albumId) ? albumId : null;
+  const lookUp = async (): Promise<number | null> => {
+    const albumId = (await loadPathIndex())[key];
+    return albumId != null && Number.isFinite(albumId) ? albumId : null;
+  };
+  const albumId = await lookUp();
+  if (albumId !== null || key === '/' || !path.trim().endsWith('/')) return albumId;
+  await refreshIndex();
+  return lookUp();
 }

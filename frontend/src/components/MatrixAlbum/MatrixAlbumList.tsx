@@ -6,6 +6,7 @@ import { getAlbumThumbnailUrl } from "@/utils/imageUrl";
 import { parseBBCodeDecoded } from "@/utils/bbcode";
 import { formatG2Date } from "@/utils/matrixPaging";
 import { truncateTitle } from "@/utils/matrixPeers";
+import { albumsChronological } from "@/utils/albumChronology";
 import { sortRootAlbums } from "@/utils/rootAlbumOrder";
 import { useSubalbumsMap } from "@/hooks/useSubalbumsMap";
 
@@ -120,7 +121,7 @@ function AlbumRow({
  * **Classic** theme `album.tpl` with `columns = 1` and `showSubalbums` — one table row per album
  * with the thumbnail cell, a cell with "Album: title", summary and Date / Size / Views, and a `tree`
  * cell listing the album's sub-albums — and every album on one page, so no navigator or pager.
- * Sub-album lists come from each album's own data file (`useSubalbumsMap`), in the album's order.
+ * Sub-album lists come from each album's own data file (`useSubalbumsMap`), oldest first.
  *
  * @example
  * ```tsx
@@ -144,7 +145,7 @@ export function MatrixAlbumList({ albumPath, items }: MatrixAlbumListProps) {
         key={keyPrefix + item.id}
         item={item}
         albumPath={albumPath}
-        subalbums={subalbumsMap.get(item.id)}
+        subalbums={albumsChronological(subalbumsMap.get(item.id) ?? [])}
       />
     ));
   return (

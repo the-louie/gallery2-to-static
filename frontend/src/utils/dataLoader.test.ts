@@ -584,6 +584,35 @@ describe('dataLoader', () => {
   });
 
   describe('resolvePathToAlbumId', () => {
+    it('finds an album published after the index was loaded, with one more request', async () => {
+      const index = (pathIndex: Record<string, number>) =>
+        new Response(JSON.stringify({ rootAlbumId: 7, rootAlbumFile: '7.json', pathIndex }));
+      const fetchMock = vi
+        .fn()
+        .mockResolvedValueOnce(index({ '/': 7, '/a': 8 }))
+        .mockResolvedValueOnce(index({ '/': 7, '/a': 8, '/a/new': 9 }));
+      global.fetch = fetchMock;
+      expect(await resolvePathToAlbumId('/a/')).toBe(8);
+      expect(await resolvePathToAlbumId('/a/photo')).toBeNull(); // a photo address: no request
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      // the page and the classic frame ask at the same time
+      expect(
+        await Promise.all([resolvePathToAlbumId('/a/new/'), resolvePathToAlbumId('/a/new/')]),
+      ).toEqual([9, 9]);
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+    });
+
+    it('keeps the loaded index when the second request fails', async () => {
+      global.fetch = vi
+        .fn()
+        .mockResolvedValueOnce(
+          new Response(JSON.stringify({ rootAlbumId: 7, rootAlbumFile: '7.json', pathIndex: { '/a': 8 } })),
+        )
+        .mockRejectedValueOnce(new TypeError('fetch failed'));
+      expect(await resolvePathToAlbumId('/gone/')).toBeNull();
+      expect(await resolvePathToAlbumId('/a/')).toBe(8);
+    });
+
     it('returns album ID when path exists in pathIndex', async () => {
       const pathIndex = { '/': 7, '/albums': 8, '/albums/events': 9 };
       global.fetch = vi.fn().mockResolvedValue({

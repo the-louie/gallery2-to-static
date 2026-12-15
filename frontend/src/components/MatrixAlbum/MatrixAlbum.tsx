@@ -2,6 +2,7 @@ import type { AlbumMetadata, Child } from '@/types';
 import { useAlbumData } from '@/hooks/useAlbumData';
 import { parseBBCodeDecoded } from '@/utils/bbcode';
 import { getAlbumPath } from '@/utils/albumPath';
+import { albumsChronological } from '@/utils/albumChronology';
 import { formatG2Date } from '@/utils/matrixPaging';
 import { AlbumWebsite } from '@/components/AlbumWebsite';
 import { LoadingSpinner } from '@/components/LoadingSpinner';
@@ -106,7 +107,7 @@ export function MatrixAlbum({ albumId, list = false }: MatrixAlbumProps) {
       ) : list ? (
         <MatrixAlbumList albumPath={path} items={children} />
       ) : (
-        <MatrixThumbMatrix albumPath={path} items={children} />
+        <MatrixThumbMatrix albumPath={path} items={albumsChronological(children)} />
       )}
     </div>
   );
