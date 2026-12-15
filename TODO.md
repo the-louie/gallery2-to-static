@@ -12,12 +12,7 @@ The reported test failures (214/1249) could **not** be reproduced — see TEST-0
 
 ## Open now
 
-- **ORDER-01: sub-albums in chronological order in the classic theme** — operator 2026-12-15: the DreamHack sub-albums
-  come in some pseudo-alphabetical order; make every list of sub-albums, at any depth and for all albums, chronological
-  in the classic view. Covers the album pages, the start page's sub-album lists and the sidebar's peer list. To settle:
-  oldest or newest first, and what an album without an event date sorts by.
-
-Parked rows: FUTURE, below.
+Nothing open. Parked rows: FUTURE, below.
 
 ## P0 — Blocks all other work
 
