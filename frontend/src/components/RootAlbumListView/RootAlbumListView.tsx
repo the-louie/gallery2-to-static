@@ -19,6 +19,7 @@ import { sortRootAlbums } from "@/utils/rootAlbumOrder";
 import { useSubalbumsMap } from "@/hooks/useSubalbumsMap";
 import { AlbumGridSkeleton } from "@/components/AlbumGrid/AlbumGridSkeleton";
 import { AlbumGridEmpty } from "@/components/AlbumGrid/AlbumGridEmpty";
+import { FeaturedAlbumCard } from "@/components/FeaturedAlbumCard";
 import { RootAlbumListBlock } from "@/components/RootAlbumListBlock";
 import type { Album, Child } from "@/types";
 import { isAlbum } from "@/types";
@@ -135,32 +136,41 @@ export function RootAlbumListView({
       >
         {featured.length > 0 && (
           <section className="root-featured" aria-label="Featured albums">
-            <h2 className="root-featured-title">Featured</h2>
-            <ul className="root-album-list-view-list root-featured-list">
-              {featured.map((album) => (
-                <li key={album.id}>
-                  <RootAlbumListBlock
-                    album={album}
-                    subalbums={subalbumsMap.get(album.id) ?? []}
-                    onAlbumClick={onAlbumClick}
-                    idPrefix="featured-"
-                  />
-                </li>
-              ))}
+            <h2 className="root-section-title">Featured</h2>
+            {/* An odd number: the first takes the whole row, the others pair up (VIEW-06) */}
+            <ul className="root-featured-list">
+              {featured.map((album, i) => {
+                const wide = i === 0 && featured.length % 2 === 1;
+                return (
+                  <li
+                    key={album.id}
+                    className={wide ? "root-featured-wide" : undefined}
+                  >
+                    <FeaturedAlbumCard
+                      album={album}
+                      subalbums={subalbumsMap.get(album.id) ?? []}
+                      wide={wide}
+                    />
+                  </li>
+                );
+              })}
             </ul>
           </section>
         )}
-        <ul className="root-album-list-view-list">
-          {albums.map((album) => (
-            <li key={album.id}>
-              <RootAlbumListBlock
-                album={album}
-                subalbums={subalbumsMap.get(album.id) ?? []}
-                onAlbumClick={onAlbumClick}
-              />
-            </li>
-          ))}
-        </ul>
+        <section aria-label="Albums">
+          <h2 className="root-section-title">Albums</h2>
+          <ul className="root-album-list-view-list">
+            {albums.map((album) => (
+              <li key={album.id}>
+                <RootAlbumListBlock
+                  album={album}
+                  subalbums={subalbumsMap.get(album.id) ?? []}
+                  onAlbumClick={onAlbumClick}
+                />
+              </li>
+            ))}
+          </ul>
+        </section>
       </div>
     </ErrorBoundary>
   );

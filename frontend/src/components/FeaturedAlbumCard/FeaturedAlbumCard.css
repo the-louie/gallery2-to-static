@@ -1,0 +1,214 @@
+/**
+ * FeaturedAlbumCard (VIEW-06): picture left, text right; the modern themes' root page.
+ * Wide = the whole row, half = half of it. Phones: picture on top.
+ */
+
+.featured-album {
+  position: relative;
+  display: grid;
+  height: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  transition: border-color 0.2s ease;
+}
+
+.featured-album:hover {
+  border-color: var(--color-primary);
+}
+
+/* The photo sets no height: the text (or the minimum below) does, and the photo fills it */
+.featured-album-picture {
+  position: relative;
+  overflow: hidden;
+  background: var(--album-card-thumbnail-bg);
+}
+
+.featured-album-picture img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.featured-album-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.featured-album-title {
+  margin: 0;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
+.featured-album-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* The title's link covers the card */
+.featured-album-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.featured-album:hover .featured-album-link {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.14em;
+}
+
+.featured-album:has(.featured-album-link:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.featured-album .featured-album-link:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.featured-album-description {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+
+.featured-album-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+}
+
+.featured-album-facts li:first-child {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.featured-album-facts a {
+  position: relative;
+  color: var(--color-primary);
+}
+
+/* Sub-albums at the foot of the card */
+.featured-album-subalbums {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: auto 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.featured-album-subalbums a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-background-tertiary);
+  color: var(--color-text);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.featured-album-subalbums a:hover {
+  border-color: var(--color-primary);
+  background: var(--color-primary-light);
+}
+
+.featured-album-subalbums a.featured-album-more {
+  background: none;
+  color: var(--color-primary);
+}
+
+/* Phones and narrow windows: picture over text */
+.featured-album-picture {
+  aspect-ratio: 16 / 10;
+}
+
+.featured-album-text {
+  gap: 0.85rem;
+  padding: 1.25rem;
+}
+
+.featured-album-title {
+  font-size: 1.9rem;
+}
+
+.featured-album-description {
+  -webkit-line-clamp: 5;
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+.featured-album-subalbums {
+  padding-top: 0.4rem;
+}
+
+/* Side by side */
+@media (min-width: 700px) {
+  .featured-album:has(.featured-album-picture) {
+    grid-template-columns: minmax(0, 9fr) minmax(0, 11fr);
+  }
+
+  .featured-album-picture {
+    aspect-ratio: auto;
+    min-height: 320px;
+  }
+
+  .featured-album-text {
+    gap: 1rem;
+    padding: 1.75rem;
+  }
+}
+
+@media (min-width: 1000px) {
+  .featured-album-wide:has(.featured-album-picture) {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+
+  .featured-album-wide .featured-album-picture {
+    min-height: 440px;
+  }
+
+  .featured-album-wide .featured-album-text {
+    gap: 1.25rem;
+    padding: 2.5rem;
+  }
+
+  .featured-album-wide .featured-album-title {
+    font-size: clamp(2.5rem, 4vw, 3.5rem);
+  }
+
+  .featured-album-wide .featured-album-description {
+    -webkit-line-clamp: 8;
+    font-size: 1.05rem;
+    line-height: 1.6;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .featured-album {
+    transition: none;
+  }
+}

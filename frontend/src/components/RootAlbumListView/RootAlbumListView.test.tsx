@@ -194,22 +194,54 @@ describe("RootAlbumListView", () => {
 
     const section = container.querySelector(".root-featured");
     expect(section).not.toBeNull();
-    expect(section!.querySelector(".root-featured-title")?.textContent).toBe(
+    expect(section!.querySelector(".root-section-title")?.textContent).toBe(
       "Featured"
     );
     const featTitles = Array.from(
-      section!.querySelectorAll(".root-album-list-block-title")
+      section!.querySelectorAll(".featured-album-title")
     ).map((e) => e.textContent);
     expect(featTitles).toEqual(["Glitched"]);
 
     // the main list still shows every album, including the featured one, in its normal alphabetical spot
     const main = container.querySelector(
-      ".root-album-list-view-list:not(.root-featured-list)"
+      ".root-album-list-view-list"
     );
     const mainTitles = Array.from(
       main!.querySelectorAll(".root-album-list-block-title")
     ).map((e) => e.textContent);
     expect(mainTitles).toEqual(["Alpha", "Beta", "Glitched"]);
+    expect(
+      screen.getByRole("heading", { name: "Albums" })
+    ).toBeInTheDocument();
+  });
+
+  it.each([
+    [1, [true]],
+    [2, [false, false]],
+    [3, [true, false, false]],
+  ])("VIEW-06: %i featured albums fill the row", (count, wide) => {
+    mockUseAlbumData.mockReturnValue({
+      data: Array.from({ length: count }, (_, i) => ({
+        ...mockAlbum,
+        id: i + 1,
+        title: `Album ${i + 1}`,
+        path: `/a${i + 1}`,
+        hasChildren: false,
+        featured: true,
+      })) as Child[],
+      metadata: null,
+      isLoading: false,
+      error: null,
+      refetch: vi.fn(),
+    });
+    const { container } = renderWithProviders(
+      <RootAlbumListView albumId={7} />
+    );
+    expect(
+      [...container.querySelectorAll(".featured-album")].map((e) =>
+        e.classList.contains("featured-album-wide")
+      )
+    ).toEqual(wide);
   });
 
   it("applies filter and sort via context", () => {

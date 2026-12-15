@@ -9,7 +9,8 @@
 .root-album-list-view {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  --root-row-gap: 1.25rem; /* between rows of cards (modern.css .root-album-list-view-list) */
+  gap: calc(2 * var(--root-row-gap)); /* double between the featured and the normal albums (VIEW-07) */
   width: 100%;
 }
 
@@ -61,11 +62,8 @@
   outline-offset: 2px;
 }
 
-/* FEATURED-01: the "Featured" section at the top of the root album (modern themes). */
-.root-featured {
-  margin-bottom: 1.25rem;
-}
-.root-featured-title {
+/* Section titles: "Featured" and "Albums" (FEATURED-01, VIEW-08) */
+.root-section-title {
   font-size: 0.95rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -73,7 +71,30 @@
   color: var(--color-text-muted, #777);
   margin: 0 0 0.5rem;
 }
-/* Featured blocks already span the full row (vertical list); keep a small gap between them. */
-.root-featured-list > li + li {
-  margin-top: 0.5rem;
+
+/* Featured albums fill the row: 1 = whole, 2 = halves, 3 = whole + halves (VIEW-06) */
+.root-featured-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--root-row-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 1000px) {
+  .root-featured-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .root-featured-wide {
+    grid-column: 1 / -1;
+  }
+}
+
+/* modern.css: phones have a 1rem gap between cards */
+@media (max-width: 767px) {
+  .root-album-list-view {
+    --root-row-gap: 1rem;
+  }
 }
