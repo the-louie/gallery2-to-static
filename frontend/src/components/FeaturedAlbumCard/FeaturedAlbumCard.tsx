@@ -10,7 +10,8 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAlbumData } from "@/hooks/useAlbumData";
-import { parseBBCodeDecoded, extractUrlFromBBCode } from "@/utils/bbcode";
+import { AlbumWebsiteLink } from "@/components/AlbumWebsite";
+import { parseBBCodeDecoded } from "@/utils/bbcode";
 import { decodeHtmlEntities } from "@/utils/decodeHtmlEntities";
 import { formatAlbumDate } from "@/utils/dateUtils";
 import { getAlbumHighlightImageUrl, RESIZED_BASE_URL } from "@/utils/imageUrl";
@@ -63,10 +64,6 @@ export function FeaturedAlbumCard({
   const resizedUrl = getAlbumHighlightImageUrl(album, RESIZED_BASE_URL);
   const imageUrl = useOriginal ? getAlbumHighlightImageUrl(album) : resizedUrl;
 
-  const website =
-    (metadata?.website ? { url: metadata.website, label: undefined } : null) ??
-    extractUrlFromBBCode(album.summary ?? "") ??
-    extractUrlFromBBCode(description);
   const date = formatAlbumDate(album.timestamp ?? null);
   const owner = decodeHtmlEntities(album.ownerName?.trim() ?? "");
   const title = album.title?.trim();
@@ -120,11 +117,9 @@ export function FeaturedAlbumCard({
           {owner && owner.toLowerCase() !== title?.toLowerCase() && (
             <li>{owner}</li>
           )}
-          {website && (
+          {album.website && (
             <li>
-              <a href={website.url} target="_blank" rel="noopener noreferrer">
-                {decodeHtmlEntities(website.label ?? website.url)}
-              </a>
+              <AlbumWebsiteLink url={album.website} />
             </li>
           )}
         </ul>

@@ -2,6 +2,45 @@ import { decodeHtmlEntities } from "@/utils/decodeHtmlEntities";
 import { websiteLead } from "../../../../shared/websiteLead";
 import "./AlbumWebsite.css";
 
+/** The site's name as album lists show it: `https://www.birdie.org/x` → `www.birdie.org`; null unless http(s). */
+function siteName(url: string | null | undefined): string | null {
+  if (!url || !/^https?:\/\//i.test(url)) return null;
+  try {
+    return new URL(url).hostname;
+  } catch {
+    return null;
+  }
+}
+
+export interface AlbumWebsiteLinkProps {
+  /** The album's web page (`album.website`); nothing is shown without one */
+  url: string | null | undefined;
+  className?: string;
+}
+
+/**
+ * The short link to an album's web page in album lists (WEB-01): only the site's name.
+ *
+ * @example
+ * ```tsx
+ * <AlbumWebsiteLink url={album.website} />
+ * ```
+ */
+export function AlbumWebsiteLink({ url, className }: AlbumWebsiteLinkProps) {
+  const name = siteName(url);
+  if (!url || !name) return null;
+  return (
+    <a
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={className}
+    >
+      {name}
+    </a>
+  );
+}
+
 export interface AlbumWebsiteProps {
   /** The album's title */
   title: string | null;

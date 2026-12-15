@@ -108,6 +108,8 @@ export interface Child {
      * renders it in the top "Featured" section. Emitted only when featured.
      */
     featured?: boolean;
+    /** Albums only: the event's own web page (WEB-01), http(s), linked in album lists. Omitted when unset. */
+    website?: string | null;
 }
 
 /**

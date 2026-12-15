@@ -26,6 +26,8 @@ function run(): void {
   for (const [p, pc] of [[10, 'a.jpg'], [20, 'b.jpg'], [30, 'c.jpg'], [40, 'd.jpg']] as const) ins(1000 + p, p, 'photo', pc, pc);
   db.run('UPDATE items SET featured = 1 WHERE id = 40');
 
+  db.run("UPDATE items SET website = 'https://example.org/' WHERE id = 40");
+
   const children = buildAlbumFile(new Tree(db), 1).file.children;
   // Featured albums keep their normal position (pins first, then alpha); the flag marks them for the
   // frontend's top section, but they also stay in the main list.
@@ -36,6 +38,8 @@ function run(): void {
   );
   assert.strictEqual(children.find((c) => c.id === 40)!.featured, true, 'featured flag emitted');
   assert.strictEqual(children.find((c) => c.id === 30)!.featured, undefined, 'non-featured omits the flag');
+  assert.strictEqual(children.find((c) => c.id === 40)!.website, 'https://example.org/', 'web page on the list entry (WEB-01)');
+  assert.ok(!('website' in children.find((c) => c.id === 30)!), 'omitted when unset');
   // order field matches the array index so the modern list agrees
   assert.deepStrictEqual(children.map((c) => c.order), [0, 1, 2, 3], 'order reflects the array index');
 

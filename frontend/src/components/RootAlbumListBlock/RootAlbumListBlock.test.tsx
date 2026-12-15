@@ -86,11 +86,12 @@ describe('RootAlbumListBlock', () => {
     expect(strong).toHaveTextContent('bold');
   });
 
-  it('renders [url] in description as text; the URL is the website link outside the block link', () => {
+  it('renders [url] in description as text; the web page field is the link outside the block link', () => {
     const albumWithUrlInDesc: Album = {
       ...baseAlbum,
       id: 31,
       description: 'See [url=https://example.com]example[/url] for more.',
+      website: 'https://example.org/',
     } as Album;
     const { container } = render(<RootAlbumListBlock album={albumWithUrlInDesc} subalbums={[]} />);
     const descPara = container.querySelector('.root-album-list-block-description');
@@ -98,8 +99,8 @@ describe('RootAlbumListBlock', () => {
     // inside the block <Link>: no nested anchor (LOGIC-27)
     expect(descPara?.querySelector('a')).toBeNull();
     expect(descPara).toHaveTextContent('See example for more.');
-    // the event website link (extractUrlFromBBCode) is outside the block link
-    const website = container.querySelector('a[href="https://example.com"]');
+    expect(container.querySelector('a[href="https://example.com"]')).toBeNull();
+    const website = container.querySelector('a[href="https://example.org/"]');
     expect(website).toBeInTheDocument();
     expect(website?.closest('.root-album-list-block-block-link')).toBeNull();
   });
@@ -215,16 +216,18 @@ describe('RootAlbumListBlock', () => {
     expect(screen.queryByText('Images')).not.toBeInTheDocument();
   });
 
-  it('shows Website link when summary has [url=...]...[/url]', () => {
+  it('shows the web page field as a link; a [url] in the summary is not used (WEB-01)', () => {
     const withUrl: Album = {
       ...baseAlbum,
-      id: 20,
-      summary: '[url=https://example.com]Example[/url]',
+      id: 3,
+      summary: '[url=https://old.example.com]Example[/url]',
+      website: 'https://www.example.com/lan/',
     } as Album;
     render(<RootAlbumListBlock album={withUrl} subalbums={[]} />);
-    const ext = screen.getByRole('link', { name: 'Example' });
-    expect(ext).toHaveAttribute('href', 'https://example.com');
+    expect(screen.getByRole('link', { name: 'www.example.com' })).toHaveAttribute('href', 'https://www.example.com/lan/');
+    expect(screen.queryByRole('link', { name: 'Example' })).not.toBeInTheDocument();
   });
+
 
   describe('Block link and exclusions', () => {
     it('block link exists with href to album and contains no duplicate album link', () => {
@@ -239,11 +242,11 @@ describe('RootAlbumListBlock', () => {
       const withUrl: Album = {
         ...baseAlbum,
         id: 20,
-        summary: '[url=https://example.com]Event site[/url]',
+        website: 'https://example.com',
       } as Album;
       const { container } = render(<RootAlbumListBlock album={withUrl} subalbums={[]} />);
       const blockLink = container.querySelector('.root-album-list-block-block-link');
-      const websiteLink = screen.getByRole('link', { name: 'Event site' });
+      const websiteLink = screen.getByRole('link', { name: 'example.com' });
       expect(blockLink).not.toContainElement(websiteLink);
       expect(websiteLink).toHaveAttribute('href', 'https://example.com');
     });
@@ -420,9 +423,6 @@ describe('RootAlbumListBlock', () => {
     const sub = { ...mockAlbum, type: 'GalleryAlbumItem', id: 11, title: '[url]https://x.example[/url]' } as Album;
     const { container } = render(<RootAlbumListBlock album={album} subalbums={[sub]} />);
     expect(container.querySelectorAll('a a')).toHaveLength(0);
-    // the description URL survives only as the website link, outside the block link
-    const descLink = container.querySelector('a[href="https://example.org/bilder"]');
-    expect(descLink?.closest('.root-album-list-block-block-link') ?? null).toBeNull();
     expect(container.querySelector('.root-album-list-block-description')).toHaveTextContent('Se alla bilder här');
   });
 

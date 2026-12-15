@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@/test-utils";
-import { AlbumWebsite } from "./AlbumWebsite";
+import { AlbumWebsite, AlbumWebsiteLink } from "./AlbumWebsite";
 
 describe("AlbumWebsite (WEB-01)", () => {
   it("is one link with the album's name; only the address is styled as a link", () => {
@@ -28,6 +28,24 @@ describe("AlbumWebsite (WEB-01)", () => {
         <AlbumWebsite title="X" url={url} className="d" />
       );
       expect(container.querySelector(".album-website")).toBeNull();
+    }
+  );
+});
+
+describe("AlbumWebsiteLink (WEB-01)", () => {
+  it("shows the site's name and links to the full address", () => {
+    render(<AlbumWebsiteLink url="http://www.drome.nl/a.asp?id=277" />);
+    expect(screen.getByRole("link", { name: "www.drome.nl" })).toHaveAttribute(
+      "href",
+      "http://www.drome.nl/a.asp?id=277"
+    );
+  });
+
+  it.each([undefined, null, "", "javascript:alert(1)", "https://"])(
+    "shows nothing for %s",
+    (url) => {
+      render(<AlbumWebsiteLink url={url} />);
+      expect(screen.queryByRole("link")).toBeNull();
     }
   );
 });

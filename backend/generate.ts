@@ -92,6 +92,7 @@ function baseChild(r: ItemRow, ownerName: string | null): Child {
     // Emit the photographer credit only when it has content, so the public page shows the line only
     // when set (empty/hidden by default; Glitched, 2026-11).
     if (r.photographer != null && r.photographer.trim() !== '') c.photographer = r.photographer;
+    if (r.type === 'album' && r.website) c.website = r.website;
     return c;
 }
 

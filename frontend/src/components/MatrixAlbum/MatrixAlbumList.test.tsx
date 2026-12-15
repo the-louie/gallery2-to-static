@@ -54,6 +54,18 @@ const info = (cell: Element) =>
   [...cell.querySelectorAll(".summary")].map((s) => s.textContent);
 
 describe("MatrixAlbumList (the classic root, S13 T-09 / S14 T-01)", () => {
+  it("links an album's web page under its summary (WEB-01)", () => {
+    render(
+      <MatrixAlbumList
+        albumPath="/"
+        items={[{ ...skogslan, website: "http://www.skogslan.se/" }]}
+      />
+    );
+    const link = screen.getByRole("link", { name: "www.skogslan.se" });
+    expect(link).toHaveAttribute("href", "http://www.skogslan.se/");
+    expect(link.closest("p")).toHaveClass("giDescription");
+  });
+
   it('one row per album as on the 2013 root page: thumbnail cell, "Album: title" + summary + info, sub-album tree', () => {
     render(<MatrixAlbumList albumPath="/" items={[international, skogslan]} />);
     const rows = document.querySelectorAll("table.gsAlbumList tr");

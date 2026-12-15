@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import type { Album, Child, Image } from '@/types';
+import { AlbumWebsiteLink } from '@/components/AlbumWebsite';
 import { getItemPath } from '@/utils/albumPath';
 import { getAlbumThumbnailUrl, getImageUrl } from '@/utils/imageUrl';
 import { parseBBCodeDecoded } from '@/utils/bbcode';
@@ -46,6 +47,11 @@ function ItemCell({ item, albumPath }: { item: Child; albumPath: string }) {
       </div>
       {item.title && <p className="giTitle">{isAlbum ? item.title : displayTitle(item.title)}</p>}
       {isAlbum && summary && <p className="giDescription">{parseBBCodeDecoded(truncateTitle(summary, 256))}</p>}
+      {item.website && (
+        <p className="giDescription">
+          <AlbumWebsiteLink url={item.website} />
+        </p>
+      )}
       <div className="block-core-ItemInfo giInfo">
         {item.timestamp != null && <span className="date summary">Date: {formatG2Date(item.timestamp)}</span>}
         {!isAlbum && item.photographer?.trim() && (

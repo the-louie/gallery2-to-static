@@ -1,2 +1,5 @@
-export { AlbumWebsite } from "./AlbumWebsite";
-export type { AlbumWebsiteProps } from "./AlbumWebsite";
+export { AlbumWebsite, AlbumWebsiteLink } from "./AlbumWebsite";
+export type {
+  AlbumWebsiteProps,
+  AlbumWebsiteLinkProps,
+} from "./AlbumWebsite";

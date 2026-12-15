@@ -5,7 +5,7 @@
  * and in classic theme the thumb) is a single link to the album page; the optional event
  * website link and the subalbums section are excluded so they keep their own behavior.
  *
- * Contains: album title (bold), description, optional website link from summary/description,
+ * Contains: album title (bold), description, optional website link (`album.website`),
  * metadata (Date, Owner), and subalbums list. Subalbums show at most the latest 10 (by
  * timestamp descending); when more exist, "...and more!" is shown. Original theme shows all
  * subalbums. Two-column layout (album left, subalbums right); stacks on narrow viewports.
@@ -17,7 +17,8 @@
 
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { parseBBCodeDecoded, extractUrlFromBBCode } from '@/utils/bbcode';
+import { parseBBCodeDecoded } from '@/utils/bbcode';
+import { AlbumWebsiteLink } from '@/components/AlbumWebsite';
 import { cssUrl } from '@/utils/cssUrl';
 import { decodeHtmlEntities } from '@/utils/decodeHtmlEntities';
 import { formatAlbumDate } from '@/utils/dateUtils';
@@ -63,13 +64,6 @@ export function RootAlbumListBlock({
     const t = album.title?.trim();
     return t ? parseBBCodeDecoded(t, { links: false }) : 'Untitled Album'; // rendered inside the block <Link>
   }, [album.title]);
-
-  const extUrl = useMemo(
-    // summary first, then description: description links are shown as text inside the block
-    // link (LOGIC-27), so this is the only place a description URL stays clickable
-    () => extractUrlFromBBCode(album.summary ?? '') ?? extractUrlFromBBCode(album.description ?? ''),
-    [album.summary, album.description],
-  );
 
   const dateStr = useMemo(() => formatAlbumDate(album.timestamp ?? null), [album.timestamp]);
   const showOwner = Boolean(album.ownerName?.trim());
@@ -182,16 +176,9 @@ export function RootAlbumListBlock({
               </dl>
             </div>
           </Link>
-          {extUrl && (
+          {album.website && (
             <p className="root-album-list-block-website">
-              <a
-                href={extUrl.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="root-album-list-block-website-link"
-              >
-                {decodeHtmlEntities(extUrl.label ?? extUrl.url)}
-              </a>
+              <AlbumWebsiteLink url={album.website} className="root-album-list-block-website-link" />
             </p>
           )}
         </div>

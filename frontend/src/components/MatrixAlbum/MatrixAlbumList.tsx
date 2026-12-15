@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import type { Album, Child } from "@/types";
+import { AlbumWebsiteLink } from "@/components/AlbumWebsite";
 import { getItemPath, withTrailingSlash } from "@/utils/albumPath";
 import { getAlbumThumbnailUrl } from "@/utils/imageUrl";
 import { parseBBCodeDecoded } from "@/utils/bbcode";
@@ -68,6 +69,11 @@ function AlbumRow({
         {summary && (
           <p className="giDescription">
             {parseBBCodeDecoded(truncateTitle(summary, 256))}
+          </p>
+        )}
+        {item.website && (
+          <p className="giDescription">
+            <AlbumWebsiteLink url={item.website} />
           </p>
         )}
         <div className="block-core-ItemInfo giInfo">
