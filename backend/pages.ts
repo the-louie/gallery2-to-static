@@ -37,7 +37,7 @@ import { ABOUT_PAGES, ABOUT_SITE_NAME, LOGO_GROUPS, aboutPhotoSrc, inlineParts, 
 /** In every generated page; tells a generated index.html from the build's untouched shell. */
 export const GENERATED_MARK = '<!-- lanbilder-pages -->';
 /** Bump when the page markup changes, so the next run writes every page again. */
-const PAGES_VERSION = 3;
+const PAGES_VERSION = 4;
 const MANIFEST = '.pages-manifest.json';
 const ROOT_SLOT = '<div id="root"></div>';
 const DESCRIPTION_MAX = 300;
@@ -119,7 +119,10 @@ export function renderPage(shell: string, site: SiteInfo, head: PageHead, body: 
     extra += meta('property', 'og:description', head.description);
     const ogUrl = head.ogUrl ?? head.canonical;
     if (ogUrl) extra += meta('property', 'og:url', ogUrl);
-    if (head.ogImage) extra += meta('property', 'og:image', head.ogImage);
+    if (head.ogImage) {
+        extra += meta('property', 'og:image', head.ogImage);
+        extra += meta('name', 'twitter:card', 'summary_large_image'); // X reads the rest from the og: tags
+    }
 
     let html = shell.replace(/<title>[\s\S]*?<\/title>/i, () => `<title>${escapeHtml(head.title)}</title>`);
     if (/<meta\s+name="description"[^>]*>/i.test(html)) html = html.replace(/<meta\s+name="description"[^>]*>/i, () => description);
@@ -248,8 +251,29 @@ export function renderNotFoundPage(shell: string, site: SiteInfo): string {
     return renderPage(shell, site, { title: `Sidan finns inte - ${site.siteName}`, description: plainText(site.siteDescription) || site.siteName, canonical: null, robots: 'noindex' }, body);
 }
 
+/**
+ * A page at an album's or photo's former address that sends the visitor to the present one (URL-03). A
+ * static file cannot answer 301; search engines treat an immediate refresh as a permanent redirect.
+ */
+export function renderRedirectPage(site: SiteInfo, target: string): string {
+    const href = escapeHtml(target);
+    const abs = escapeHtml(site.siteUrl + target);
+    return `<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="utf-8" />
+    ${GENERATED_MARK}
+    <title>${escapeHtml(site.siteName)}</title>
+    <link rel="canonical" href="${abs}" />
+    <meta http-equiv="refresh" content="0; url=${href}" />
+  </head>
+  <body><p>Sidan har flyttat: <a href="${href}">${abs}</a></p></body>
+</html>
+`;
+}
+
 interface ManifestAlbum { path: string; slugs: string[] }
-interface Manifest { key: string; albums: Record<string, ManifestAlbum> }
+interface Manifest { key: string; albums: Record<string, ManifestAlbum>; redirects?: string[] }
 
 async function writeAtomic(file: string, text: string): Promise<void> {
     const tmp = `${file}.tmp-${process.pid}`;
@@ -302,6 +326,8 @@ export class PageWriter {
     private readonly key: string;
     private readonly albums: Map<number, ManifestAlbum>;
     private readonly stale: ManifestAlbum[] = [];
+    /** the previous run's redirect pages, as paths without the trailing slash */
+    private readonly oldRedirects: string[];
     private readonly log: (line: string) => void;
     private written = 0;
 
@@ -313,6 +339,7 @@ export class PageWriter {
         this.log = opts.log ?? (() => {});
         this.full = !previous || previous.key !== key;
         this.albums = new Map(Object.entries(previous?.albums ?? {}).map(([id, a]) => [Number(id), a]));
+        this.oldRedirects = previous?.redirects ?? [];
     }
 
     /**
@@ -414,11 +441,48 @@ export class PageWriter {
     }
 
     /**
+     * Redirect pages at the former paths of moved albums and their photos; a path that an album or a
+     * photo has now is left alone. Removes the previous run's that are no longer wanted.
+     */
+    private async writeRedirects(oldPaths: Map<number, string[]>): Promise<string[]> {
+        const taken = new Set<string>();
+        for (const a of this.albums.values()) {
+            taken.add(a.path.replace(/\/$/, ''));
+            for (const slug of a.slugs) taken.add(a.path + slug);
+        }
+        const wanted = new Map<string, string>();
+        for (const [id, paths] of oldPaths) {
+            const album = this.albums.get(id);
+            if (!album) continue;
+            for (const old of paths) {
+                if (albumSegments(old) === null) continue;
+                const add = (from: string, to: string): void => {
+                    if (!taken.has(from) && !wanted.has(from)) wanted.set(from, encodePath(to));
+                };
+                add(old.replace(/\/$/, ''), album.path);
+                for (const slug of album.slugs) add(old + slug, album.path + slug);
+            }
+        }
+        for (const from of this.oldRedirects) {
+            const segs = albumSegments(from);
+            if (wanted.has(from) || taken.has(from) || segs === null || segs.length === 0) continue;
+            await this.removeFile(path.join(this.dir(segs), 'index.html'));
+            await this.pruneEmpty(this.dir(segs));
+        }
+        for (const [from, to] of wanted) {
+            const dir = this.dir(from.split('/').filter(Boolean));
+            await fs.mkdir(dir, { recursive: true });
+            await writeAtomic(path.join(dir, 'index.html'), renderRedirectPage(this.site, to));
+        }
+        return [...wanted.keys()];
+    }
+
+    /**
      * After the albums: removes the pages of albums that are no longer exported or moved, and of
      * photos that left their album; writes 404.html and the manifest. `exported` is every exported
-     * album id of this run.
+     * album id of this run; `oldPaths` the former paths of moved albums, which get redirect pages.
      */
-    async finish(exported: Set<number>): Promise<PagesResult> {
+    async finish(exported: Set<number>, oldPaths: Map<number, string[]> = new Map()): Promise<PagesResult> {
         for (const [id, a] of this.albums) {
             if (!exported.has(id)) {
                 this.stale.push(a);
@@ -446,6 +510,7 @@ export class PageWriter {
             }
         }
         this.stale.length = 0;
+        const redirects = await this.writeRedirects(oldPaths);
         if (this.site.siteName === ABOUT_SITE_NAME) {
             for (const page of ABOUT_PAGES) {
                 const dir = this.dir(page.path.split('/').filter(Boolean));
@@ -454,7 +519,7 @@ export class PageWriter {
             }
         }
         await writeAtomic(path.join(this.root, '404.html'), renderNotFoundPage(this.shell, this.site));
-        const manifest: Manifest = { key: this.key, albums: Object.fromEntries([...this.albums.entries()].map(([id, a]) => [String(id), a])) };
+        const manifest: Manifest = { key: this.key, albums: Object.fromEntries([...this.albums.entries()].map(([id, a]) => [String(id), a])), redirects };
         await writeAtomic(path.join(this.root, MANIFEST), JSON.stringify(manifest));
         return { written: this.written, removed };
     }

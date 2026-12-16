@@ -17,7 +17,7 @@ import { decodeHtmlEntities } from '../shared/decodeHtmlEntities.ts';
 import { Tree, type ItemRow } from './tree.ts';
 import { pinnedRank, PINNED_ALBUM_TITLES } from '../shared/albumOrder.ts';
 import { updateMedia, type MediaOptions } from './media.ts';
-import { writeSeoFiles, type SitemapEntry } from './seo.ts';
+import { canonicalPath, writeSeoFiles, type SitemapEntry } from './seo.ts';
 import { PageWriter, photoPreviewImage, type PagesResult } from './pages.ts';
 import { ABOUT_PAGES, ABOUT_SITE_NAME } from '../shared/aboutPages.ts';
 
@@ -337,7 +337,7 @@ export async function generateAll(db: Db, dataDir: string, now: Date = new Date(
     const sitemap: SitemapEntry[] = [];
     const legacyAlbums = new Map<string, string>();
     const legacyPhotos = new Map<number, number>();
-    const legacyG2 = new Map<number, string>(db.all<{ g2_path: string; item_id: number }>('SELECT g2_path, item_id FROM legacy_paths').map((r) => [r.item_id, r.g2_path]));
+    const legacyG2 = new Map<number, string>(db.all<{ g2_path: string; item_id: number }>("SELECT g2_path, item_id FROM legacy_paths WHERE g2_path NOT LIKE 'clean:%'").map((r) => [r.item_id, r.g2_path]));
     let albums = 0;
     for (const id of t.exported) {
         const { file, search: s, legacyPhotos: lp } = buildAlbumFile(t, id, memo);
@@ -385,7 +385,7 @@ export async function generateAll(db: Db, dataDir: string, now: Date = new Date(
     };
     await writeAtomic(path.join(dataDir, 'index.json'), JSON.stringify(indexData, null, 2));
     await writeAtomic(path.join(dataDir, 'legacy.json'), JSON.stringify({ albums: Object.fromEntries(legacyAlbums), photoAlbum: Object.fromEntries(legacyPhotos) }));
-    const pagesResult = pages ? await pages.finish(t.exported) : undefined;
+    const pagesResult = pages ? await pages.finish(t.exported, oldAlbumPaths(db, t)) : undefined;
     return { albums, removed, pathIndex, sitemap, ...(pagesResult ? { pages: pagesResult } : {}) };
 }
 
@@ -393,6 +393,41 @@ export async function generateAll(db: Db, dataDir: string, now: Date = new Date(
 function siteDescription(db: Db): string {
     const override = db.setting('site_description_override');
     return decodeHtmlEntities(override && override.trim() ? override.trim() : (db.setting('site_description') ?? ''));
+}
+
+/**
+ * The former public paths of the exported albums (URL-03): `legacy_paths` rows `clean:/old/path/`, written
+ * when an admin changes the address of a published album, and the same change seen from every album
+ * below it. The present path is not among them.
+ */
+export function oldAlbumPaths(db: Db, t: Tree): Map<number, string[]> {
+    const recorded = new Map<number, string[]>();
+    for (const r of db.all<{ p: string; item_id: number }>("SELECT substr(g2_path, 7) AS p, item_id FROM legacy_paths WHERE g2_path LIKE 'clean:%' ORDER BY g2_path")) {
+        recorded.set(r.item_id, [...(recorded.get(r.item_id) ?? []), r.p]);
+    }
+    const out = new Map<number, string[]>();
+    if (recorded.size === 0) return out;
+    const memo = new Map<number, Set<string>>();
+    // every path the album has had, the present one included
+    const all = (id: number): Set<string> => {
+        const known = memo.get(id);
+        if (known) return known;
+        const paths = new Set([canonicalPath(t.urlPath(id))]);
+        memo.set(id, paths);
+        if (id === t.rootId) return paths;
+        const row = t.byId.get(id)!;
+        const own = recorded.get(id) ?? [];
+        const segments = new Set([row.url_segment, ...own.map((p) => p.split('/').filter(Boolean).pop() ?? '')].filter(Boolean));
+        for (const parent of all(row.parent_id!)) for (const s of segments) paths.add(`${parent}${s}/`);
+        for (const p of own) paths.add(canonicalPath(p));
+        return paths;
+    };
+    for (const id of t.exported) {
+        const now = canonicalPath(t.urlPath(id));
+        const old = [...all(id)].filter((p) => p !== now);
+        if (old.length > 0) out.set(id, old);
+    }
+    return out;
 }
 
 /**
@@ -420,7 +455,7 @@ export async function writeAllPages(db: Db, pages: PageWriter): Promise<PagesRes
     const t = new Tree(db);
     const memo = new Map<number, { images: number; items: number }>();
     for (const id of t.exported) await pages.writeAlbum(id, t.urlPath(id), buildAlbumFile(t, id, memo).file);
-    return pages.finish(t.exported);
+    return pages.finish(t.exported, oldAlbumPaths(db, t));
 }
 
 /**

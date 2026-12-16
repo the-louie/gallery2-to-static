@@ -4,8 +4,8 @@
  *
  * @module frontend/src/pages
  */
-import { useLayoutEffect, useState } from "react";
-import { Link, useLocation, useNavigationType } from "react-router-dom";
+import { useState } from "react";
+import { Link } from "react-router-dom";
 import { useDocumentHead } from "@/hooks/useDocumentHead";
 import { useTheme } from "@/contexts/ThemeContext";
 import {
@@ -298,12 +298,6 @@ export interface AboutPageProps {
  * ```
  */
 export function AboutPage({ page }: AboutPageProps) {
-  const navigationType = useNavigationType();
-  const { key } = useLocation();
-  // A followed link opens the page at the top; Back/Forward (POP) keeps the browser's own position.
-  useLayoutEffect(() => {
-    if (navigationType !== "POP") window.scrollTo(0, 0);
-  }, [navigationType, key]);
   useDocumentHead({
     description: page.description,
     canonicalPath: page.path,

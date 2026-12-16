@@ -8,7 +8,7 @@ import * as os from 'os';
 import * as path from 'path';
 import { runExtraction } from './extract.ts';
 import { importG2 } from './importG2.ts';
-import { generateAll } from './generate.ts';
+import { generateAll, writeAllPages } from './generate.ts';
 import { ABOUT_PAGES } from '../shared/aboutPages.ts';
 import { PageWriter, GENERATED_MARK } from './pages.ts';
 import { buildSitemap, canonicalPath } from './seo.ts';
@@ -163,6 +163,7 @@ async function run(): Promise<void> {
             assert.ok(html.includes(GENERATED_MARK));
             // link previews (SEO-04): the album's picture; a photo page is previewed as that photo
             assert.strictEqual(ogOf(html, 'image'), file.metadata.previewImage ? `https://lanbilder.se${file.metadata.previewImage}` : null, `og:image of ${p}`);
+            assert.strictEqual(html.includes('<meta name="twitter:card" content="summary_large_image"'), Boolean(file.metadata.previewImage));
             assert.strictEqual(ogOf(html, 'url'), canonical);
             assert.ok(!html.includes('shell text'), 'the shell description is replaced');
             for (const c of file.children) {
@@ -226,6 +227,41 @@ async function run(): Promise<void> {
         await generateAll(db, pg, new Date('2026-10-26T12:00:00.000Z'), new Set([10]), pw4);
         assert.ok((await fs.readFile(page101, 'utf-8')).includes('index-BBB'), 'album 11 was not dirty but has the new shell');
         assert.ok((await fs.readFile(path.join(web, 'shell.html'), 'utf-8')).includes('index-BBB'));
+        // a changed address (URL-03): the former ones of the album, the albums below it and their photos redirect
+        const gen = async (ids: number[]): Promise<void> => { await generateAll(db, pg, new Date('2026-10-26T12:00:00.000Z'), new Set(ids), (await PageWriter.open(site))!); };
+        const targetOf = async (p: string): Promise<string | null> => /http-equiv="refresh" content="0; url=([^"]*)"/.exec(await fs.readFile(pageFile(p), 'utf-8'))?.[1] ?? null;
+        const seg = (id: number): string => db.get<{ url_segment: string }>('SELECT url_segment FROM items WHERE id = ?', id)!.url_segment;
+        const [seg10, seg11] = [seg(10), seg(11)];
+        const g2Paths = (await readJson(path.join(pg, 'legacy.json'))).albums;
+        const g2Of10 = Object.keys(g2Paths).find((k) => g2Paths[k].replace(/\/$/, '') === `/${seg10}`)!;
+        db.run('INSERT INTO legacy_paths (g2_path, item_id) VALUES (?, 10)', `clean:/${seg10}/`);
+        db.run("UPDATE items SET url_segment = 'nytt' WHERE id = 10");
+        await gen([10, 11, 12, 13]);
+        assert.strictEqual(await targetOf(`/${seg10}/`), '/nytt/');
+        assert.strictEqual(canonicalOf(await fs.readFile(pageFile(`/${seg10}/`), 'utf-8')), 'https://lanbilder.se/nytt/');
+        assert.strictEqual(await targetOf(`/${seg10}/${seg11}/`), `/nytt/${seg11}/`, 'a sub-album');
+        assert.strictEqual(await targetOf(`/${seg10}/${seg11}/${slug101}/`), `/nytt/${seg11}/${slug101}`, 'a photo in it');
+        assert.strictEqual(await targetOf('/nytt/'), null, 'the new address is the album');
+        assert.strictEqual((await readJson(path.join(pg, 'legacy.json'))).albums[g2Of10].replace(/\/$/, ''), '/nytt', 'the old /v/ link still finds it');
+        // the sub-album moves too: every combination of old and new goes straight to the present address
+        db.run('INSERT INTO legacy_paths (g2_path, item_id) VALUES (?, 11)', `clean:/nytt/${seg11}/`);
+        db.run("UPDATE items SET url_segment = 'dag' WHERE id = 11");
+        await gen([10, 11]);
+        for (const p of [`/${seg10}/${seg11}/`, `/nytt/${seg11}/`, `/${seg10}/dag/`]) assert.strictEqual(await targetOf(p), '/nytt/dag/', p);
+        // another album takes the old address: it wins there, the rest keeps redirecting
+        db.run('UPDATE items SET url_segment = ? WHERE id = 12', seg11);
+        await gen([10, 12]);
+        assert.strictEqual(await targetOf(`/nytt/${seg11}/`), null, 'a real album is never replaced by a redirect');
+        // a build in a new directory (a deploy) has the redirects as well
+        const web2 = path.join(tmp, 'web2');
+        await fs.mkdir(web2);
+        await fs.writeFile(path.join(web2, 'index.html'), SHELL);
+        await writeAllPages(db, (await PageWriter.open({ ...site, pagesRoot: web2 }))!);
+        assert.ok((await fs.readFile(path.join(web2, seg10, 'index.html'), 'utf-8')).includes('url=/nytt/"'));
+        // a hidden album's old address is gone with it
+        db.run('UPDATE items SET hidden = 1 WHERE id = 11');
+        await gen([10, 11]);
+        await assert.rejects(fs.access(pageFile(`/${seg10}/dag/`)), 'no redirect to a hidden album');
         // without a shell there is no writer (and so no pages)
         assert.strictEqual(await PageWriter.open({ ...site, pagesRoot: path.join(tmp, 'no-web') }), null);
         db.close();

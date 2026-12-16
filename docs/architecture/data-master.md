@@ -96,7 +96,7 @@ plain centre crops, the rest trivial: `object-fit: cover` reproduces them).
 4. **`url_segment` is locked** once the album has been generated while not hidden
    (`items.url_locked_at`, set by `generateAll`; migration 003). Renaming the title afterwards
    changes the heading, not the URL; a deliberate URL change is an admin action (`PATCH` with
-   `force: true`) that also writes the old clean path into `legacy_paths` (`clean:/old/path/`).
+   `force: true`) that also writes the old clean path into `legacy_paths` (`clean:/old/path/`); the static pages redirect from it (static-pages.md).
 5. **Ids are stable.** Gallery 2 ids are kept so `/album/<id>` routes, `legacy.json` and the search
    index keep working; new items get ids above the imported maximum.
 

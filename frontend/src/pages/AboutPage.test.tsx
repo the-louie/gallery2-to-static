@@ -1,15 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 import userEvent from "@testing-library/user-event";
-import {
-  Link,
-  MemoryRouter,
-  Route,
-  Routes,
-  useNavigate,
-} from "react-router-dom";
-import { render as renderBare } from "@testing-library/react";
-import { ThemeProvider } from "@/contexts/ThemeContext";
 import { render, screen } from "@/test-utils";
 import { AboutPage } from "./AboutPage";
 import {
@@ -44,49 +35,6 @@ describe("AboutPage (PAGE-01)", () => {
     const png = screen.getAllByRole("link", { name: /, PNG$/ });
     expect(png).toHaveLength(8);
     for (const a of png) expect(a.getAttribute("href")).toMatch(/\.png/);
-  });
-
-  it("opens at the top when a link is followed, not on Back", async () => {
-    const user = userEvent.setup();
-    const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
-    function Nav() {
-      const navigate = useNavigate();
-      return (
-        <>
-          <Link to="/om/press/">go</Link>
-          <button onClick={() => void navigate(-1)}>back</button>
-        </>
-      );
-    }
-    renderBare(
-      <MemoryRouter initialEntries={["/om/"]}>
-        <ThemeProvider>
-          <Nav />
-          <Routes>
-            {ABOUT_PAGES.map((page) => (
-              <Route
-                key={page.path}
-                path={page.path}
-                element={<AboutPage key={page.path} page={page} />}
-              />
-            ))}
-          </Routes>
-        </ThemeProvider>
-      </MemoryRouter>
-    );
-    expect(scrollTo).not.toHaveBeenCalled();
-    await user.click(screen.getByRole("link", { name: "go" }));
-    expect(
-      screen.getByRole("heading", { level: 1, name: PRESS_PAGE.title })
-    ).toBeInTheDocument();
-    expect(scrollTo).toHaveBeenCalledWith(0, 0);
-    scrollTo.mockClear();
-    await user.click(screen.getByRole("button", { name: "back" }));
-    expect(
-      screen.getByRole("heading", { level: 1, name: ABOUT_PAGE.title })
-    ).toBeInTheDocument();
-    expect(scrollTo).not.toHaveBeenCalled();
-    scrollTo.mockRestore();
   });
 
   it("copies the code for a link", async () => {

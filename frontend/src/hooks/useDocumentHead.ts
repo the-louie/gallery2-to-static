@@ -85,5 +85,6 @@ export function useDocumentHead(opts: DocumentHeadOptions): void {
     upsertMeta("property", "og:description", description);
     upsertMeta("property", "og:url", ogUrlPath ? absoluteUrl(ogUrlPath) : href);
     upsertMeta("property", "og:image", ogImage ? absoluteUrl(ogImage) : null);
+    upsertMeta("name", "twitter:card", ogImage ? "summary_large_image" : null);
   }, [description, canonicalPath, ogUrlPath, ogTitle, ogImage, ogType, robots]);
 }

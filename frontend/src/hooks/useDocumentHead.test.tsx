@@ -33,6 +33,7 @@ describe('useDocumentHead', () => {
     expect(meta('meta[property="og:description"]')).toBe('Bilder från DreamHack');
     expect(meta('meta[property="og:url"]')).toBe('https://lanbilder.se/dreamhack/');
     expect(meta('meta[property="og:image"]')).toBe('https://lanbilder.se/g2data/albums/a.jpg');
+    expect(meta('meta[name="twitter:card"]')).toBe('summary_large_image');
     expect(meta('meta[property="og:type"]')).toBe('website');
     expect(meta('meta[property="og:site_name"]')).toBe('lanbilder.se');
   });
@@ -56,6 +57,7 @@ describe('useDocumentHead', () => {
     expect(canonical()).toBe('https://lanbilder.se/a/');
     rerender(<Harness description="only text" />);
     expect(meta('meta[property="og:image"]')).toBeNull();
+    expect(meta('meta[name="twitter:card"]')).toBeNull();
     expect(canonical()).toBeNull();
     expect(meta('meta[name="description"]')).toBe('only text');
   });

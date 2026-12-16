@@ -122,6 +122,16 @@ async function run(): Promise<void> {
         const forced = await call(admin, 'PATCH', `/api/albums/${a.id}`, { urlSegment: 'other', force: true });
         assert.strictEqual(forced.body.urlSegment, 'other');
         assert.ok(db.get("SELECT 1 FROM legacy_paths WHERE g2_path = 'clean:/dreamhack/testlan-2026/'"), 'the old public path is recorded');
+        const n = db.get<{ n: number }>('SELECT count(*) AS n FROM legacy_paths')!.n;
+        await call(admin, 'PATCH', `/api/albums/${a.id}`, { urlSegment: 'other', force: true });
+        assert.strictEqual(db.get<{ n: number }>('SELECT count(*) AS n FROM legacy_paths')!.n, n, 'the same address again records nothing');
+        db.run('DELETE FROM dirty_albums');
+        db.run("UPDATE items SET url_locked_at = '2026-10-26T00:00:00.000Z' WHERE id = 10");
+        const seg10 = db.get<{ s: string }>('SELECT url_segment AS s FROM items WHERE id = 10')!.s;
+        await call(admin, 'PATCH', '/api/albums/10', { urlSegment: 'moved', force: true });
+        assert.ok(db.get('SELECT 1 FROM dirty_albums WHERE album_id = 11'), 'a new address marks the albums below dirty (URL-03)');
+        await call(admin, 'PATCH', '/api/albums/10', { urlSegment: seg10, force: true });
+        db.run('UPDATE items SET url_locked_at = NULL WHERE id = 10');
         assert.strictEqual((await call(kalle, 'PATCH', `/api/albums/${a.id}`, { title: 'T', eventAt: 'yesterday' })).status, 400);
 
         // hidden toggle

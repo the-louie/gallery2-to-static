@@ -28,10 +28,18 @@ when it starts. Titles and canonicals are the ones the app sets at runtime (`Mat
 `useDocumentHead`): an album's canonical is `https://lanbilder.se/<path>/`, a photo's canonical is its
 album. Link previews (Open Graph): `og:image` is the album's highlight (the start page: the first featured
 album's) or the linked photo, as the 1024px copy when there is one; a photo's `og:url` is its own
-address, not the album's. There are no `twitter:card` tags. Cloudflare Hotlink Protection blocks pictures shown
+address, not the album's. A page with a picture also has
+`twitter:card` = `summary_large_image`; X takes the rest from the Open Graph tags. Cloudflare Hotlink Protection blocks pictures shown
 from other sites' pages; a Configuration Rule exempts `/g2data/resized/` only, so a highlight without a 1024px
 copy stays blank in browser-based preview testers. The sitemap `<loc>` values come from the same `canonicalPath()` (`backend/seo.ts`).
 The photo slug is shared code (`shared/photoSlug.ts`), so the file sits at the URL the app links to.
+
+## Changed addresses (URL-03)
+
+When an admin forces a new address on a published album, the old one is kept in `legacy_paths` (`clean:/old/path/`).
+Every run writes a small redirect page (immediate `refresh` + canonical, answered 200, not a 301) at each former
+address of the album, the albums below it and their present photos (`oldAlbumPaths`, `writeRedirects`). An album or
+photo that now has such an address wins. The manifest lists them (`redirects`), so stale ones are removed.
 
 ## When
 

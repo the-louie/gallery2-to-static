@@ -7,6 +7,7 @@ import { getViewKey } from "@/utils/viewKey";
 import { SearchBar } from "../SearchBar";
 import { SortDropdown } from "../SortDropdown";
 import { useTheme } from "@/contexts/ThemeContext";
+import { useScrollToTop } from "@/hooks/useScrollToTop";
 import { useViewBeacon } from "@/hooks/useViewBeacon";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useSiteMetadata } from "@/hooks/useSiteMetadata";
@@ -55,6 +56,7 @@ export function Layout({ children, className }: LayoutProps) {
   const title = siteName || import.meta.env.VITE_SITE_NAME || "Gallery 2 to Static";
   const hasLogo = title === LOGO_SITE_NAME;
   useDocumentTitle();
+  useScrollToTop();
   useViewBeacon(); // counts the album/photo view in every theme (S15 T-09)
   const { option: sortOption, setOption: setSortOption } = useSort("albums");
   // The album reorder dropdown only shows where a page opted it in (an album with photos). The root

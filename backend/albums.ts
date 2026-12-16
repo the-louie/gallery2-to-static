@@ -289,6 +289,7 @@ export function updateAlbum(db: Db, albumId: number, input: Record<string, unkno
         sets.push('owner_override = ?'); vals.push(ownerOv);
     }
     let skinChanged = false;
+    let segmentChanged = false;
     const skin = optSkin(input.skin); // THEME-ALBUM-01: cascades to the subtree like ownerOverride
     if (skin !== undefined) {
         skinChanged = skin !== (r.skin ?? null);
@@ -312,16 +313,17 @@ export function updateAlbum(db: Db, albumId: number, input: Record<string, unkno
         if (r.url_locked_at && user.role !== 'admin') throw new HttpError(409, 'url segment is locked (the album has been public)');
         if (r.url_locked_at && input.force !== true) throw new HttpError(409, 'url segment is locked; send force: true to change it (old links get a redirect)');
         if (db.get("SELECT 1 FROM items WHERE parent_id = ? AND type = 'album' AND url_segment = ? AND id <> ?", r.parent_id, seg, r.id)) throw new HttpError(409, 'url segment taken among the siblings');
-        if (r.url_locked_at) {
-            // keep the old public path reachable (legacy_paths maps a Gallery 2 path; here the old clean path)
+        if (r.url_locked_at && seg !== r.url_segment) {
+            // keep the old public path reachable: generate.ts writes a redirect page there (URL-03)
             db.run('INSERT INTO legacy_paths (g2_path, item_id) VALUES (?, ?) ON CONFLICT(g2_path) DO UPDATE SET item_id = excluded.item_id', `clean:${publicPath(db, r)}`, r.id);
         }
+        segmentChanged = seg !== r.url_segment;
         sets.push('url_segment = ?'); vals.push(seg);
     }
     if (sets.length) db.run(`UPDATE items SET ${sets.join(', ')} WHERE id = ?`, ...vals, albumId);
     // The owner override cascades to the subtree, so every descendant album must regenerate (the trigger
-    // marks only this album and its parent). OWNER-01.
-    if (ownerOverrideChanged || skinChanged) markSubtreeDirty(db, albumId);
+    // marks only this album and its parent). OWNER-01. A new segment changes every address below it (URL-03).
+    if (ownerOverrideChanged || skinChanged || segmentChanged) markSubtreeDirty(db, albumId);
     return toAdminItem(db, getRow(db, albumId)!, user);
 }
 
