@@ -12,7 +12,9 @@ The reported test failures (214/1249) could **not** be reproduced — see TEST-0
 
 ## Open now
 
-Nothing open. Parked rows: FUTURE, below.
+- **URL-03: Make the admin's address change give a working redirect.** When an admin forces a new address on a public album, `updateAlbum` (`backend/albums.ts:315`) saves the old one in `legacy_paths` as `clean:<old path>`, and the error text promises "old links get a redirect", but nothing reads those rows: old links give 404. The row can also replace the album's own Gallery 2 row in `legacy.json` (`backend/generate.ts:340` keeps one path per item), so its old `/v/…` link breaks too. Found 2026-12-16 from the code, not tried live; RW-LAN 4 was moved by hand with an nginx 301 instead. Until it is fixed: do not force an address in the admin without also adding a redirect.
+
+Parked rows: FUTURE, below.
 
 ## P0 — Blocks all other work
 
