@@ -107,6 +107,27 @@ const GEA: AboutPhoto = {
     alt: 'gEA i profil, med glasögon och skägg, utomhus i skymningen',
     caption: 'gEA, DreamHack Summer 02', credit: 'Foto: Hulta',
 };
+const SCREEN_TEXT = 'Vill ni äta och ta ut pengar så finns vägbeskrivningar på http://www.lana.nu';
+const GUIDE_SCREENS: AboutPhoto[] = [
+    {
+        urlPath: `${DH}dhs2002/dhs02hulta/3_DSCF0023.jpg`, thumb: `${DH}dhs2002/dhs02hulta/t__3_DSCF0023.jpg`, resized: false,
+        page: '/dreamhack/dreamhack_summer_02/hulta/3_dscf0023', width: 1024, height: 768,
+        alt: 'Storbildsskärmen ovanför scenen visar lana.nu:s logotyp och texten "din dreamhack guide"; en grupp står på scenen',
+        caption: 'lana.nu på storbildsskärmen, DreamHack Summer 02', credit: 'Foto: Hulta',
+    },
+    {
+        urlPath: `${DH}dhs2002/dhs02hulta/DSCF0031.jpg`, thumb: `${DH}dhs2002/dhs02hulta/t__DSCF0031.jpg`, resized: false,
+        page: '/dreamhack/dreamhack_summer_02/hulta/dscf0031', width: 1024, height: 768,
+        alt: `Storbildsskärmen på hallens vägg med texten "${SCREEN_TEXT}"`,
+        caption: 'Guiden på storbildsskärmen, DreamHack Summer 02', credit: 'Foto: Hulta',
+    },
+    {
+        urlPath: `${DH}dhw02/louiedhw02/l75n5056.jpg`, thumb: `${DH}dhw02/louiedhw02/t__l75n5056.jpg`, resized: true,
+        page: '/dreamhack/dreamhack_winter_02/louie/l75n5056', width: 1520, height: 1008,
+        alt: `Storbildsskärmen i en mörk hall med texten "${SCREEN_TEXT}"`,
+        caption: 'Guiden på storbildsskärmen, DreamHack Winter 02', credit: 'Ur Louies album',
+    },
+];
 const webcam = (n: string, alt: string, caption: string): AboutPhoto => ({
     urlPath: `${DH}dhw02/dhw02kund/PB2600${n}.jpg`, thumb: `${DH}dhw02/dhw02kund/t__PB2600${n}.jpg`, resized: false,
     page: `/dreamhack/dreamhack_winter_02/kundvagn/pb2600${n}`, width: 800, height: 600, alt, caption, credit: 'Foto: Kundvagn',
@@ -137,6 +158,7 @@ export const ABOUT_PAGE: AboutPage = {
         { type: 'h2', text: 'lana.nu och guiden till DreamHack' },
         { type: 'p', text: 'Domänen lana.nu hörde först till LAN-partyt [Nässlan](/nasslan/). När de skaffade nasslan.nu fick vi den i present. Från 2002 skrev vi nyheter där och höll en kalender över kommande LAN. Vi var 5 till 10 personer, och Louie skötte det mesta av den dagliga uppdateringen.' },
         { type: 'p', text: 'Det första projektet var en guide till DreamHack. Det var ont om information om var man kunde äta och vad som fanns utanför hallarna, och när partyt väl var igång uppdaterades DreamHacks egen sida knappt. I april 2002 gick vi därför runt Elmia med digitalkameror, fickur och GPS och samlade menyer. Guiden spred sig så att DreamHacks support satte upp skyltar om den vid sin disk.' },
+        { type: 'photos', photos: GUIDE_SCREENS },
         { type: 'p', text: 'lana.nu tog slut när ålder, familj och annat fick gå före.' },
 
         { type: 'h2', text: 'Först in, sist ut' },
