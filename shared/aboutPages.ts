@@ -125,7 +125,7 @@ const GUIDE_SCREENS: AboutPhoto[] = [
         urlPath: `${DH}dhw02/louiedhw02/l75n5056.jpg`, thumb: `${DH}dhw02/louiedhw02/t__l75n5056.jpg`, resized: true,
         page: '/dreamhack/dreamhack_winter_02/louie/l75n5056', width: 1520, height: 1008,
         alt: `Storbildsskärmen i en mörk hall med texten "${SCREEN_TEXT}"`,
-        caption: 'Guiden på storbildsskärmen, DreamHack Winter 02', credit: 'Ur Louies album',
+        caption: 'Guiden på storbildsskärmen, DreamHack Summer 02', credit: 'Ur Louies album',
     },
 ];
 const webcam = (n: string, alt: string, caption: string): AboutPhoto => ({
