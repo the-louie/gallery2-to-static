@@ -12,7 +12,7 @@ The reported test failures (214/1249) could **not** be reproduced — see TEST-0
 
 ## Open now
 
-- **ABOUT-01: Add three photos of DreamHack's information screen to "Om lanbilder" (`/om/`), at the paragraph about the lana.nu guide to DreamHack.** Operator 2026-12-19 (typed in the blog session's window, relayed by it): the photos show the official, and only, big information screen at the events with RabbitWalker's own graphics promoting the guide. Photos: `/dreamhack/dreamhack_summer_02/hulta/3_dscf0023`, `/dreamhack/dreamhack_summer_02/hulta/dscf0031`, `/dreamhack/dreamhack_winter_02/louie/l75n5056` (all three answer 200, checked 2026-12-19). Texts and pictures are in `shared/aboutPages.ts`; needs the frontend build, that file on the VM and a deploy. To settle when it is built: the request says the page calls the guide "semi-official", but the page has no such word (it says DreamHack's support put up signs about the guide), so ask the operator whether the text should also say that the big screen showed it; captions for the three photos. `…/hulta/3_dscf0031` (another photo) is already on the page as the picture of gEA.
+No open rows.
 
 Parked rows: FUTURE, below.
 
