@@ -96,10 +96,10 @@ const RWLAN: AboutPhoto = {
     caption: 'RW-LAN 1', credit: 'Foto: Louie',
 };
 const LOUIE: AboutPhoto = {
-    urlPath: `${DH}dhw02/louiedhw02/l75n5048.jpg`, thumb: `${DH}dhw02/louiedhw02/t__l75n5048.jpg`, resized: true,
-    page: '/dreamhack/dreamhack_winter_02/louie/l75n5048', width: 1520, height: 1008,
+    urlPath: `${DH}dhs2002/louiedhw02/l75n5048.jpg`, thumb: `${DH}dhs2002/louiedhw02/t__l75n5048.jpg`, resized: true,
+    page: '/dreamhack/dreamhack_summer_02/louie/l75n5048', width: 1520, height: 1008,
     alt: 'Louie skrattar vid ett bord i hallen, med folk och bord bakom sig',
-    caption: 'Louie, DreamHack Winter 02', credit: 'Ur Louies album',
+    caption: 'Louie, DreamHack Summer 02', credit: 'Ur Louies album',
 };
 const GEA: AboutPhoto = {
     urlPath: `${DH}dhs2002/dhs02hulta/3_DSCF0031.jpg`, thumb: `${DH}dhs2002/dhs02hulta/t__3_DSCF0031.jpg`, resized: false,
@@ -122,8 +122,8 @@ const GUIDE_SCREENS: AboutPhoto[] = [
         caption: 'Guiden på storbildsskärmen, DreamHack Summer 02', credit: 'Foto: Hulta',
     },
     {
-        urlPath: `${DH}dhw02/louiedhw02/l75n5056.jpg`, thumb: `${DH}dhw02/louiedhw02/t__l75n5056.jpg`, resized: true,
-        page: '/dreamhack/dreamhack_winter_02/louie/l75n5056', width: 1520, height: 1008,
+        urlPath: `${DH}dhs2002/louiedhw02/l75n5056.jpg`, thumb: `${DH}dhs2002/louiedhw02/t__l75n5056.jpg`, resized: true,
+        page: '/dreamhack/dreamhack_summer_02/louie/l75n5056', width: 1520, height: 1008,
         alt: `Storbildsskärmen i en mörk hall med texten "${SCREEN_TEXT}"`,
         caption: 'Guiden på storbildsskärmen, DreamHack Summer 02', credit: 'Ur Louies album',
     },
