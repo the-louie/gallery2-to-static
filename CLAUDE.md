@@ -4,8 +4,8 @@
 
 This project converts a Menalto Gallery 2 MySQL database into a fully static, client-side React gallery application. It consists of two independent parts:
 
-- **Backend** (`backend/`): A one-shot Node.js/TypeScript extraction script run manually by an admin. It reads the Gallery 2 database, produces JSON files and thumbnails, then is no longer needed. The backend is never exposed to end users or the internet.
-- **Frontend** (`frontend/`): A React 18 SPA (Vite + TypeScript) that consumes the static JSON files and serves the gallery. No server-side logic at runtime, all data is pre-generated.
+- **Backend** (`backend/`): the Gallery 2 import (run once, 2026), the generator (`generate.ts`: SQLite master to JSON, static HTML, thumbnails and resizes) and the admin service (`server.ts`, `lanbilder-admin` on 127.0.0.1:3100, reached only through the admin hostname behind Cloudflare Access). The public site itself is static files.
+- **Frontend** (`frontend/`): A React 19 SPA (Vite + TypeScript) that reads the generated JSON files and shows the gallery. Its only call to the server is the view-count beacon (`hooks/useViewBeacon.ts`).
 
 The original gallery this was built for is a Swedish photography site (lanbilder.se), which explains the Nordic character handling throughout the codebase.
 
@@ -29,7 +29,7 @@ lanbilder.se is live on the lanbilder2 VM (`/mnt/storage/lanbilder-app`, a plain
 `/srv/share/datorer-hemma/howto/hosting/howto-lanbilder2-deploy-frontend.md`).
 Since Sprint 15 (2026-10-26) the SQLite database is the master (docs/architecture/data-master.md);
 `backend/index.ts` / `extract.ts` is the historical one-shot extractor, kept as the reference the
-generator's equivalence test runs against. `backend/db/schema.sql` + `db/migrations/NNN-*.sql`.
+generator's equivalence test runs against. `backend/db/schema.sql` + `backend/db/migrations/NNN-*.sql`.
 
 ### Backend (Extraction Script)
 
@@ -39,7 +39,7 @@ generator's equivalence test runs against. `backend/db/schema.sql` + `db/migrati
 - **Database**: MySQL via `mysql2` with parameterized queries (no SQL injection risk)
 - **Image processing**: `sharp` for thumbnail generation
 - **Output**: Per-album JSON files in `data/`, thumbnails in `frontend/public/g2data/thumbnails/`, path index in `data/index.json`
-- **Config**: `backend/config.json` (copied from `config_example.json`), contains DB credentials, never committed to git
+- **Config**: `backend/config.json` (copied from `config_example.json`), used by the historical extractor only; held the MySQL login during the 2026 import, never committed to git. The copy on lanbilder2 now holds paths and settings only
 
 ### Frontend (Static SPA)
 
@@ -56,7 +56,7 @@ generator's equivalence test runs against. `backend/db/schema.sql` + `db/migrati
 ## Directory Structure
 
 ```
-/workspace/
+/code/lanbilder2/gallery2-to-static/
   CLAUDE.md              # This file
   README.md              # User-facing readme
   TODO.md                # The backlog (open rows only; closed rows: TODO-done.md, before 2026-12-15 docs/planning/done.md)
@@ -85,7 +85,7 @@ generator's equivalence test runs against. `backend/db/schema.sql` + `db/migrati
     src/
       main.tsx           # App entry point (StrictMode + ErrorBoundary)
       App.tsx             # Router and route definitions
-      components/         # Feature-grouped components (23 directories)
+      components/         # Feature-grouped components (29 directories)
         AlbumGrid/        # Album grid with card, skeleton, empty states
         Breadcrumbs/      # Navigation breadcrumbs
         Layout/           # App shell (header, sidebar in classic theme)
@@ -106,7 +106,7 @@ generator's equivalence test runs against. `backend/db/schema.sql` + `db/migrati
         ThemeContext.tsx   # Theme management (light/dark/classic)
         FilterContext.tsx  # Filter state
         ViewAbortContext.tsx # Navigation abort controller
-      utils/              # 45+ pure utility functions
+      utils/              # 40+ pure utility functions
         dataLoader.ts     # Album JSON loading and caching
         imageUrl.ts       # Image URL construction
         albumPath.ts      # Path building with Nordic normalization
@@ -278,7 +278,7 @@ npm run typecheck        # Type-check the backend (TypeScript 7; Node only strip
 - **Frontend**: Vitest + React Testing Library + vitest-axe
   - Tests colocated with source (`.test.ts` / `.test.tsx` next to implementation)
   - `describe`/`it`/`expect` pattern
-  - **1,421 tests, 100% pass rate** (93% statement coverage, 89% branch coverage)
+  - **1,692 tests in 122 files, all passing** (run 2026-12-19; coverage not re-measured since the 93 % / 89 % of October 2026)
   - Mock data in `src/__mocks__/mockData.ts`
   - Global mocks in `src/test/setup.ts`: `fetch` (returns 404 by default), `matchMedia`, `IntersectionObserver`, `useProgressiveImage` (returns synchronous URLs)
   - Use custom `render()` from `test-utils.tsx`, not raw RTL render
@@ -424,8 +424,8 @@ All implemented and tested:
 
 ## Important Notes
 
-- The backend is a one-shot admin tool, not a running server. It connects to MySQL, extracts data, writes JSON/thumbnails, and exits. Despite this, security hardening (SEC-01 through SEC-11) has been applied for defense-in-depth.
-- The frontend is fully static after build. No API calls, no server, no authentication. All data comes from pre-generated JSON files.
+- The historical extractor (`backend/index.ts`) is a one-shot admin tool. The admin service (`backend/server.ts`) is a running server, but only behind Cloudflare Access. Security hardening (SEC-01 through SEC-11) applies to both.
+- The public frontend is static after build: album data comes from pre-generated JSON files, there is no login, and the only request that is not a file is the view-count beacon.
 - Nordic character normalization (Swedish: a, o, a with diacritics) is a recurring concern in path handling. Both backend and frontend normalize these for URL-safe paths while preserving display titles. Coupling is documented in JSDoc and validated via shared test vectors in `test-vectors/`.
 - The `classic` theme reproduces the original Gallery 2 Classic appearance from the lanbilder.se site, including the two-column sidebar layout, specific color palette (#6b8cb7 links, #f4560f hover), and Verdana/Arial typography.
 - Album ID 7 is the default root album for this specific gallery instance. The frontend tries ID 7 first, then falls back to discovery via `data/index.json`.
@@ -436,3 +436,9 @@ All implemented and tested:
 - `THEME_REGISTRY` in `config/themes.ts` is frozen with `Object.freeze()` for runtime immutability.
 - The BBCode parser's `parseTag` splits on the first space character — values containing spaces (like `rgb(255, 0, 0)`) must use no-space form (`rgb(255,0,0)`) in BBCode attributes.
 - `decodeHtmlEntities` is shared code in `shared/` — the frontend re-exports it; the backend imports directly. Do not create separate copies.
+
+## Working rules for this project (operator 2026-12-23)
+
+- Publishing and deploying (a deploy to lanbilder2, an nginx change, a Cloudflare change) needs the operator's yes: typed in this session's window, or relayed by PM with the operator's exact words quoted together with the question. No quote, no go. nginx edits go through the hosting session.
+- Deletions, payments, passwords and keys always need the operator's word typed in this session's window; a relay is not enough.
+- Commits: author `The louie <github@louie.se>`, no Claude author or co-author lines. The operator pushes.
