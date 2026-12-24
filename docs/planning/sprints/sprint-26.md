@@ -1,6 +1,6 @@
 # Sprint 26: the sitemap pictures, the start page title and the Glitched texts go live
 
-**Status:** in progress (opened 2026-12-24)
+**Status:** done (closed 2026-12-24; opened 2026-12-24)
 **Current ticket:** none (all four tickets done)
 **Last completed:** T-04 (`done`, commit `bb8dbc3` on `seo-14-structured-data`)
 **Budget:** 6h estimated (band 20–40h; smaller because the other approved parts wait for their dates)
@@ -36,3 +36,21 @@ The operator, in PM's interview of 2026-12-24, quoted by PM with each question:
 - 2026-12-24: T-03 was done inside T-02's watch time, before T-02 was closed, because the sitemap is written only at the next publish and the Glitched change was that publish. T-03 has no start commit of its own.
 
 ## Retro
+Closing review: `__doc/code_reviews/20261224-1440_sprint-26-start-title-credit-merges.md`. No medium or high finding; 3
+low, all fixed (`003996d` on master, `58ad66f` on the structured data branch). The master fix changes nothing for
+lanbilder.se and goes out with the next deploy.
+
+Shipped:
+- T-01 the sitemap pictures merged and the start page title on master; the titles and thumbnails branches hold master.
+- T-02 live 14:31: 57,321 pictures in the sitemap, the start page title. Watched until 14:48: no error in the service log, the web server's error log empty (it keeps no access log, so status codes were sampled from outside: start page, sitemap, two album pages 200).
+- T-03 live 14:33: the three Glitched texts and the date of Glitched 2025.
+- T-04 the credit "Via lanbilder.se", on the structured data branch, not live.
+
+Not shipped: nothing. Estimate: 6 h planned, 4 of 4 tickets closed.
+
+Backlog: SEO-11 and SEO-15 to the done log; new rows SEO-22 (Search Console, the operator) and OPS-04 (remove the
+deploy's copies, after 2026-12-31, the operator's word). Next: titles with thumbnails on 2026-12-28, structured data on
+2027-01-02, both approved.
+
+Lesson: the deploy how-to removed an earlier build kept on the same day (`rm -rf` of `dist.prev-<date>`), which would have deleted a way back without anybody's word → `/srv/share/datorer-hemma/howto/hosting/howto-lanbilder2-deploy-frontend.md` step 4: the name has the time in it and the step stops if it exists (vault `b83405c`).
+Lesson: the sitemap is not written by a deploy but by the next publish, so the ticket's check could not run until a content change came; I did the next ticket inside the first one's watch time → the same how-to, new step 4b, says when the sitemap is written and when to check it.
