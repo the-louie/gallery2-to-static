@@ -37,10 +37,14 @@ import { ABOUT_PAGES, ABOUT_SITE_NAME, LOGO_GROUPS, aboutPhotoSrc, inlineParts, 
 /** In every generated page; tells a generated index.html from the build's untouched shell. */
 export const GENERATED_MARK = '<!-- lanbilder-pages -->';
 /** Bump when the page markup changes, so the next run writes every page again. */
-const PAGES_VERSION = 4;
+const PAGES_VERSION = 5;
 const MANIFEST = '.pages-manifest.json';
 const ROOT_SLOT = '<div id="root"></div>';
 const DESCRIPTION_MAX = 300;
+/** An album page with more photos than this shows only its first `THUMBS_IN_BIG_ALBUM` as pictures. */
+export const BIG_ALBUM_PHOTOS = 500;
+/** Pictures on the page of an album above `BIG_ALBUM_PHOTOS`; its other photos are plain links. */
+export const THUMBS_IN_BIG_ALBUM = 200;
 
 /**
  * First path segments an album page must not use: directories of the build and nginx locations,
@@ -158,6 +162,19 @@ export function photoSlugs(file: AlbumFile): Array<{ photo: Child; slug: string 
     return out;
 }
 
+/**
+ * A thumbnail as an `<img>` for an album page, so a search engine sees a gallery and not a list of
+ * links. Lazy loading keeps a visitor's browser from fetching hundreds of pictures before the app
+ * takes the page over; width and height are set only when both are known whole numbers. Empty when
+ * the item has no thumbnail file.
+ */
+export function thumbImg(thumbnailUrlPath: string | null | undefined, alt: string, width: number | null | undefined, height: number | null | undefined): string {
+    if (!thumbnailUrlPath) return '';
+    const whole = (n: number | null | undefined): n is number => typeof n === 'number' && Number.isInteger(n) && n > 0;
+    const size = whole(width) && whole(height) ? ` width="${width}" height="${height}"` : '';
+    return `<img src="/g2data/thumbnails/${escapeHtml(encodePath(thumbnailUrlPath))}" alt="${escapeHtml(alt)}"${size} loading="lazy" decoding="async" />`;
+}
+
 function albumTitle(site: SiteInfo, file: AlbumFile, isRoot: boolean): string {
     // the album's own title (heading, og:title as the app sets it); the site name for the root
     return isRoot ? site.siteName : (file.metadata.albumTitle?.trim() || site.siteName);
@@ -179,16 +196,23 @@ export function renderAlbumPage(shell: string, site: SiteInfo, file: AlbumFile, 
     const website = file.metadata.website;
     if (website) body += `<p><a href="${escapeHtml(website)}">${escapeHtml(websiteLead(title))} ${escapeHtml(website)}</a></p>`;
     if (albums.length > 0) {
-        body += '<ul>';
+        body += '<ul class="static-thumbs">';
         for (const a of albums) {
             const n = a.totalDescendantImageCount;
-            body += `<li><a href="${escapeHtml(albumHref(a.path!))}">${escapeHtml(a.title?.trim() || a.path!)}</a>${n ? ` (${n} bilder)` : ''}</li>`;
+            const name = a.title?.trim() || a.path!;
+            // the sub-album's highlight; the alt is empty because the album's name follows as the link text
+            const img = a.thumbnailMissing ? '' : thumbImg(a.thumbnailUrlPath ?? a.highlightThumbnailUrlPath, '', a.thumbnailWidth, a.thumbnailHeight);
+            body += `<li><a href="${escapeHtml(albumHref(a.path!))}">${img}${img ? ' ' : ''}${escapeHtml(name)}</a>${n ? ` (${n} bilder)` : ''}</li>`;
         }
         body += '</ul>';
     }
     if (photos.length > 0) {
-        body += '<ul>';
-        for (const { photo, slug } of photos) body += `<li><a href="${escapeHtml(base + encodeURIComponent(slug))}">${escapeHtml(photo.title?.trim() || slug)}</a></li>`;
+        body += '<ul class="static-thumbs">';
+        const withPictures = photos.length > BIG_ALBUM_PHOTOS ? THUMBS_IN_BIG_ALBUM : photos.length;
+        photos.forEach(({ photo, slug }, i) => {
+            const img = i < withPictures && !photo.thumbnailMissing ? thumbImg(photo.thumbnailUrlPath, photoAltText(file, photo) || slug, photo.thumb_width, photo.thumb_height) : '';
+            body += `<li><a href="${escapeHtml(base + encodeURIComponent(slug))}">${img}${img ? ' ' : ''}${escapeHtml(photo.title?.trim() || slug)}</a></li>`;
+        });
         body += '</ul>';
     }
     body += '</div>';

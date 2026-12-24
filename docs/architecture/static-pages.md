@@ -94,3 +94,15 @@ All of it is in `shared/pageTitle.ts`, used by the static pages (`backend/pages.
   with ", foto: <name>" when the photographer is set. A photo with a real title keeps it.
 - **Start page:** `homeTitle()`, the site name until the operator picks a wording.
 
+## Thumbnails in the album pages (SEO-13)
+
+An album page lists its sub-albums and photos as `<ul class="static-thumbs">`, each link with its thumbnail as a real
+`<img>` (`thumbImg` in `backend/pages.ts`): lazy loading, width and height when both are known, and for photos the
+describing `alt` from `shared/pageTitle.ts`. A sub-album's picture has an empty `alt`, because its name is the link text
+beside it. An item whose thumbnail is missing keeps its plain link. An album with more than 500 photos
+(`BIG_ALBUM_PHOTOS`) shows the first 200 as pictures and the rest as links. With the 2026-12-24 data: 57,232 thumbnails
+on 1,393 album pages, the largest page 128 KB (431 pictures); the 662-photo album is 77 KB.
+
+`frontend/src/styles/global.css` lays `.static-thumbs` out as a wrapping grid of 150 px cells. That is what a visitor
+sees in the moment before the app has loaded, and what a browser without JavaScript shows.
+
