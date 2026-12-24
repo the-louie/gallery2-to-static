@@ -46,7 +46,7 @@ export function HomePage() {
     description: siteDescription,
     canonicalPath: '/',
     // A shared link to the start page shows the same title as the browser tab (the slogan for lanbilder.se).
-    // No name yet (the site data is still loading): no og:title, as before.
+    // No name yet (the site data is still loading): no og:title.
     ogTitle: siteName ? homeTitle(siteName) : siteName,
     ogImage: metadata?.previewImage,
     ogType: 'website',
