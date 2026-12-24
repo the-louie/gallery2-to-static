@@ -1,7 +1,7 @@
 # Sprint 24: the four technical changes the SEO analysis proposes, built and tested, each on its own branch
 
-**Status:** in progress (opened 2026-12-24; PM relayed the operator's standing word of 2026-12-24 that sessions go on with everything "possible to run withouy further information"; which parts go live is on the operator's interview list)
-**Current ticket:** none (all five tickets done; closing review and retro next)
+**Status:** done (closed 2026-12-24; opened 2026-12-24; PM relayed the operator's standing word of 2026-12-24 that sessions go on with everything "possible to run withouy further information"; which parts go live is on the operator's interview list)
+**Current ticket:** none
 **Last completed:** T-05 (`done`: texts for the operator, on the share and with PM)
 **Budget:** 17h estimated (band 20–40h; smaller because no other row is unblocked)
 
@@ -31,3 +31,30 @@ For each part: a generated copy of the site on claude-host (from the 2026-12-24 
 - 2026-12-24, T-01: the sitemap index and photo-page addresses were dropped from the ticket; see its Notes for why (canonical addresses).
 
 ## Retro
+Closing review: `__doc/code_reviews/20261224-1245_sprint-24-seo-changes.md`. Four reviewers (one per branch) and one
+re-check of the fixes; no high finding, 6 medium, 12 low; 12 fixed (`a6c12df` on the sitemap branch, `b16023d` on
+titles, `102fd09` on thumbnails, `7c38f38` and `6e24650` on structured data), 1 declined, 1 to the backlog (SEO-20), the
+rest accepted with the reason in the report.
+
+Shipped (all built and tested, none live; each has a deploy row that waits for the operator):
+- T-01 pictures in the sitemap: 57,321 pictures under 1,395 album addresses.
+- T-02 titles and picture texts: full year, "bilder", the event; 51,000 photos get a describing title and alt.
+- T-03 thumbnails in the static album pages: 57,232 pictures, largest page 128 KB, a grid before the app loads.
+- T-04 structured data on 58,713 pages.
+- T-05 the texts for the operator: three start page titles and the Glitched texts, on the share and with PM.
+
+Not shipped: nothing. The demo as written (a generated copy the operator can open) was built per ticket and removed
+again when PM asked for the scratch folder to be cleared (1.2 GB); it is rebuilt in about a minute per branch from the
+database copy.
+
+Estimate: 17 h planned, 5 of 5 tickets closed. T-02 grew (the event in titles, found on real data) and T-01 shrank (no
+sitemap index needed).
+
+Merging: every branch adds its section at the end of `docs/architecture/static-pages.md`, and the thumbnails and structured data branches both set `PAGES_VERSION` to 5; both give small merge conflicts that are resolved by keeping both sections and setting 6.
+
+Backlog: SEO-11 to SEO-15 are now deploy rows; new rows SEO-18 (spend log before a paid call), SEO-19 (the app's grid
+alt), SEO-20 (failed sub-album thumbnail).
+
+Lesson: a backlog row said the 57,400 photo pages were missing from the sitemap; they are left out on purpose, their canonical address is the album. I had not looked at the canonical link when I wrote the analysis → `docs/architecture/static-pages.md`, section "Pictures in the sitemap", states the rule; the report on the share is corrected.
+Lesson: in three of four tickets the run on the real database copy found faults no unit test saw (a photo's file name is a whole path, deep albums lost the event, a column of 400 px pictures before the app loads) → `docs/architecture/static-pages.md`, new section "Before a change to the pages is called done": generate from the database copy, read five pages, and look at one with scripts held back.
+Lesson: a review agent searched the whole disk and loaded the machine, because my prompt named no search limits → session memory `subagent-brief-search-limits`; proposed to PM as a line in the qa skill's shell rule.
