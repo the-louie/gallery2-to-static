@@ -147,6 +147,7 @@ async function run(): Promise<void> {
         }
         const canonicals = new Set<string>();
         let photoPages = 0;
+        const ogImages = new Map<string, string[]>();
         for (const [p, id] of Object.entries(pgIndex.pathIndex) as Array<[string, number]>) {
             const html = await fs.readFile(pageFile(p), 'utf-8');
             const file = await readJson(path.join(pg, `${id}.json`));
@@ -178,6 +179,7 @@ async function run(): Promise<void> {
                     assert.ok(photoHtml.includes(`<a href="${canonicalPath(p)}">`), 'a photo page links back to its album');
                     assert.strictEqual(ogOf(photoHtml, 'url'), `https://lanbilder.se${canonicalPath(p)}${slug}`, 'og:url: the photo itself');
                     assert.strictEqual(ogOf(photoHtml, 'image'), `https://lanbilder.se/g2data/${c.resizeUrlPath ? 'resized' : 'albums'}/${c.urlPath.split('/').map(encodeURIComponent).join('/')}`, 'og:image: the 1024px copy when there is one');
+                    ogImages.set(p, [...(ogImages.get(p) ?? []), ogOf(photoHtml, 'image')!]);
                     photoPages += 1;
                 }
             }
@@ -188,6 +190,12 @@ async function run(): Promise<void> {
         // sitemap <loc> = the same canonical URLs
         const locs = [...buildSitemap(rp.sitemap, 'https://lanbilder.se').matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]!);
         assert.deepStrictEqual(locs.sort(), [...canonicals].sort(), 'sitemap <loc> = the pages\' canonical URLs');
+        // sitemap pictures: every photo page's preview picture is listed with its album, and nothing else for albums that have photos
+        const withPhotos = rp.sitemap.filter((e) => ogImages.has(e.path));
+        assert.ok(withPhotos.length > 0, 'the fixture has albums with photos');
+        for (const e of withPhotos) assert.deepStrictEqual(e.images?.map((i) => `https://lanbilder.se${i}`), ogImages.get(e.path), `sitemap pictures of ${e.path} = its photo pages' og:image, in page order`);
+        assert.strictEqual(withPhotos.reduce((n, e) => n + (e.images?.length ?? 0), 0), photoPages, 'one sitemap picture per photo page');
+        for (const e of rp.sitemap.filter((x) => !ogImages.has(x.path))) assert.ok((e.images?.length ?? 0) <= 1, `an album without photo pages lists at most its highlight (${e.path})`);
         const rootHtml = await fs.readFile(path.join(web, 'index.html'), 'utf-8');
         assert.ok(rootHtml.includes('<meta name="description" content="Alla bilder" />'), 'the root describes the site, BBCode stripped');
         const notFound = await fs.readFile(path.join(web, '404.html'), 'utf-8');

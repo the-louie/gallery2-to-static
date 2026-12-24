@@ -75,3 +75,13 @@ without album pages (404) until the next generator run.
 `try_files $uri $uri/index.html =404`, `error_page 404 /404.html`, and one location that keeps the
 app-only routes at 200. Apply it only when the pages exist. Do not write pages under the old
 `try_files $uri $uri/ /index.html`: nginx would then 301 every photo URL to a trailing slash.
+
+## Pictures in the sitemap
+
+`sitemap.xml` lists every album page once, and with it the pictures its photo pages show, as `<image:image>` entries
+(Google's image sitemap extension; `sitemapImages` in `backend/generate.ts`, `buildSitemap` in `backend/seo.ts`). Photo
+pages are not listed as addresses: their canonical link is the album, and a sitemap holds canonical addresses only. Each
+picture is the file the photo page offers as preview (the 1024 px copy, else the original). An album without photos of
+its own lists its highlight. At most 1,000 pictures per page are written, which is what Google reads; the largest album
+has 662. With the 2026-12-24 data the file holds 1,395 addresses and 57,654 pictures in 7.8 MB, far below the 50 MB limit
+of one sitemap file.
