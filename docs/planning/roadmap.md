@@ -33,7 +33,7 @@ Backlog: `TODO.md` (repo root). Sprints are scope-boxed (~20–40h, tickets 1–
 | S21 ✅ | PIN-01: newly-updated albums first in the root album; THEME-ALBUM-01 design plan. |
 | S22 ✅ | THEME-ALBUM-01: per-album skins (`skins.json`, `items.skin`), first skin Glitched. |
 | S23 ✅ | SEO-10: SEO analysis with DataForSEO (0.57 of 5 USD): search volumes, Google positions for 77 terms, report with seven proposed rows. [sprint-23](./sprints/sprint-23.md). |
-| S24 (active) | The four technical changes from the SEO analysis (photo sitemap, titles, thumbnails, structured data), each on its own branch, plus texts for the operator to pick. [sprint-24](./sprints/sprint-24.md), opened 2026-12-24, T-01 built (not live), current ticket T-02. |
+| S24 (active) | The four technical changes from the SEO analysis (photo sitemap, titles, thumbnails, structured data), each on its own branch, plus texts for the operator to pick. [sprint-24](./sprints/sprint-24.md), opened 2026-12-24, T-01 built (not live), current ticket T-02 (in progress). |
 | S25 (sketch) | The deploys the operator says yes to, one at a time, and the re-measure after 2027-01-25. |
 | Operator | SENTRY-01 (after a Claude Code restart + Sentry login). DECISION-01: self-hosted on lanbilder2. FUT-01..05 **before** go-live (2026-10-26). |
 | (old) S05+ | P3 items, SEC-18 brotli check, hygiene, test-fixture type burn-down (BUILD-01 rest, LINT-01). DECISION-01 (hosting) with the operator. SEC-12 (permissions) when the Gallery 2 DB is available to test against. |
