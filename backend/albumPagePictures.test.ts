@@ -87,6 +87,7 @@ function run(): void {
   assert.strictEqual(onPage(photo(1, { thumbnailMissing: true })).length, 0, 'a failed thumbnail: no picture');
   assert.strictEqual(onPage(photo(1, { thumb_width: null, thumb_height: null })).length, 0, 'a thumbnail not made yet (no size): no picture');
   assert.strictEqual(onPage(photo(1, { thumbnailUrlPath: null } as Partial<Child>)).length, 0, 'no thumbnail path: no picture');
+  assert.strictEqual(onPage(photo(1, { thumb_height: null })).length, 0, 'half a size is no size: no picture');
 
   console.log('albumPagePictures tests passed');
 }

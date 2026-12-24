@@ -236,7 +236,7 @@ export function renderPhotoPage(shell: string, site: SiteInfo, file: AlbumFile, 
     const description = plainText(file.metadata.albumDescription) || plainText(photo.title) || plainText(site.siteDescription) || site.siteName;
     const src = photo.resizeUrlPath
         ? `/g2data/resized/${encodePath(photo.resizeUrlPath)}`
-        : photo.thumbnailUrlPath && !photo.thumbnailMissing && photo.thumb_width != null ? `/g2data/thumbnails/${encodePath(photo.thumbnailUrlPath)}` : null;
+        : photo.thumbnailUrlPath && !photo.thumbnailMissing && photo.thumb_width != null && photo.thumb_height != null ? `/g2data/thumbnails/${encodePath(photo.thumbnailUrlPath)}` : null;
     let body = '<div class="static-page">';
     body += crumbs(site, file.metadata.breadcrumbPath ?? []);
     body += `<h1>${escapeHtml(photo.title?.trim() || slug)}</h1>`;
