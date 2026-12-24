@@ -5,7 +5,7 @@ Backlog: `TODO.md` (repo root). Sprints are scope-boxed (~20–40h, tickets 1–
 **After every sprint (operator, 2026-10-25):** prune `TODO.md` and regenerate `TODO-summarized.md`: `python3 docs/planning/prune_todo.py . "Sprint NN"` moves closed (~~struck~~) rows, with their proof, to `docs/planning/done.md`.
 
 **Active sprint:** [Sprint 25](./sprints/sprint-25.md), in progress. Sprint 24 (the four technical SEO changes, built on branches, none live) is closed. Open rows: `TODO.md` "Open now"; most wait for the operator.
-**Current ticket:** Sprint 25 T-02 (`todo`: no picture for a sub-album whose highlight thumbnail failed)
+**Current ticket:** Sprint 25 T-02 (`in-progress`: no picture for a sub-album whose highlight thumbnail failed)
 **Last completed:** 2026-12-03, outside a sprint: static HTML page per album and photo + real 404 for Google (`225ff1d`, deployed), uptime check to Healthchecks (`deploy/uptime.sh`, UPTIME-01), Sprint 20 T-08.
 
 | Sprint | Goal |
