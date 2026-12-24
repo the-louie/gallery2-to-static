@@ -75,3 +75,23 @@ without album pages (404) until the next generator run.
 `try_files $uri $uri/index.html =404`, `error_page 404 /404.html`, and one location that keeps the
 app-only routes at 200. Apply it only when the pages exist. Do not write pages under the old
 `try_files $uri $uri/ /index.html`: nginx would then 301 every photo URL to a trailing slash.
+
+## Structured data (SEO-14)
+
+Every album and photo page carries one `<script type="application/ld+json" data-ld="1">` in its head
+(`backend/structuredData.ts`, called from `renderAlbumPage` and `renderPhotoPage`):
+
+- **Album page:** an `ImageGallery` (name, canonical address, description, preview picture, the site as `isPartOf`) with
+  its first 50 photos as `ImageObject` in `associatedMedia` (`GALLERY_MAX_PHOTOS`; a photo is about 600 bytes), and a
+  `BreadcrumbList`. The start page has the gallery only: a breadcrumb of one step is left out.
+- **Photo page:** an `ImageObject` (page address, the picture file, thumbnail, `creator` and `creditText` when the
+  photographer is set, `dateCreated`) with its album as `isPartOf`, and a `BreadcrumbList` that ends in the photo. A
+  photo page's canonical link is its album, so a search engine may read the album page's block and not this one.
+- What is not known is left out, never written as null. `<`, `>` and `&` are written as `\u` escapes, so a title cannot
+  end the script element.
+- The app removes the block when the visitor moves to another page (`useDocumentTitle`); it describes the page they
+  arrived on, and the app writes none of its own.
+
+With the 2026-12-24 data: 58,713 pages with a block, 1,475 bytes on average, the largest 31 KB. After a deploy, test one
+album and one photo address in Google's Rich Results test.
+

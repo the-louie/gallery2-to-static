@@ -31,13 +31,14 @@ import { canonicalPath } from './seo.ts';
 import { stripBBCode } from './bbcode.ts';
 import { getPhotoSlug } from '../shared/photoSlug.ts';
 import { pageTitle } from '../shared/pageTitle.ts';
+import { breadcrumbLd, galleryLd, ldScript, photoLd, type LdCrumb, type LdPhoto } from './structuredData.ts';
 import { websiteLead } from '../shared/websiteLead.ts';
 import { ABOUT_PAGES, ABOUT_SITE_NAME, LOGO_GROUPS, aboutPhotoSrc, inlineParts, type AboutBlock, type AboutPage } from '../shared/aboutPages.ts';
 
 /** In every generated page; tells a generated index.html from the build's untouched shell. */
 export const GENERATED_MARK = '<!-- lanbilder-pages -->';
 /** Bump when the page markup changes, so the next run writes every page again. */
-const PAGES_VERSION = 4;
+const PAGES_VERSION = 5;
 const MANIFEST = '.pages-manifest.json';
 const ROOT_SLOT = '<div id="root"></div>';
 const DESCRIPTION_MAX = 300;
@@ -95,6 +96,8 @@ export interface PageHead {
     ogImage?: string | null;
     /** `<meta name="robots">`, e.g. 'noindex'. */
     robots?: string | null;
+    /** The page's structured data: the script element from `ldScript`, or ''. */
+    structuredData?: string;
 }
 
 /** True when the HTML can carry a page: it has a title, a head end and the empty root element. */
@@ -123,6 +126,7 @@ export function renderPage(shell: string, site: SiteInfo, head: PageHead, body: 
         extra += meta('property', 'og:image', head.ogImage);
         extra += meta('name', 'twitter:card', 'summary_large_image'); // X reads the rest from the og: tags
     }
+    if (head.structuredData) extra += `    ${head.structuredData}\n`;
 
     let html = shell.replace(/<title>[\s\S]*?<\/title>/i, () => `<title>${escapeHtml(head.title)}</title>`);
     if (/<meta\s+name="description"[^>]*>/i.test(html)) html = html.replace(/<meta\s+name="description"[^>]*>/i, () => description);
@@ -156,6 +160,24 @@ export function photoSlugs(file: AlbumFile): Array<{ photo: Child; slug: string 
         out.push({ photo: c, slug });
     }
     return out;
+}
+
+/** The breadcrumb as structured data steps: the root under the site's name, every album at its canonical URL. */
+function ldCrumbs(site: SiteInfo, trail: Array<{ title: string; path: string }>): LdCrumb[] {
+    return trail.map((c, i) => ({ name: i === 0 ? site.siteName : c.title, url: site.siteUrl + albumHref(c.path) }));
+}
+
+/** A photo as structured data; null when it has no picture file to point at. */
+function ldPhoto(site: SiteInfo, base: string, photo: Child, slug: string): LdPhoto | null {
+    if (!photo.urlPath) return null;
+    return {
+        name: photo.title?.trim() || slug,
+        url: site.siteUrl + base + encodeURIComponent(slug),
+        contentUrl: site.siteUrl + photoPreviewImage(photo.urlPath, Boolean(photo.resizeUrlPath)),
+        thumbnailUrl: photo.thumbnailUrlPath && !photo.thumbnailMissing ? `${site.siteUrl}/g2data/thumbnails/${encodePath(photo.thumbnailUrlPath)}` : null,
+        creator: photo.photographer,
+        timestamp: photo.timestamp,
+    };
 }
 
 function albumTitle(site: SiteInfo, file: AlbumFile, isRoot: boolean): string {
@@ -193,7 +215,15 @@ export function renderAlbumPage(shell: string, site: SiteInfo, file: AlbumFile, 
     }
     body += '</div>';
     const head = pageTitle({ siteName: site.siteName, albumTitle: file.metadata.albumTitle, breadcrumb: isRoot ? null : file.metadata.breadcrumbPath });
-    return renderPage(shell, site, { title: isRoot ? site.siteName : head, ogTitle: title, description, canonical: site.siteUrl + base, ogImage: file.metadata.previewImage ? site.siteUrl + file.metadata.previewImage : null }, body);
+    const structuredData = ldScript([
+        galleryLd({
+            name: title, url: site.siteUrl + base, description: isRoot ? description : ownText, image: file.metadata.previewImage ? site.siteUrl + file.metadata.previewImage : null,
+            siteName: site.siteName, siteUrl: `${site.siteUrl}/`,
+            photos: photos.map(({ photo, slug }) => ldPhoto(site, base, photo, slug)).filter((p): p is LdPhoto => p !== null),
+        }),
+        breadcrumbLd(ldCrumbs(site, file.metadata.breadcrumbPath ?? [])),
+    ]);
+    return renderPage(shell, site, { title: isRoot ? site.siteName : head, ogTitle: title, description, canonical: site.siteUrl + base, ogImage: file.metadata.previewImage ? site.siteUrl + file.metadata.previewImage : null, structuredData }, body);
 }
 
 /** A photo's page: breadcrumb, title, the picture, previous/next. Its canonical is the album. */
@@ -219,7 +249,12 @@ export function renderPhotoPage(shell: string, site: SiteInfo, file: AlbumFile, 
     body += '</div>';
     const ogImage = photo.urlPath ? site.siteUrl + photoPreviewImage(photo.urlPath, Boolean(photo.resizeUrlPath)) : null;
     const head = pageTitle({ siteName: site.siteName, albumTitle: isRoot ? null : file.metadata.albumTitle, breadcrumb: file.metadata.breadcrumbPath, photoTitle: photo.title, isPhoto: true });
-    return renderPage(shell, site, { title: head, ogTitle: title, description, canonical: site.siteUrl + base, ogUrl: site.siteUrl + base + encodeURIComponent(slug), ogImage }, body);
+    const ld = ldPhoto(site, base, photo, slug);
+    const structuredData = ldScript([
+        ld ? photoLd(ld, { name: albumTitle(site, file, isRoot), url: site.siteUrl + base }) : null,
+        breadcrumbLd([...ldCrumbs(site, file.metadata.breadcrumbPath ?? []), { name: photo.title?.trim() || slug, url: site.siteUrl + base + encodeURIComponent(slug) }]),
+    ]);
+    return renderPage(shell, site, { title: head, ogTitle: title, description, canonical: site.siteUrl + base, ogUrl: site.siteUrl + base + encodeURIComponent(slug), ogImage, structuredData }, body);
 }
 
 function aboutBlock(block: AboutBlock): string {

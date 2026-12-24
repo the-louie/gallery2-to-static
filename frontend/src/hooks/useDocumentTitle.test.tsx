@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { renderHook } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { useEffect } from "react";
+import { render, renderHook } from "@testing-library/react";
+import { MemoryRouter, useNavigate } from "react-router-dom";
 import { useDocumentTitle } from "./useDocumentTitle";
 import { useMatrixLocation } from "@/hooks/useMatrixLocation";
 import type { MatrixLocation } from "@/utils/matrixLocation";
@@ -70,5 +71,76 @@ describe("useDocumentTitle (SEO-02)", () => {
   it("leaves the title alone while the page loads", () => {
     at(["Home", "Hazard"], null, true);
     expect(titleNow()).toBe("before");
+  });
+
+  describe("the static page's structured data", () => {
+    const LD = '<script type="application/ld+json" data-ld="1">{}</script>';
+    const count = () =>
+      document.head.querySelectorAll("script[data-ld]").length;
+    const Go = ({ to }: { to: string | null }) => {
+      const navigate = useNavigate();
+      useEffect(() => {
+        if (to) navigate(to);
+      }, [to, navigate]);
+      useDocumentTitle();
+      return null;
+    };
+    beforeEach(() => {
+      document.head.querySelectorAll("script").forEach((el) => el.remove());
+      document.head.insertAdjacentHTML("beforeend", LD);
+      // a script of another kind must never be touched
+      document.head.insertAdjacentHTML(
+        "beforeend",
+        '<script type="application/json" id="other">{}</script>'
+      );
+      at(["Home", "Hazard"]);
+    });
+
+    it("stays on the page the visitor arrived on", () => {
+      const { rerender } = render(
+        <MemoryRouter initialEntries={["/hazard/"]}>
+          <Go to={null} />
+        </MemoryRouter>
+      );
+      rerender(
+        <MemoryRouter initialEntries={["/hazard/"]}>
+          <Go to={null} />
+        </MemoryRouter>
+      );
+      expect(count()).toBe(1);
+    });
+
+    it("is removed when the visitor moves to another page, and only it", () => {
+      const { rerender } = render(
+        <MemoryRouter initialEntries={["/hazard/"]}>
+          <Go to={null} />
+        </MemoryRouter>
+      );
+      expect(count()).toBe(1);
+      rerender(
+        <MemoryRouter initialEntries={["/hazard/"]}>
+          <Go to="/birdie/" />
+        </MemoryRouter>
+      );
+      expect(count()).toBe(0);
+      expect(document.getElementById("other")).not.toBeNull();
+    });
+
+    it("copes with a page that has none", () => {
+      document.head
+        .querySelectorAll("script[data-ld]")
+        .forEach((el) => el.remove());
+      const { rerender } = render(
+        <MemoryRouter initialEntries={["/hazard/"]}>
+          <Go to={null} />
+        </MemoryRouter>
+      );
+      rerender(
+        <MemoryRouter initialEntries={["/hazard/"]}>
+          <Go to="/birdie/" />
+        </MemoryRouter>
+      );
+      expect(count()).toBe(0);
+    });
   });
 });
