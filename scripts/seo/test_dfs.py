@@ -229,11 +229,32 @@ class Main(Base):
         self.assertIn("d: ", out)
         self.assertAlmostEqual(dfs.spent(), 0.001)  # an unexpected cost is still counted
 
+    def test_serp_get_does_not_save_a_finished_task_without_results(self):
+        # Found by breaking the code on purpose: status 20000 with an empty result was
+        # saved as "collected" and would never be asked for again.
+        posted = self.write("posted.json", json.dumps({"tasks": [{"id": "a"}]}))
+        answer = {"cost": 0, "tasks": [{"status_code": 20000, "result": None}]}
+        out, _ = self.run_main(["serp-get", posted, self.path("raw")], answer)
+        self.assertEqual(os.listdir(self.path("raw")), [])
+        self.assertIn("collected 0 of 1", out)
+
     def test_serp_get_free_run_writes_no_spend_line(self):
         posted = self.write("posted.json", json.dumps({"tasks": [{"id": "a"}]}))
         answer = {"cost": 0, "tasks": [{"status_code": 20000, "result": [{}]}]}
         self.run_main(["serp-get", posted, self.path("raw")], answer)
         self.assertFalse(os.path.exists(dfs.SPEND))
+
+
+class CommandLine(unittest.TestCase):
+    def test_run_as_a_program_without_arguments(self):
+        # The real entry point: usage on stderr and a non-zero exit code, no network.
+        import subprocess
+
+        r = subprocess.run(
+            [sys.executable, dfs.__file__], capture_output=True, text=True, env={}
+        )
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("dfs.py balance", r.stderr)
 
 
 if __name__ == "__main__":
