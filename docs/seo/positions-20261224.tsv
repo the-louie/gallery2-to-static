@@ -1,0 +1,78 @@
+term	volume	position	page	top3	blocks	results
+dreamhack	6600			sv.wikipedia.org, dreamhack.com, dreamhack.com	ai_overview,answer_box,carousel,people_also_ask,people_also_search,video	100
+glitched	6600			glitched.se, glitched.se, sv.wikipedia.org	ai_overview,images,knowledge_graph,people_also_ask,short_videos	100
+retro	6600			retrobar.se, synonymer.se, retro.app	ai_overview,compare_sites,images,local_pack,people_also_ask	100
+lan	5400			sv.wikipedia.org, telenor.se, cisco.com	ai_overview,people_also_ask	100
+retro gaming	1600			retrospelbutiken.se, maxgaming.se, prylstaden.se	ai_overview,knowledge_graph,local_pack,popular_products,video	100
+dreamhack stockholm 2026	880			dreamhack.com, stockholmsmassan.se, dreamhack.com	ai_overview,carousel,people_also_ask	80
+glitched 2026	880			glitched.se, glitched.se, instagram.com	ai_overview,images	100
+glitched jönköping	480			glitched.se, sv.wikipedia.org, elmia.se	ai_overview,images,short_videos	52
+retrospel	480			retrospelbutiken.se, spelbutiken.se, gameretro.se	ai_overview,people_also_ask	80
+dreamhack jönköping	390			glitched.se, svt.se, sv.wikipedia.org	ai_overview,answer_box,carousel,paid,people_also_ask,people_also_search,video	100
+lan party	260			sv.wikipedia.org, gibbi.se, hjelmsjoborg.com	ai_overview,knowledge_graph,people_also_ask,related_searches,video	100
+lanparty	260			sv.wikipedia.org, reddit.com, en.wikipedia.org	ai_overview,knowledge_graph,people_also_ask	100
+glitched lan	170			glitched.se, glitched.se, instagram.com	ai_overview,images	46
+gamesphere	90			gamesphere.rs, en.wikipedia.org, drakeandjosh.fandom.com	ai_overview,images,people_also_ask,related_searches,video	70
+lan sverige	90			gibbi.se, glitched.se, eventlan.se	ai_overview,images	100
+dataparty	70			dataparty.ca, dataparty.net, naob.no	ai_overview,images	90
+dreamhack 2027	70			dreamhack.com, dreamhack.com, dreamhack.com	ai_overview,people_also_ask,video	80
+dreamhack winter	70			dreamhack.com, dreamhack.com, en.wikipedia.org	ai_overview,answer_box,carousel,images,people_also_ask,people_also_search,video	100
+heffa	70			merriam-webster.com, firmainfo.se, urbandictionary.com	ai_overview,images	86
+dreamhack elmia	50			svt.se, dreamhack.com, reddit.com	ai_overview	97
+dreamhack summer	40			dreamhack.com, dreamhack.com, en.wikipedia.org	ai_overview,images,people_also_ask,video	98
+retro datorer	40			tradera.com, blocket.se, facebook.com	ai_overview,images,video	98
+glitched 2025	30	52	https://lanbilder.se/glitched/glitched_2025/	glitched.se, instagram.com, glitched.se	ai_overview,images	70
+qhlan	30			qhlan.org, twitch.tv, youtube.com	ai_overview,images	79
+demoparty	20			demoparty.net, en.wikipedia.org, sv.wikipedia.org	ai_overview,knowledge_graph,people_also_ask,video	100
+dreamhack skellefteå	20	43	https://lanbilder.se/dreamhack/dreamhack_skelleftea_v_/	liquipedia.net, svt.se, youtube.com	ai_overview	100
+badalan	10			en.wikipedia.org, marinetraffic.com, youtube.com	ai_overview,images,related_searches	100
+cg lan	10			liquipedia.net, se.rs-online.com, eetgroup.com	ai_overview	100
+cg-lan	10			liquipedia.net, se.rs-online.com, benevolat.lu	ai_overview,images	100
+cv-lan	10			ieeexplore.ieee.org, amazon.se, ekey.net	ai_overview,images	100
+datorfestival	10			glitched.se, hallekis.com, spelkult.se	ai_overview,images,people_also_ask,related_searches	100
+de lan	10			sv.wikipedia.org, youtube.com, d-lan.se	ai_overview,images,people_also_ask	100
+digitalchaos	10			digitalchaos.ca, open.spotify.com, digitalchaos.net	ai_overview	100
+dreamhack 2001	10			en.wikipedia.org, demozoo.org, reddit.com	ai_overview,images,video	100
+dreamhack 2002	10			liquipedia.net, en.wikipedia.org, liquipedia.net	ai_overview,images	100
+dreamhack 2003	10			liquipedia.net, sweclockers.com, youtube.com	ai_overview	100
+dreamhack bilder	10			gettyimages.se, flickr.com, shutterstock.com	ai_overview,images,people_also_ask	72
+dreamhack crew	10	51	https://lanbilder.se/dreamhack/dreamhack_winter_05/dh-photo/onsdag_23_11/bild_009_002	en.wikipedia.org, dreamhack.com, youtube.com	ai_overview,images,people_also_ask	100
+dreamhack historia	10			sv.wikipedia.org, internetmuseum.se, svt.se	ai_overview,images,people_also_ask	94
+dreamhack summer 2008	10			liquipedia.net, liquipedia.net, dreamhack.com	ai_overview,images	100
+dreamhack winter 2004	10			liquipedia.net, en.wikipedia.org, commons.wikimedia.org	ai_overview,related_searches	100
+dreamhack winter 2007	10			liquipedia.net, hltv.org, fragbite.se	ai_overview,images	100
+dreamhack winter 2008	10			liquipedia.net, fragbite.se, youtube.com	ai_overview,related_searches	100
+edlan	10			instagram.com, open.spotify.com, beatport.com	ai_overview,knowledge_graph,video	76
+geekmeet	10			meetgeek.ai, geekmeetclub.co.uk, geekmeetvasteras.se	ai_overview	66
+hazard lan	10			liquipedia.net, facebook.com, fragbite.se	ai_overview,images,video	100
+heavenhack	10	1	https://www.lanbilder.se/heavenhack/	lanbilder.se, lanbilder.se, lanbilder.se	ai_overview,related_searches	100
+hoglan	10			sv.wikipedia.org, en.wikipedia.org, instagram.com	ai_overview,images	100
+infiniti lan	10			studiokoncept.se, infiniti.ca, infinitiusa.com	ai_overview,images,related_searches	100
+jb-lan	10			fragbite.se, facebook.com, play.google.com	ai_overview,images	100
+lan 2003	10			liquipedia.net, fragbite.se, bra.se	ai_overview,images,video	100
+lan 2005	10	58	https://lanbilder.se/	nosig.net, fz.se, liquipedia.net	ai_overview,images	90
+lan 2027	10			beaconlan.se, tickster.com, barnistan.se	ai_overview,images,people_also_ask,video	99
+lan bilder	10	10	https://lanbilder.se/	pixabay.com, stock.adobe.com, shutterstock.com	ai_overview,images,people_also_ask	98
+laned	10			en.wiktionary.org, yourdictionary.com, thefreedictionary.com	ai_overview,images,related_searches	100
+lanorama	10	93	https://lanbilder.se/	twitch.tv, sverigesradio.se, allabolag.se	ai_overview,images,local_pack,related_searches,video	100
+lanparty bilder	10	72	https://lanbilder.se/	gettyimages.se, stock.adobe.com, instagram.com	ai_overview,images	100
+nordic lan	10			nordiclan.se, nordax.se, xn--lnen-qoa.se	ai_overview,google_reviews,knowledge_graph,people_also_ask,related_searches	77
+nordiclan	10			nordiclan.se, allabolag.se, reco.se	ai_overview,google_reviews,knowledge_graph	100
+nässlan	10			riande.se, sv.wikipedia.org, shipsforsale.se	ai_overview,images	100
+optihack	10			liquipedia.net, fragbite.se, fz.se	ai_overview,images	100
+qh lan	10			qhlan.org, fz.se, twitch.tv	ai_overview,images	100
+qh-lan	10			qhlan.org, twitch.tv, fz.se	ai_overview,images	80
+rawlab	10			github.com, rawlab.co, raw-lab.io	ai_overview,images	100
+retro lan	10			sweclockers.com, braindrainlan.nu, retrobroker.com	ai_overview,images,video	100
+rixhack	10			liquipedia.net, fragbite.se, rixhack.se	ai_overview,images	100
+saunalan	10			sweclockers.com, fragbite.se, instagram.com	ai_overview	100
+shade events	10			instagram.com, facebook.com, eventbrite.ie	ai_overview,google_reviews,knowledge_graph	57
+slengpung	10			slengpung.com, demozoo.org, instagram.com	ai_overview	100
+su lan	10			su.se, youtube.com, alphaxiv.org	ai_overview,images,video	100
+su-lan	10			su.se, youtube.com, alphaxiv.org	ai_overview,images,video	96
+webase	10			webase.com, booking.com, sv.hotels.com	ai_overview,images	84
+wonderbase	10			wonderbase.se, dribbble.com, hickap.com	ai_overview,images	70
+dreamhack gamla bilder	0	51	https://lanbilder.se/	sweclockers.com, gettyimages.se, facebook.com	ai_overview,images	84
+lanbilder	0	1	https://lanbilder.se/	lanbilder.se, louie.se, facebook.com	ai_overview,images,people_also_ask	62
+lanparty historia	0			sv.wikipedia.org, reddit.com, svt.se	ai_overview,images,people_also_ask,video	100
+svenska lanpartyn	0			lnu.se, isof.se, urplay.se	ai_overview,people_also_ask	100

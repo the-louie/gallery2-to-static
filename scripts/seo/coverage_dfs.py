@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Line coverage of dfs.py by test_dfs.py with the standard library only (no coverage.py here).
 
-Run: python3 scripts/seo/coverage_dfs.py   Prints the share of executed lines and the lines missed.
+Run: python3 scripts/seo/coverage_dfs.py [dfs|positions]   Prints the share of executed lines and the lines missed.
 Branch coverage is not measured by this tool.
 """
 import os
@@ -15,12 +15,13 @@ tracer = trace.Trace(count=True, trace=False)
 
 
 def run():
-    suite = unittest.defaultTestLoader.discover(HERE, pattern="test_dfs.py")
+    suite = unittest.defaultTestLoader.discover(HERE, pattern="test_" + (sys.argv[1] if len(sys.argv) > 1 else "dfs") + ".py")
     return unittest.TextTestRunner(stream=open(os.devnull, "w")).run(suite)
 
 
 result = tracer.runfunc(run)
-target = os.path.join(HERE, "dfs.py")
+NAME = sys.argv[1] if len(sys.argv) > 1 else "dfs"
+target = os.path.join(HERE, NAME + ".py")
 hit = {line for (f, line) in tracer.results().counts if os.path.abspath(f) == target}
 lines = {n for n in trace._find_executable_linenos(target) if n}
 missed = sorted(lines - hit)
