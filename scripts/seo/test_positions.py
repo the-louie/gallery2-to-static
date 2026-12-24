@@ -57,9 +57,34 @@ class Row(unittest.TestCase):
             r = positions.row(result, "lanbilder.se")
             self.assertEqual((r["position"], r["top3"], r["results"]), ("", "", 0))
 
-    def test_item_without_rank_or_domain(self):
-        r = positions.row({"items": [{"type": "organic"}, organic(1, "a.se")]}, "lanbilder.se")
-        self.assertEqual(r["results"], 2)
+    def test_item_without_rank_is_not_a_position(self):
+        # An organic item with no rank used to sort first and be reported as our
+        # position. It cannot be placed, so it is left out.
+        items = [{"type": "organic", "domain": "lanbilder.se"}, organic(2, "lanbilder.se", "https://lanbilder.se/")]
+        r = positions.row({"items": items}, "lanbilder.se")
+        self.assertEqual((r["position"], r["results"]), (2, 1))
+
+    def test_odd_items_and_fields_do_not_crash(self):
+        # Bad path: every field of a saved answer can be null or of another type.
+        result = {
+            "keyword": "x",
+            "item_types": [None, "images", 7],
+            "items": [None, "text", organic("2", "a.se"), organic(1, 123), organic(3, "WWW.Foo.se", None)],
+        }
+        r = positions.row(result, "lanbilder.se")
+        self.assertEqual(r["top3"], "123, foo.se")  # the string rank "2" is not a rank
+        self.assertEqual(r["blocks"], "images")
+
+    def test_fields_of_the_wrong_type_and_booleans(self):
+        # "items": 5 is not a list, and true is not a rank although Python counts it as 1.
+        for result in ({"items": 5, "item_types": 7}, {"items": [organic(True, "lanbilder.se")]}):
+            r = positions.row(result, "lanbilder.se")
+            self.assertEqual((r["position"], r["results"], r["blocks"]), ("", 0, ""))
+
+    def test_same_site_ignores_case_of_the_site_and_empty_values(self):
+        self.assertTrue(positions.same_site("lanbilder.se", "Lanbilder.SE"))
+        self.assertFalse(positions.same_site(None, ""))
+        self.assertFalse(positions.same_site(123, "lanbilder.se"))
 
 
 class Files(unittest.TestCase):
@@ -112,6 +137,88 @@ class Files(unittest.TestCase):
         self.assertEqual(lines[0].split("\t"), positions.COLUMNS)
         self.assertEqual(lines[2].split("\t")[:4], ["heavenhack", "10", "1", "https://lanbilder.se/heavenhack/"])
         self.assertIn("4 terms, lanbilder.se found for 1", out.getvalue())
+
+    def test_tab_and_line_break_in_a_term_stay_in_one_cell(self):
+        # A tab or line break inside a value would split the row and shift the columns.
+        self.save(os.path.join(self.raw, "8.json"),
+                  {"tasks": [{"result": [{"keyword": "a\tx\ny", "items": []}]}]})
+        with redirect_stdout(io.StringIO()):
+            positions.main([self.vol, self.raw, self.out])
+        with open(self.out) as f:
+            lines = f.read().splitlines()
+        self.assertEqual(len(lines), 6)  # header and five terms, no split row
+        self.assertTrue(all(len(l.split("\t")) == len(positions.COLUMNS) for l in lines))
+        self.assertIn("a x y", [l.split("\t")[0] for l in lines])
+
+    def test_a_term_saved_twice_gives_one_row_with_the_fuller_answer(self):
+        # "0.json" sorts first and is empty; the answer that has results must win.
+        self.save(os.path.join(self.raw, "0.json"),
+                  {"tasks": [{"result": [{"keyword": "heavenhack", "items": []}]}]})
+        rows = [r for r in positions.build(self.vol, self.raw) if r["term"] == "heavenhack"]
+        self.assertEqual([(r["position"], r["volume"]) for r in rows], [(1, 10)])
+
+    def test_results_without_a_term_or_with_odd_shapes_are_skipped(self):
+        for n, answer in enumerate(({"tasks": 7}, {"tasks": [{"result": 5}]},
+                                    {"tasks": [{"result": [{"keyword": 123, "items": []}, {"items": []}]}]})):
+            self.save(os.path.join(self.raw, f"odd{n}.json"), answer)
+        self.assertEqual(len(positions.build(self.vol, self.raw)), 4)
+
+    def test_folder_name_with_brackets_is_a_name_not_a_pattern(self):
+        raw = os.path.join(self.tmp.name, "r[1]")
+        os.makedirs(raw)
+        self.save(os.path.join(raw, "1.json"), {"tasks": [{"result": [{"keyword": "lan", "items": []}]}]})
+        self.assertEqual(len(positions.build(self.vol, raw)), 1)
+
+    def test_main_refuses_an_input_under_another_name(self):
+        hard = os.path.join(self.tmp.name, "hard.tsv")
+        os.link(self.vol, hard)  # the same file, so writing it would empty the volume file
+        soft = os.path.join(self.tmp.name, "soft.tsv")
+        os.symlink(os.path.join(self.raw, "new.json"), soft)  # would create an "answer" in RAWDIR
+        for out in (hard, soft):
+            with self.assertRaises(SystemExit) as e:
+                positions.main([self.vol, self.raw, out])
+            self.assertIn("refused", str(e.exception))
+        with open(self.vol) as f:
+            self.assertIn("tasks", json.load(f))
+
+    def test_true_is_not_a_search_volume(self):
+        self.save(self.vol, {"tasks": [{"result": [{"keyword": "lan", "search_volume": True}]}]})
+        self.assertEqual(positions.volumes(self.vol), {"lan": 0})
+
+    def test_answers_of_another_shape_are_skipped(self):
+        self.save(os.path.join(self.raw, "10.json"), [])
+        self.save(os.path.join(self.raw, "11.json"), {"tasks": [None, {"result": [None, 5]}]})
+        self.assertEqual(len(positions.build(self.vol, self.raw)), 4)
+
+    def test_volume_as_text_or_without_keyword_counts_as_zero_or_is_skipped(self):
+        self.save(self.vol, {"tasks": [{"result": [{"keyword": "lan", "search_volume": "50"}, {"search_volume": 9}]}]})
+        self.assertEqual(positions.volumes(self.vol), {"lan": 0})
+
+    def test_main_refuses_to_overwrite_an_input(self):
+        for out in (self.vol, os.path.join(self.raw, "1.json"), os.path.join(self.raw, "new.json")):
+            with self.assertRaises(SystemExit) as e:
+                positions.main([self.vol, self.raw, out])
+            self.assertIn("refused", str(e.exception))
+        with open(self.vol) as f:
+            self.assertIn("tasks", json.load(f))  # the volume file is untouched
+
+    def test_main_stops_with_a_message_for_expected_faults(self):
+        cases = {
+            "no folder": [self.vol, os.path.join(self.tmp.name, "nope"), self.out],
+            "stopped": [os.path.join(self.tmp.name, "missing.json"), self.raw, self.out],
+            "stopped:": [self.vol, self.raw, os.path.join(self.tmp.name, "nodir", "o.tsv")],
+        }
+        for text, args in cases.items():
+            with self.assertRaises(SystemExit) as e:
+                positions.main(args)
+            self.assertIn(text, str(e.exception))
+
+    def test_main_stops_on_broken_json_and_writes_no_table(self):
+        with open(os.path.join(self.raw, "7.json"), "w") as f:
+            f.write("{not json")
+        with self.assertRaises(SystemExit):
+            positions.main([self.vol, self.raw, self.out])
+        self.assertFalse(os.path.exists(self.out))
 
     def test_main_for_another_site(self):
         out = io.StringIO()

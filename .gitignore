@@ -24,3 +24,4 @@ deviation-report_*.md
 
 # Test coverage output
 frontend/coverage
+__pycache__/
