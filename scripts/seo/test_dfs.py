@@ -230,6 +230,48 @@ class Buy(Base):
         self.assertEqual(json.loads(self.read("out.json")), answer)
         self.assertEqual(dfs.spent(), 0.09)
 
+    def test_normal_call_books_the_estimate_and_then_corrects_it(self):
+        # Two lines: the estimate before the call, then the difference to the real cost.
+        self.buy({"cost": 0.09})
+        amounts = [line.split("\t")[1] for line in self.read("spend.tsv").splitlines()[1:]]
+        self.assertEqual(amounts, ["0.1000", "-0.0100"])
+
+    def test_call_that_cost_more_than_the_estimate_is_corrected_upwards(self):
+        self.buy({"cost": 0.25})
+        self.assertEqual(dfs.spent(), 0.25)
+
+    def test_free_call_sums_to_nothing(self):
+        self.buy({"cost": 0})
+        self.assertEqual(dfs.spent(), 0.0)
+
+    def test_estimate_is_in_the_file_while_the_call_runs(self):
+        seen = []
+        self.buy(side_effect=lambda *a: seen.append(dfs.spent()) or {"cost": 0.09})
+        self.assertEqual(seen, [0.10])
+
+    def test_interrupted_call_leaves_the_estimate_counted(self):
+        # Ctrl-C is not an Exception, so no handler runs. The estimate written before
+        # the call is all that stops the spend file from saying too little.
+        for stop in (KeyboardInterrupt, SystemExit):
+            with self.subTest(stop=stop.__name__):
+                out = f"{stop.__name__}.json"
+                before = dfs.spent()
+                with self.assertRaises(stop):
+                    self.buy(side_effect=stop(), out=out)
+                self.assertEqual(round(dfs.spent() - before, 4), 0.10)
+                self.assertEqual(json.loads(self.read(out)), {"pending": "thing"})
+
+    def test_spend_file_that_cannot_be_written_stops_before_paying(self):
+        # Bad path: without a line for the estimate there must be no call and no
+        # leftover reservation, or the next run would refuse a call nobody paid for.
+        fake = mock.Mock()
+        with mock.patch.object(dfs, "append", side_effect=OSError("disk full")):
+            with mock.patch.object(dfs, "call", fake), self.assertRaises(SystemExit) as e:
+                dfs.buy("/p", [1], 0.10, self.path("out.json"), "thing")
+        self.assertIn("nothing was paid", str(e.exception))
+        fake.assert_not_called()
+        self.assertFalse(os.path.exists(self.path("out.json")))
+
     def test_odd_answer_is_kept_and_the_estimate_is_logged(self):
         self.buy(["not", "a", "dict"])
         self.assertEqual(json.loads(self.read("out.json")), ["not", "a", "dict"])
