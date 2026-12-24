@@ -2,3 +2,5 @@ time	usd	what
 2026-12-24 10:46	0.0900	search volume, 111 terms
 2026-12-24 10:46	0.5082	Google results depth 100, 77 terms
 2026-12-24 10:58	0.0264	collecting Google results
+2026-12-24 11:15	0.4524	collecting Google results
+2026-12-24 11:15	-0.5082	correction: collecting is not a second charge (balance 50.02 USD before and after collecting 71 answers); the settled price of the order of 77 is the 0.4788 in the two lines above, not the 0.5082 reserved when it was posted
