@@ -1,7 +1,7 @@
 # Sprint 23: SEO-10, where lanbilder.se stands on Google and what to change
 
-**Status:** in progress (opened 2026-12-24, operator: "add to backlog … seo analysis as a first step"; PM relayed 2026-12-24: "ensure that lanbilder picks up the backlog and starts the sprint-superloop now")
-**Current ticket:** none (all six tickets done; closing `qa` and retro next)
+**Status:** done (closed 2026-12-24; opened 2026-12-24, operator: "add to backlog … seo analysis as a first step"; PM relayed 2026-12-24: "ensure that lanbilder picks up the backlog and starts the sprint-superloop now")
+**Current ticket:** none
 **Last completed:** T-05 (`done`: report and seven proposed rows)
 **Budget:** 8h estimated. Below the band on purpose: SEO-10 is the only row that waits for nobody, and no work is invented to fill a sprint.
 
@@ -31,3 +31,30 @@ The operator opens one report on the share: a table term / searches a month / ou
 - 2026-12-24: the super-loop rules changed (PM, operator-approved, `/srv/share/pm/superloop-skills-20261224.md`). From T-06 on: `qa-testquality` per code ticket, `qa-secrets` before every commit, `qa` once before the retro. T-06 changed from a review to tests (1.5 h, no longer depends on T-04); a blocked ticket is set `blocked` and the next one taken. Budget now 8 h.
 
 ## Retro
+
+Closed 2026-12-24.
+
+**Shipped (6 of 6 tickets):** access and prices (T-01), the list of 111 terms (T-02), search volumes (T-03), Google's first 100 results for 77 terms and the position table (T-04), the report with seven proposed rows SEO-11 to SEO-17 (T-05), tests for the script (T-06). Closing `qa`: 9 review agents, 25 findings in the two scripts, all fixed (`460b0e2`, report `__doc/code_reviews/20261224-1215_sprint-23-seo-scripts.md`); 77 tests.
+
+**Not shipped:** nothing. Nothing went live: the sprint's result is a report and two helper scripts that run by hand.
+
+**Money:** 0.5688 USD of 5.00 (two paid calls). Balance read after the last free call: 50.02 USD.
+
+**Estimates:** 8 h estimated, about 3.5 h of work, of which the closing review and its fixes were more than a third. T-01 to T-03 were done before the sprint was opened and recorded after the fact.
+
+**Backlog:** 4 open rows before (SEO-10 and three OPS rows that wait), 10 after (seven SEO rows found by the analysis, three OPS rows). The growth is discovered work, which was the sprint's goal.
+
+**What went wrong:**
+- The work was started straight from the operator's message, before a sprint existed. PM relayed the operator: "work should not be taken and worked on outside a sprint-superloop". The rule is now in the global instructions (PM); no second rule is added here.
+- The first version of the paid-call script was written for the two calls of the afternoon and tested only on its common path. The closing review found that nearly every failure path either lost a cost or allowed a second payment.
+- While fixing, a test file failed to save and the old tests ran against the new code: two requests went to the real service with a dummy login (no cost).
+- A review agent stalled on a permission prompt (a wildcard delete after a folder change); PM noticed it.
+
+Lesson: tests of code that calls a paid service block the network for the whole test module, not per test → `scripts/seo/test_dfs.py` (`block_network`, with a test that proves it), commit `460b0e2`.
+Lesson: a script that spends money sends every paid call through one function that reserves the answer file before paying and logs the cost before saving → `PROJECT_RULES.md` (Python helper scripts) and the tests of `buy()`, commit `460b0e2`; sent to PM for the other sessions that use the same account.
+Lesson: review agents get the shell rule in their prompt (no `cd`, no `rm`, a new folder per case, absolute paths) → proposed to PM for the shared `qa` skill, which only PM or the operator changes.
+
+**Evaluation:** every ticket closed; the backlog grew by discovered work only; nothing landed that no ticket asked for except the cache-file clean-up (a fault of this sprint's own commits); 8 h is under the 20 to 40 band because no other row was workable; the next sprint's rows were written today from live checks.
+
+## Demo notes
+Report: `/srv/share/hosting/lanbilder2/seo-analysis-2026-12-24.md`. Table: `docs/seo/positions-20261224.tsv`. Rebuild it: `python3 scripts/seo/positions.py docs/seo/volume-20261224.json /code/lanbilder2/seo-raw/serp-20261224 <out.tsv>`.
