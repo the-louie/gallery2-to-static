@@ -133,6 +133,9 @@ function run(): void {
   assert.deepStrictEqual(image!.isPartOf, { '@type': 'ImageGallery', name: 'Fre</script>dag', url: `${S}/dh/fredag/` });
   assert.strictEqual(photoCrumbs!.itemListElement.length, 4, 'the photo is the last breadcrumb step');
   assert.strictEqual(photoCrumbs!.itemListElement[3].item, `${S}/dh/fredag/p1`);
+  // bad path: a site without a name gives no credit line, not the bare word "Via"
+  const [nameless] = ldOf(renderPhotoPage(SHELL, { ...site, siteName: ' ' }, file, '/dh/fredag', slugs, 1));
+  assert.ok(!('creditText' in nameless!), 'no site name: no credit line');
   // a photo without a photographer credits the site on its own page too, and names no creator
   const [plain] = ldOf(renderPhotoPage(SHELL, site, file, '/dh/fredag', slugs, 1));
   assert.strictEqual(plain!.creditText, 'Via lanbilder.se', 'the same line on the photo page');
