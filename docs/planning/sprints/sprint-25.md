@@ -1,6 +1,6 @@
 # Sprint 25: the two small rows that wait for nobody
 
-**Status:** in progress (opened 2026-12-24)
+**Status:** done (closed 2026-12-24; opened 2026-12-24)
 **Current ticket:** none (both tickets done)
 **Last completed:** T-02 (`done`, commit `2666190` on `seo-13-thumbnails`)
 **Budget:** 2h estimated (band 20–40h; smaller because every other open row waits for the operator or a date)
@@ -25,3 +25,16 @@ Two test runs the operator can repeat: `python3 -W error scripts/seo/test_dfs.py
 ## Scope changes
 
 ## Retro
+Closing review: `__doc/code_reviews/20261224-1400_sprint-25-spend-log-and-thumbnail-mark.md`. No high or medium finding;
+3 low and 1 nit, all fixed (`1195b8f`, and `136fc75` on the thumbnails branch).
+
+Shipped:
+- T-01 the DataForSEO script counts a call's estimate before it pays; 56 tests. Nothing to deploy.
+- T-02 a sub-album whose standing photo has a failed thumbnail gets a plain link. On `seo-13-thumbnails`, not live.
+
+Not shipped: nothing. Estimate: 2 h planned, 2 of 2 tickets closed.
+
+Backlog: no new row. Every open row now waits for the operator, a date or a merge.
+
+Lesson of sprint 24 checked (search limits in agent prompts): the one agent of this sprint had them and kept to them.
+lessons: none
