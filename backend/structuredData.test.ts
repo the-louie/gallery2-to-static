@@ -14,9 +14,14 @@ const parsed = (html: string): unknown => JSON.parse(/^<script type="application
 
 function run(): void {
   // --- isoDate ---
-  assert.strictEqual(isoDate(1132995297), '2005-11-26', 'a Unix time as a UTC date');
+  assert.strictEqual(isoDate(1132995297), '2005-11-26', 'a Unix time as a date');
   assert.strictEqual(isoDate(1), '1970-01-01', 'the smallest time that counts');
-  for (const bad of [0, -5, NaN, Infinity, null, undefined, 9e15, '1132995297' as unknown as number]) assert.strictEqual(isoDate(bad), null, `no date for ${String(bad)}`);
+  // the Swedish day, not the UTC day: 22:30 UTC on 30 June is 00:30 on 1 July in Sweden (summer time)
+  assert.strictEqual(isoDate(Date.UTC(2006, 5, 30, 22, 30) / 1000), '2006-07-01', 'a summer night belongs to the Swedish day');
+  assert.strictEqual(isoDate(Date.UTC(2006, 11, 31, 22, 59) / 1000), '2006-12-31', 'winter time is one hour ahead: 23:59 Swedish time');
+  assert.strictEqual(isoDate(Date.UTC(2006, 11, 31, 23, 0) / 1000), '2007-01-01', 'and 00:00 on new year\'s day');
+  assert.strictEqual(isoDate(Date.UTC(9999, 11, 30) / 1000), '9999-12-30', 'the last four-digit year');
+  for (const bad of [0, -5, NaN, Infinity, null, undefined, 9e15, 8.64e12, Date.UTC(10000, 0, 2) / 1000, '1132995297' as unknown as number]) assert.strictEqual(isoDate(bad), null, `no date for ${String(bad)}`);
 
   // --- breadcrumbLd ---
   const bc = breadcrumbLd([{ name: 'lanbilder.se', url: `${S}/` }, { name: ' DreamHack \n Winter ', url: `${S}/dreamhack/` }]);
@@ -51,6 +56,12 @@ function run(): void {
       { '@type': 'ImageObject', name: 'Bild 2', url: `${S}/a/b2`, contentUrl: `${S}/g2data/resized/a/b2.jpg` },
     ],
   }, 'a gallery with every field, and a photo with only the required ones');
+  // credit: the photographer when known, else the fallback (the site), and never a Person made of the site
+  const credited = galleryLd({ name: 'x', url: 'u', siteName: 's', siteUrl: 'su', photos: [p(1, { credit: ' lanbilder.se ' }), p(2, { creator: 'Anna', credit: 'lanbilder.se' }), p(3, { creator: '  ', credit: '  ' })] }).associatedMedia as Array<Record<string, unknown>>;
+  assert.strictEqual(credited[0]!.creditText, 'lanbilder.se', 'no photographer: the fallback credit');
+  assert.ok(!('creator' in credited[0]!), 'the fallback is not a creator');
+  assert.strictEqual(credited[1]!.creditText, 'Anna', 'the photographer wins over the fallback');
+  assert.ok(!('creditText' in credited[2]!) && !('creator' in credited[2]!), 'nobody to credit: no field');
   // bad path: what is not known is left out, never written as null or an empty string
   const bare = galleryLd({ name: 'Tom', url: `${S}/tom/`, description: '  ', image: null, siteName: 'lanbilder.se', siteUrl: `${S}/`, photos: [] });
   assert.deepStrictEqual(Object.keys(bare), ['@context', '@type', 'name', 'url', 'isPartOf'], 'no description, image or photos');
@@ -86,10 +97,10 @@ function run(): void {
   // --- in the pages: an album page and a photo page ---
   const SHELL = '<!doctype html><html><head><title>x</title></head><body><div id="root"></div></body></html>';
   const site = { siteName: 'lanbilder.se', siteUrl: S, siteDescription: 'Bilder' } as SiteInfo;
-  const child = (n: number, extra: Record<string, unknown> = {}): Child => ({ id: n, type: 'GalleryPhotoItem', title: `P ${n}`, pathComponent: `x/p${n}.jpg`, urlPath: `x/p ${n}.jpg`, resizeUrlPath: `x/p ${n}.jpg`, thumbnailUrlPath: `x/t__p${n}.jpg`, timestamp: 1132995297, ...extra }) as unknown as Child;
+  const child = (n: number, extra: Record<string, unknown> = {}): Child => ({ id: n, type: 'GalleryPhotoItem', title: `P ${n}`, pathComponent: `x/p${n}.jpg`, urlPath: `x/p ${n}.jpg`, resizeUrlPath: `x/p ${n}.jpg`, thumbnailUrlPath: `x/t__p${n}.jpg`, thumb_width: 150, thumb_height: 100, timestamp: 1132995297, ...extra }) as unknown as Child;
   const file = {
     metadata: { albumId: 2, albumTitle: 'Fre</script>dag', albumDescription: 'Fredagens bilder', previewImage: '/g2data/resized/x/p%201.jpg', breadcrumbPath: [{ id: 7, title: 'Home', path: '/' }, { id: 1, title: 'DH', path: '/dh' }, { id: 2, title: 'Fre</script>dag', path: '/dh/fredag' }] },
-    children: [child(1, { photographer: 'Anna' }), child(2, { thumbnailMissing: true }), child(3, { urlPath: null })],
+    children: [child(1, { photographer: 'Anna' }), child(2, { thumbnailMissing: true }), child(3, { urlPath: null }), child(4, { thumb_width: null, thumb_height: null })],
   } as unknown as AlbumFile;
   const ldOf = (page: string): Array<Record<string, any>> => {
     const all = page.match(/<script type="application\/ld\+json" data-ld="1">[\s\S]*?<\/script>/g) ?? [];
@@ -104,11 +115,14 @@ function run(): void {
   assert.strictEqual(gallery!.url, `${S}/dh/fredag/`, 'the canonical address');
   assert.strictEqual(gallery!.image, `${S}/g2data/resized/x/p%201.jpg`);
   assert.strictEqual(gallery!.description, 'Fredagens bilder');
-  assert.deepStrictEqual(gallery!.associatedMedia.map((m: { url: string }) => m.url), [`${S}/dh/fredag/p1`, `${S}/dh/fredag/p2`], 'the photos that have a file, at their page addresses');
+  assert.deepStrictEqual(gallery!.associatedMedia.map((m: { url: string }) => m.url), [`${S}/dh/fredag/p1`, `${S}/dh/fredag/p2`, `${S}/dh/fredag/p4`], 'the photos that have a file, at their page addresses');
+  assert.ok(!('thumbnailUrl' in gallery!.associatedMedia[2]), 'a thumbnail that is not made yet is not named');
   assert.strictEqual(gallery!.associatedMedia[0].contentUrl, `${S}/g2data/resized/x/p%201.jpg`, 'the 1024 px copy, URL-encoded');
   assert.strictEqual(gallery!.associatedMedia[0].thumbnailUrl, `${S}/g2data/thumbnails/x/t__p1.jpg`);
   assert.strictEqual(gallery!.associatedMedia[0].creator.name, 'Anna');
   assert.ok(!('thumbnailUrl' in gallery!.associatedMedia[1]), 'a failed thumbnail is not named');
+  assert.strictEqual(gallery!.associatedMedia[1].creditText, 'lanbilder.se', 'a photo without photographer credits the site');
+  assert.strictEqual(gallery!.associatedMedia[0].creditText, 'Anna');
   assert.deepStrictEqual(crumbs!.itemListElement.map((e: { name: string; item: string }) => [e.name, e.item]), [['lanbilder.se', `${S}/`], ['DH', `${S}/dh/`], ['Fre</script>dag', `${S}/dh/fredag/`]], 'the breadcrumb: the root as the site, canonical addresses');
   const slugs = photoSlugs(file);
   const [image, photoCrumbs] = ldOf(renderPhotoPage(SHELL, site, file, '/dh/fredag', slugs, 0));

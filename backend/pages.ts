@@ -174,8 +174,10 @@ function ldPhoto(site: SiteInfo, base: string, photo: Child, slug: string): LdPh
         name: photo.title?.trim() || slug,
         url: site.siteUrl + base + encodeURIComponent(slug),
         contentUrl: site.siteUrl + photoPreviewImage(photo.urlPath, Boolean(photo.resizeUrlPath)),
-        thumbnailUrl: photo.thumbnailUrlPath && !photo.thumbnailMissing ? `${site.siteUrl}/g2data/thumbnails/${encodePath(photo.thumbnailUrlPath)}` : null,
+        // a thumbnail exists when its size is known: the generator sets the size only for a made, unfailed one
+        thumbnailUrl: photo.thumbnailUrlPath && !photo.thumbnailMissing && photo.thumb_width != null ? `${site.siteUrl}/g2data/thumbnails/${encodePath(photo.thumbnailUrlPath)}` : null,
         creator: photo.photographer,
+        credit: site.siteName,
         timestamp: photo.timestamp,
     };
 }

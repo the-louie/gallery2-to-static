@@ -9,7 +9,7 @@
 
 const CONTEXT = 'https://schema.org';
 
-/** Photos listed inside an album's `ImageGallery`. More would add about 250 bytes a photo to the page. */
+/** Photos listed inside an album's `ImageGallery`. Each one adds 400 to 600 bytes to the page. */
 export const GALLERY_MAX_PHOTOS = 50;
 
 export interface LdCrumb {
@@ -28,6 +28,8 @@ export interface LdPhoto {
     thumbnailUrl?: string | null;
     /** The photographer's name; left out when unknown. */
     creator?: string | null;
+    /** Who to credit when the photographer is unknown: the site's name. */
+    credit?: string | null;
     /** Unix seconds; left out when missing or not a real date. */
     timestamp?: number | null;
 }
@@ -47,12 +49,20 @@ type Ld = Record<string, unknown>;
 
 const text = (s: string | null | undefined): string => (s ?? '').replace(/\s+/g, ' ').trim();
 
-/** The date of a Unix time as YYYY-MM-DD (UTC), or null when it is not a usable time. */
+/** The site's time zone: a photo taken at 00:30 on a Swedish summer night belongs to that day, not the UTC day before. */
+const SITE_TIME_ZONE = 'Europe/Stockholm';
+/** sv-SE writes a date as YYYY-MM-DD, which is also the ISO 8601 form schema.org asks for. */
+const DATE_FORMAT = new Intl.DateTimeFormat('sv-SE', { timeZone: SITE_TIME_ZONE, year: 'numeric', month: '2-digit', day: '2-digit' });
+
+/** The Swedish calendar date of a Unix time as YYYY-MM-DD, or null when it is not a usable time. */
 export function isoDate(seconds: number | null | undefined): string | null {
     if (typeof seconds !== 'number' || seconds <= 0) return null;
     // a time that is not a number of seconds (NaN, infinite, beyond the calendar) gives an invalid date
     const d = new Date(seconds * 1000);
-    return Number.isNaN(d.getTime()) ? null : d.toISOString().slice(0, 10);
+    if (Number.isNaN(d.getTime())) return null;
+    const date = DATE_FORMAT.format(d);
+    // a year of more than four digits is no date a reader of the page could mean
+    return /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : null;
 }
 
 /**
@@ -73,11 +83,11 @@ export function breadcrumbLd(crumbs: LdCrumb[]): Ld | null {
 function imageObject(p: LdPhoto): Ld {
     const out: Ld = { '@type': 'ImageObject', name: text(p.name), url: p.url, contentUrl: p.contentUrl };
     if (p.thumbnailUrl) out.thumbnailUrl = p.thumbnailUrl;
+    // Google's image metadata needs a credit; without a known photographer the site is credited.
     const creator = text(p.creator);
-    if (creator) {
-        out.creator = { '@type': 'Person', name: creator };
-        out.creditText = creator;
-    }
+    if (creator) out.creator = { '@type': 'Person', name: creator };
+    const credit = creator || text(p.credit);
+    if (credit) out.creditText = credit;
     const date = isoDate(p.timestamp);
     if (date) out.dateCreated = date;
     return out;
