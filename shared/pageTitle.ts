@@ -38,10 +38,11 @@ export const IMPORT_YEAR = 2005;
 const FIRST_OLD_YEAR = 90;
 
 /**
- * A name that ends in a word of letters only, an optional space or apostrophe, and exactly two
- * digits. The word may not hold digits itself: "day 0x05" is a hexadecimal number, not a year.
+ * A name that ends in a word of letters only, an optional space, an optional apostrophe, and
+ * exactly two digits ("Winter 04", "Winter'04", "Winter '04"). The word may not hold digits itself:
+ * "day 0x05" is a hexadecimal number, not a year.
  */
-const RE_TWO_DIGIT_END = /^((?:.*[^\p{L}\p{N}])?\p{L}+)[ '’]?(\d{2})$/u;
+const RE_TWO_DIGIT_END = /^((?:.*[^\p{L}\p{N}])?\p{L}+) ?['’]?(\d{2})$/u;
 
 /**
  * An album name with its two-digit year written out: "DreamHack Winter 04" gives "DreamHack Winter
@@ -129,6 +130,8 @@ export function eventName(breadcrumb: ReadonlyArray<TitleCrumb> | null | undefin
 function albumNames(album: TitleAlbum): string[] {
     const trail = album.metadata.breadcrumbPath ?? [];
     const names = trail.slice(1).slice(-2).reverse().map(crumbName);
+    // An album without a title has a placeholder in its breadcrumb step ("Album 123"); it is no name.
+    if (trail.length > 1 && album.metadata.albumTitle !== undefined && !album.metadata.albumTitle?.trim()) names[0] = '';
     if (names.length === 0 && trail.length !== 1 && album.metadata.albumTitle?.trim()) names.push(album.metadata.albumTitle.trim());
     const event = eventName(trail);
     if (event) names.push(event);
@@ -154,8 +157,8 @@ export function photoAltText(album: TitleAlbum, photo: TitlePhoto): string {
 }
 
 /**
- * The title of the start page. For now the site's name, as before; the operator picks the final
- * wording (sprint 24, T-05), and it then changes here, for the static page and the app at once.
+ * The title of the start page: the site's name. The one place to change it, for the static page
+ * and the app at once.
  */
 export function homeTitle(siteName: string): string {
     return siteName;
