@@ -51,8 +51,8 @@ const text = (s: string | null | undefined): string => (s ?? '').replace(/\s+/g,
 
 /** The site's time zone: a photo taken at 00:30 on a Swedish summer night belongs to that day, not the UTC day before. */
 const SITE_TIME_ZONE = 'Europe/Stockholm';
-/** sv-SE writes a date as YYYY-MM-DD, which is also the ISO 8601 form schema.org asks for. */
-const DATE_FORMAT = new Intl.DateTimeFormat('sv-SE', { timeZone: SITE_TIME_ZONE, year: 'numeric', month: '2-digit', day: '2-digit' });
+/** Year, month and day in the site's time zone; read as parts, so the result does not depend on a locale's date pattern. */
+const DATE_PARTS = new Intl.DateTimeFormat('en-US', { timeZone: SITE_TIME_ZONE, year: 'numeric', month: '2-digit', day: '2-digit' });
 
 /** The Swedish calendar date of a Unix time as YYYY-MM-DD, or null when it is not a usable time. */
 export function isoDate(seconds: number | null | undefined): string | null {
@@ -60,8 +60,9 @@ export function isoDate(seconds: number | null | undefined): string | null {
     // a time that is not a number of seconds (NaN, infinite, beyond the calendar) gives an invalid date
     const d = new Date(seconds * 1000);
     if (Number.isNaN(d.getTime())) return null;
-    const date = DATE_FORMAT.format(d);
-    // a year of more than four digits is no date a reader of the page could mean
+    const part = (type: 'year' | 'month' | 'day'): string => DATE_PARTS.formatToParts(d).find((p) => p.type === type)?.value ?? '';
+    const date = `${part('year')}-${part('month')}-${part('day')}`;
+    // a year of more or fewer than four digits is no date a reader of the page could mean
     return /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : null;
 }
 

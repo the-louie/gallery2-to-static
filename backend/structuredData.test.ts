@@ -132,6 +132,10 @@ function run(): void {
   assert.deepStrictEqual(image!.isPartOf, { '@type': 'ImageGallery', name: 'Fre</script>dag', url: `${S}/dh/fredag/` });
   assert.strictEqual(photoCrumbs!.itemListElement.length, 4, 'the photo is the last breadcrumb step');
   assert.strictEqual(photoCrumbs!.itemListElement[3].item, `${S}/dh/fredag/p1`);
+  // a photo without a photographer credits the site on its own page too, and names no creator
+  const [plain] = ldOf(renderPhotoPage(SHELL, site, file, '/dh/fredag', slugs, 1));
+  assert.strictEqual(plain!.creditText, 'lanbilder.se', 'the site is credited on the photo page');
+  assert.ok(!('creator' in plain!), 'and no creator is named');
   // bad path: a photo without a picture file has a page with the breadcrumb only
   const lone = ldOf(renderPhotoPage(SHELL, site, file, '/dh/fredag', slugs, 2)) as unknown as Record<string, any>;
   assert.strictEqual(lone['@type'], 'BreadcrumbList', 'no ImageObject without a file');
