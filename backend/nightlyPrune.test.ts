@@ -7,12 +7,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const script = readFileSync(new URL('../deploy/nightly.sh', import.meta.url), 'utf8');
-const lines = script.split('\n').filter((l) => l.startsWith('ls -1t '));
+const lines = script.split('\n').filter((l) => l.startsWith('ls -1r '));
 // Exactly one line may list the copies: two would mean the test runs only half of the clean-up.
 assert.strictEqual(lines.length, 1, 'nightly.sh has exactly one line that lists the database copies');
 const pruneLine = lines[0]!;
 
-/** A folder with `names` as files; the first name is the oldest (one minute between each). */
+/** A folder with `names` as files; the first name has the oldest file time (one minute between each). */
 function folder(names: string[]): string {
     const dir = mkdtempSync(join(tmpdir(), 'nightly-prune-'));
     const start = Date.UTC(2026, 0, 1) / 1000;
@@ -51,13 +51,19 @@ function run(): void {
         dirs.push(dir);
         assert.deepStrictEqual(prune(dir).left, many.slice(0, 30));
 
-        // Age decides, not the name: the file that was written first goes, whatever it is called.
-        const odd = ['gallery-29991231-0413.sqlite', ...many.slice(0, 30)];
-        dir = folder(odd);
+        // The name decides, not the file's time: the copies carry the database's own time (cp -p), so a copy can be
+        // new and still have an old time. Here the newest name was written first, and it stays; the oldest name goes.
+        const lateName = 'gallery-20260201-0413.sqlite';
+        dir = folder([lateName, ...many.slice(0, 30)]);
         dirs.push(dir);
-        r = prune(dir);
-        assert.ok(!r.left.includes('gallery-29991231-0413.sqlite'), 'the oldest file is deleted even with the newest name');
-        assert.strictEqual(r.left.length, 30);
+        assert.deepStrictEqual(prune(dir).left, [...many.slice(1, 30), lateName]);
+
+        // Boundary: every copy has the same time (nights without a change to the database). The 30 newest names
+        // stay, so the copy just made is never the one deleted.
+        dir = folder(many);
+        dirs.push(dir);
+        for (const name of many) utimesSync(join(dir, name), 1767225600, 1767225600);
+        assert.deepStrictEqual(prune(dir).left, many.slice(3));
 
         // Bad path: files that are not nightly copies are never touched, however old they are
         // (hand-made copies, also one that starts with "gallery-", dates one digit short, the folders of earlier
@@ -80,8 +86,8 @@ function run(): void {
         assert.strictEqual(missing.status, 0);
         assert.deepStrictEqual(readdirSync(dir), ['manual.sqlite']);
 
-        // The old behaviour is gone: nothing is renamed to ".pruned-".
-        assert.ok(!script.includes('.pruned-'), 'nightly.sh no longer renames old copies');
+        // Old copies are deleted, not kept under a hidden name: the script never writes a ".pruned-" file.
+        assert.ok(!script.includes('.pruned-'), 'nightly.sh renames nothing to .pruned-');
     } finally {
         for (const d of dirs) rmSync(d, { recursive: true, force: true });
     }

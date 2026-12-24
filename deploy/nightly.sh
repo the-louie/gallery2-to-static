@@ -11,6 +11,8 @@ cd $A/backend
 mkdir -p "$B"
 cp -p "$DB" "$B/gallery-$(date +%Y%m%d-%H%M).sqlite"
 # Keep the 30 newest nightly copies and delete the older ones. Only names of the form gallery-YYYYMMDD-HHMM.sqlite
-# count: a copy made by hand under another name is never deleted (the test backend/nightlyPrune.test.ts runs this line).
-ls -1t "$B"/gallery-[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]-[0-9][0-9][0-9][0-9].sqlite | tail -n +31 | while read -r old; do rm -f -- "$old"; done
+# count: a copy made by hand under another name is never deleted. Newest means by name (the names are dates): the
+# copies carry the database's own file time (cp -p), which is equal for nights without a change, so the time cannot
+# order them (the test backend/nightlyPrune.test.ts runs this line).
+ls -1r "$B"/gallery-[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]-[0-9][0-9][0-9][0-9].sqlite | tail -n +31 | while read -r old; do rm -f -- "$old"; done
 echo "nightly done: $(date -Is)"
