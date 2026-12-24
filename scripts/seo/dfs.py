@@ -10,8 +10,9 @@ Standard library only. The login is read at run time from the file named in
 DATAFORSEO_CREDS and is never printed or stored. Every paid call appends two
 lines to docs/seo/dataforseo-spend.tsv: the estimate before the call, and after
 it the difference to what the call did cost (often negative). A run that is
-stopped during the call leaves the estimate, so the file can say too much but
-never too little. A call that would pass BUDGET is refused.
+stopped during the call leaves the estimate, so the file says too much rather
+than nothing (too little only if the call cost more than its estimate). A call
+that would pass BUDGET is refused.
 
 How a paid call is kept from being paid twice: OUT is created before the call
 (the call is refused if it exists) and holds a "pending" note until the answer
@@ -123,7 +124,7 @@ def reserve(out, what):
 
 def book(estimate, out, what):
     """Count the estimate before paying. If that cannot be written, nothing is bought."""
-    line = f"{datetime.datetime.now():%Y-%m-%d %H:%M}\t{estimate:.4f}\testimate {' '.join(str(what).split())}: counted before the call\n"
+    line = f"{datetime.datetime.now():%Y-%m-%d %H:%M}\t{round(estimate * UNIT) / UNIT:.4f}\testimate {' '.join(str(what).split())}: counted before the call\n"
     try:
         append(line)
     except OSError as e:
@@ -147,7 +148,7 @@ def log(cost, what):
     except OSError as e:
         # The money is spent whether or not the file can be written: show the line.
         sys.exit(f"could not write the spend file ({e}); add this line by hand:\n{line}")
-    print(f"cost {cost:.4f} USD, total {spent():.4f} of {BUDGET}")
+    print(f"logged {cost:.4f} USD, total {spent():.4f} of {BUDGET}")
 
 
 def append(line):
@@ -181,8 +182,8 @@ def buy(path, body, estimate, out, what):
         guard(estimate, out)
         reserve(out, what)
         # The estimate is counted before the call. Whatever stops the run during the call
-        # (Ctrl-C, a kill, a power cut), the spend file can then only say too much, never
-        # too little. The line after the call corrects it to what the call did cost.
+        # (Ctrl-C, a kill, a power cut), the spend file then holds the estimate and not
+        # nothing. The line after the call corrects it to what the call did cost.
         book(estimate, out, what)
         try:
             answer = call(path, body)
@@ -191,7 +192,8 @@ def buy(path, body, estimate, out, what):
             sys.exit(f"stopped: the call failed, {out} is left as pending: {e}")
         cost, note = cost_of(answer, estimate)
         # before saving: a full disk must not lose the cost
-        log(cost - estimate, f"settled {what}: cost {cost:.4f}, estimate {estimate:.4f}{note}")
+        # whole 0.0001 USD on both lines, so that their sum is the cost and no rounding is lost
+        log((round(cost * UNIT) - round(estimate * UNIT)) / UNIT, f"settled {what}: cost {cost:.4f}, estimate {estimate:.4f}{note}")
         try:
             save(answer, out)
         except (OSError, TypeError, ValueError) as e:

@@ -240,6 +240,14 @@ class Buy(Base):
         self.buy({"cost": 0.25})
         self.assertEqual(dfs.spent(), 0.25)
 
+    def test_two_lines_sum_to_the_cost_in_whole_units(self):
+        # An estimate and a cost with more than four decimals: each line is rounded, and
+        # rounding the difference by itself would lose 0.0001 (0.0001 - 0.0001 = 0).
+        fake = mock.Mock(return_value={"cost": 0.00006})
+        with mock.patch.object(dfs, "call", fake), redirect_stdout(io.StringIO()):
+            dfs.buy("/p", [1], 0.00012, self.path("small.json"), "thing")
+        self.assertEqual(dfs.spent(), 0.0001)
+
     def test_free_call_sums_to_nothing(self):
         self.buy({"cost": 0})
         self.assertEqual(dfs.spent(), 0.0)
