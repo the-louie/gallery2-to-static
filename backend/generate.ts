@@ -205,6 +205,11 @@ export function buildAlbumFile(t: Tree, albumId: number, memo = new Map<number, 
         const countSpread = { totalDescendantImageCount: c.images, totalDescendantCount: c.items };
         const childCount = t.listed(r.id).length;
         const direct = firstPhoto(t.kids(r.id));
+        // The photo whose thumbnail stands for the album: the chosen highlight, else the album's own
+        // first photo, else the first photo further down. When its thumbnail could not be made, the
+        // album is marked, as the photo itself is, so that a page does not ask for a file that is not there.
+        const shown = chosen?.photo ?? direct ?? hl?.photo;
+        const missingSpread = shown && t.media.get(shown.id)?.thumb_failed ? { thumbnailMissing: true } : {};
         search.push(searchItem(t, r, albumId, uipath, childPath));
         if (direct) {
             const { thumbnailUrlPath } = buildPathsFromPathComponent([...chain, r.path_component, direct.path_component], t.thumbPrefix);
@@ -218,6 +223,7 @@ export function buildAlbumFile(t: Tree, albumId: number, memo = new Map<number, 
                 thumbnailHeight: direct.thumb_height,
                 thumbnailUrlPath: chosen && hlPaths ? hlPaths.thumbnailUrlPath : thumbnailUrlPath,
                 ...highlightSpread,
+                ...missingSpread,
                 ...countSpread,
                 childCount,
                 ...(childSkin ? { skin: childSkin } : {}),
@@ -229,6 +235,7 @@ export function buildAlbumFile(t: Tree, albumId: number, memo = new Map<number, 
             path: childPath,
             ...(chosen && hlPaths ? { thumbnailUrlPath: hlPaths.thumbnailUrlPath } : {}),
             ...highlightSpread,
+            ...missingSpread,
             ...countSpread,
             childCount,
             ...(childSkin ? { skin: childSkin } : {}),

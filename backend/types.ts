@@ -44,6 +44,7 @@ export interface Child {
     /**
      * True when the photo is kept but no thumbnail could be generated (source cannot be decoded,
      * LOGIC-12/LOGIC-31): the frontend shows a placeholder instead of requesting a missing file.
+     * On an album: the photo that stands for it has no thumbnail file (it could not be made).
      */
     thumbnailMissing?: boolean;
     /**

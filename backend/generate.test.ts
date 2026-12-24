@@ -321,8 +321,15 @@ async function run(): Promise<void> {
             await generateAll(db2, out2);
             for (const f of (await fs.readdir(path.join(tmp2, 'data'))).filter((n) => /^\d+\.json$/.test(n))) {
                 if (f === '7.json') continue; // PIN-01 adds the root children's `order` field (see above)
-                assert.strictEqual((await fs.readFile(path.join(out2, f), 'utf-8')).replace(/\s*"previewImage": ?"[^"]*",/, ''), await fs.readFile(path.join(tmp2, 'data', f), 'utf-8'), `${f} not byte-identical with derivatives`);
+                // previewImage and an album's thumbnailMissing are newer than the extractor; both are asserted below or in their own tests
+                const generated = (await fs.readFile(path.join(out2, f), 'utf-8')).replace(/\s*"previewImage": ?"[^"]*",/, '').replace(/("highlightThumbnailUrlPath": "[^"]*",)\s*"thumbnailMissing": true,/g, '$1');
+                assert.strictEqual(generated, await fs.readFile(path.join(tmp2, 'data', f), 'utf-8'), `${f} not byte-identical with derivatives`);
             }
+            // An album is marked when the photo that stands for it has a failed thumbnail, and only then.
+            const dh = (await readJson(path.join(out2, '10.json'))).children as Array<{ type: string; thumbnailMissing?: boolean; highlightThumbnailUrlPath?: string }>;
+            const marked = dh.filter((c) => c.thumbnailMissing);
+            assert.deepStrictEqual(marked.map((c) => c.highlightThumbnailUrlPath), ['dreamhack/blank/t__bad.jpg'], 'only the album whose picture is the truncated JPEG is marked');
+            assert.ok(dh.filter((c) => c.type === 'GalleryAlbumItem').length > 1, 'and there are other albums beside it, unmarked');
             const l2 = await readJson(path.join(out2, '12.json'));
             assert.strictEqual(l2.children.find((c: { id: number }) => c.id === 107).resizeUrlPath, 'dreamhack/lordag2/big.jpg');
             const bigMeta = await sharp(path.join(tmp2, 'g2/resized2/dreamhack/lordag2/big.jpg')).metadata();
@@ -349,6 +356,19 @@ async function run(): Promise<void> {
             const m3 = await updateMedia(db2, mediaOpts);
             assert.strictEqual(m3.generated, 1);
             assert.strictEqual(db2.get<{ thumb_w: number }>('SELECT thumb_w FROM media WHERE item_id = 101')!.thumb_w, 80);
+            // The mark follows the photo that is shown. Album 12 has b.jpg (102) first and big.jpg (107).
+            // A failed photo that is not shown leaves the album unmarked; as the chosen highlight it marks it.
+            assert.strictEqual(db2.get('SELECT 1 AS x FROM highlights WHERE album_id = 12'), undefined, 'the fixture has no chosen highlight for album 12');
+            db2.run('UPDATE media SET thumb_failed = 1 WHERE item_id = 107');
+            const lordag2In = async (): Promise<{ thumbnailMissing?: boolean }> => {
+                await generateAll(db2, out2);
+                return (await readJson(path.join(out2, '10.json'))).children.find((c: { id: number }) => c.id === 12);
+            };
+            assert.strictEqual((await lordag2In()).thumbnailMissing, undefined, 'a failed photo that is not the one shown does not mark the album');
+            db2.run('INSERT INTO highlights (album_id, photo_id) VALUES (12, 107)');
+            assert.strictEqual((await lordag2In()).thumbnailMissing, true, 'the chosen highlight failed: marked, though the first photo is fine');
+            db2.run('DELETE FROM highlights WHERE album_id = 12');
+            assert.strictEqual((await lordag2In()).thumbnailMissing, undefined, 'back to the first photo: not marked');
             db2.close();
         } finally {
             await fs.rm(tmp2, { recursive: true, force: true });

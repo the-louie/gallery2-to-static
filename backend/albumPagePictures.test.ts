@@ -3,7 +3,7 @@
  */
 
 import assert from 'assert';
-import { BIG_ALBUM_PHOTOS, THUMBS_IN_BIG_ALBUM, renderAlbumPage, thumbImg, type SiteInfo } from './pages.ts';
+import { BIG_ALBUM_PHOTOS, THUMBS_IN_BIG_ALBUM, photoSlugs, renderAlbumPage, renderPhotoPage, thumbImg, type SiteInfo } from './pages.ts';
 import type { AlbumFile, Child } from './types.ts';
 
 const SHELL = '<!doctype html><html><head><title>x</title></head><body><div id="root"></div></body></html>';
@@ -71,6 +71,22 @@ function run(): void {
   );
   assert.ok(page([sub({ highlightThumbnailUrlPath: 'heffa08/crew/t__h.jpg' })]).includes('t__h.jpg'), 'the highlight path is used when the album has no thumbnail path');
   assert.strictEqual(imgs(page([sub({})])).length, 0, 'a sub-album without any thumbnail is a plain link');
+  // bad path: the photo that stands for the album has a failed thumbnail; the path is in the file but the picture is not on disk
+  const failed = page([sub({ thumbnailUrlPath: 'heffa08/crew/t__bad.jpg', highlightThumbnailUrlPath: 'heffa08/crew/t__bad.jpg', thumbnailMissing: true })]);
+  assert.strictEqual(imgs(failed).length, 0, 'a sub-album marked thumbnailMissing gets no picture');
+  assert.ok(failed.includes('<li><a href="/heffa08/crew/">Crew &lt;1&gt;</a> (3 bilder)</li>'), 'and keeps its plain link and count');
+  assert.strictEqual(imgs(page([sub({ thumbnailUrlPath: 'heffa08/crew/t__x.jpg', thumbnailMissing: false })])).length, 1, 'the mark set to false changes nothing');
+
+  // --- renderPhotoPage: the picture when there is no 1024px copy ---
+  const onPage = (p: Child): string[] => {
+    const file = album([p]);
+    return imgs(renderPhotoPage(SHELL, site, file, '/heffa08', photoSlugs(file), 0));
+  };
+  assert.ok(onPage(photo(1, { resizeUrlPath: 'heffa08/img_1.jpg' } as Partial<Child>))[0]!.includes('/g2data/resized/heffa08/img_1.jpg'), 'the 1024px copy when there is one');
+  assert.ok(onPage(photo(1))[0]!.includes('/g2data/thumbnails/heffa08/t__img_1.jpg'), 'else the thumbnail, when it is made');
+  assert.strictEqual(onPage(photo(1, { thumbnailMissing: true })).length, 0, 'a failed thumbnail: no picture');
+  assert.strictEqual(onPage(photo(1, { thumb_width: null, thumb_height: null })).length, 0, 'a thumbnail not made yet (no size): no picture');
+  assert.strictEqual(onPage(photo(1, { thumbnailUrlPath: null } as Partial<Child>)).length, 0, 'no thumbnail path: no picture');
 
   console.log('albumPagePictures tests passed');
 }
