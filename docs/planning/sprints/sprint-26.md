@@ -1,0 +1,37 @@
+# Sprint 26: the sitemap pictures, the start page title and the Glitched texts go live
+
+**Status:** in progress (opened 2026-12-24)
+**Current ticket:** T-01 (`todo`: merge the sitemap pictures and put title C on master)
+**Last completed:** none
+**Budget:** 6h estimated (band 20–40h; smaller because the other approved parts wait for their dates)
+
+## Goal
+What the operator approved for today is live on lanbilder.se: the pictures in the sitemap, the start page title, the three Glitched texts and the corrected date.
+
+## Demo
+From outside: `https://lanbilder.se/sitemap.xml` parses and lists about 57,300 pictures; the start page's title is "lanbilder.se: världens största samling lanparty-bilder" in the static page and in the app; `/glitched/`, `/glitched/glitched_2025/` and `/glitched/glitched_2026/` show the approved texts; "Glitched 2025" is dated 13 June 2025.
+
+## Approval
+The operator, in PM's interview of 2026-12-24, quoted by PM with each question:
+- "How should the four finished Google improvements for lanbilder.se go live?" → "All, days apart (Recommended)": "Picture list first, then titles with small pictures, then the picture facts. A few days between each. lanbilder does it without asking again."
+- "Which title should Google show for lanbilder.se's start page?" → "C: the slogan": "lanbilder.se: världens största samling lanparty-bilder".
+- "Put the new texts on the three Glitched albums at lanbilder.se? ... Is that true?" → "Yes, and the halls are right".
+- "Correct the date of the album 'Glitched 2025' on lanbilder.se from 13 November 2025 to 13 June 2025?" → "Yes, 13 June 2025 (Recommended)".
+- "What should Google be told about photos on lanbilder.se that have no photographer named?" → "Via lanbilder.se": "Says where the picture is published, not who took it."
+
+## Rules
+- Every deploy with the `go-live` skill: a database copy first, the way back written and tried, a look from outside, the logs.
+- No deletion on the VM, no nginx or Cloudflare change, no paid DataForSEO call.
+- The texts in `/srv/share/hosting/lanbilder2/seo-texts-to-approve-2026-12-24.md` go in word for word.
+
+## Tickets
+| ID | Title | Est h | Deps | From | Status | Notes |
+|---|---|---|---|---|---|---|
+| T-01 | Merge the sitemap pictures and put title C on master | 2 | – | SEO-11, SEO-15 | todo | Merge `seo-11-photo-sitemap` into master (no fast-forward). Add `homeTitle(siteName)` to `shared/pageTitle.ts` on master, in the same place and form as on the titles branch: "lanbilder.se: världens största samling lanparty-bilder" when the site name is lanbilder.se, else the site name; used by `backend/pages.ts` for the root album page and by `pageTitle()` (the app). `PAGES_VERSION` up by one so the pages are written again. Then merge master into `seo-12-titles` and `seo-13-thumbnails` so the later deploys do not meet a conflict. Acceptance: tests for the start title in the static page and the app, another site name unchanged; backend, frontend, lint, type checks, build, size check all pass. |
+| T-02 | Put the sitemap pictures and the start page title live | 2 | T-01 | SEO-11, SEO-15 | todo | `go-live`: database copy off the VM first; how-to `/srv/share/datorer-hemma/howto/hosting/howto-lanbilder2-deploy-frontend.md` (frontend build, backend files `seo.ts`, `generate.ts`, `pages.ts`, `shared/pageTitle.ts`, restart `lanbilder-admin`, generator with `--db`). Checks from outside: the sitemap parses and its picture count is within 1 % of the local count; the start page title in the raw HTML and in headless Chrome; one album and one photo page unchanged in title; the admin answers; the logs. Then the how-to and `/srv/share/datorer-hemma/hosting/lanbilder2.md` updated. Resubmitting the sitemap in Search Console is the operator's (their login): a backlog row. |
+| T-03 | The three Glitched texts and the date of Glitched 2025 | 1 | T-02 | SEO-15 | todo | On the live database, by the admin service's own route or the way the album "Louie" was changed (notes in `/srv/share/datorer-hemma/hosting/lanbilder2.md`): summary and description of `/glitched/`, description of `/glitched/glitched_2026/` and `/glitched/glitched_2025/`, event date of Glitched 2025 to 2025-06-13. The values before the change are saved for the way back. Acceptance: the three pages show the texts from outside, the album's date reads 13 June 2025, its place among the Glitched albums is right. |
+| T-04 | Credit "Via lanbilder.se" for pictures without a photographer | 1 | – | new (operator's answer 5) | todo | On `seo-14-structured-data`: `creditText` is "Via <site name>" when no photographer is set; no `creator`, no copyright field holds the site. Tests and `docs/architecture/static-pages.md`. Not live: goes out with the structured data on 2027-01-02. |
+
+## Scope changes
+
+## Retro
