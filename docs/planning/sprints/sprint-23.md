@@ -1,0 +1,32 @@
+# Sprint 23: SEO-10, where lanbilder.se stands on Google and what to change
+
+**Status:** in progress (opened 2026-12-24, operator: "add to backlog … seo analysis as a first step"; PM relayed 2026-12-24: "ensure that lanbilder picks up the backlog and starts the sprint-superloop now")
+**Current ticket:** T-04 (`in-progress`: Google results for 77 terms)
+**Last completed:** T-03 (`done`: search volumes, 0.09 USD)
+**Budget:** 7h estimated. Below the 80–120h band on purpose: SEO-10 is the only row that waits for nobody, and no work is invented to fill a sprint.
+
+## Goal
+Know where lanbilder.se stands on Google in Sweden for the operator's terms, the 10 most searched LAN parties with albums and this session's suggestions, and turn the findings into proposed backlog rows.
+
+## Demo
+The operator opens one report on the share: a table term / searches a month / our position / our page / who is above, and a short list of proposed changes in order of expected gain. Spend so far and what is left of the 5 USD is on the first lines.
+
+## Rules
+- Money: 5.00 USD in total until 2027-01-31 (operator 2026-12-24). Every paid call is one line in `docs/seo/dataforseo-spend.tsv` (cost and what); `scripts/seo/dfs.py` refuses a call that would pass the limit. No paid call is made twice.
+- The DataForSEO login stays in its file (pointer in the access index); it is never printed, copied or committed.
+- Commits: The louie <github@louie.se>, no Claude lines; the operator pushes. Nothing is deployed in this sprint.
+- Raw answers (large) stay outside the repo in `/code/lanbilder2/seo-raw/`.
+
+## Tickets
+| ID | Title | Est h | Deps | From | Status | Notes |
+|---|---|---|---|---|---|---|
+| T-01 | Access and price list | 0.5 | – | SEO-10a | done | Done 2026-12-24 before the sprint was opened (the row was started straight from the operator's message; the sprint was opened after PM's reminder). meshcore answered: Google results on the standard queue, location 2752, language sv; balance read free from `/appendix/user_data` (50.86 USD). Prices as billed: search volume 0.09 USD for one call of 111 terms; Google results depth 100 0.0066 USD a term. |
+| T-02 | The term list | 1 | – | SEO-10b | done | Done 2026-12-24 before the sprint was opened. `docs/seo/terms-20261224.tsv`: 111 terms, each tied to its page (operator's four, variants for the 46 LAN parties with albums, suggestions). |
+| T-03 | Search volumes (paid) | 0.5 | T-01, T-02 | SEO-10c | done | Done 2026-12-24 before the sprint was opened. One call, 0.09 USD, `docs/seo/volume-20261224.json`: 73 terms have volume. Most searched LAN parties with albums: DreamHack 6,600, Glitched 6,600, GameSphere 90, HEFFA 70, QH-lan 30; the rest tie at 10 or have none, so all with volume go on to T-04. |
+| T-04 | Google results (paid) and the position table | 2 | T-03 | SEO-10d | in-progress | Ordered 2026-12-24: 77 terms, first 100 results from Sweden, 0.5082 USD (running sum 0.5982). Left: collect (free), build the table term / volume / our position / our page / top 3, `docs/seo/positions-20261224.tsv`. Acceptance: all 77 collected or the missing ones named; the table exists; spend file sums to the same as the account's cost fields. |
+| T-05 | The report and proposed rows | 2.5 | T-04 | SEO-10e | todo | Report on the share (`/srv/share/hosting/lanbilder2/seo-analysis-2026-12-24.md`) with Search Console's state (2026-12-15: 5 of 33 sampled pages indexed, 20 impressions in 12 days), findings, and proposed changes as new rows in `TODO.md`, in order of expected gain. Acceptance: report exists, rows are in the backlog, the operator has the short version, what is left of the 5 USD is stated with a proposal for its use. |
+| T-06 | Review the script | 0.5 | T-04 | SEO-10 | todo | `/qa` on `scripts/seo/dfs.py` (new code): budget guard, login handling, failure paths. Acceptance: review report written, findings fixed, no paid call needed to test. |
+
+## Scope changes
+
+## Retro
