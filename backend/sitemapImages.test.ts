@@ -31,16 +31,14 @@ function run(): void {
     'resized copy when there is one, the original otherwise',
   );
 
-  // one photo is enough: the album's own photos win over its highlight
+  // the album's highlight is never listed: it may be a hidden photo, which must not be offered for indexing
   assert.deepStrictEqual(
     sitemapImages(album([photo('a.jpg', { resize: true })], '/g2data/resized/other/highlight.jpg')),
     ['/g2data/resized/dreamhack/dhw04/a.jpg'],
-    'an album with a single photo lists that photo, not the highlight',
+    'an album with a photo lists that photo, not the highlight',
   );
-
-  // an album of sub-albums only lists its highlight picture
   const sub = { type: 'GalleryAlbumItem', id: 2, title: 'Crew', pathComponent: 'crew', path: '/dreamhack/dhw04/crew/' } as unknown as Child;
-  assert.deepStrictEqual(sitemapImages(album([sub], '/g2data/resized/dreamhack/dhw04/crew/x.jpg')), ['/g2data/resized/dreamhack/dhw04/crew/x.jpg'], 'highlight for an album without photos');
+  assert.deepStrictEqual(sitemapImages(album([sub], '/g2data/resized/dreamhack/dhw04/crew/hidden.jpg')), [], 'an album of sub-albums only lists nothing, whatever its highlight');
 
   // bad path: nothing to show gives an empty list, never undefined or a broken address
   assert.deepStrictEqual(sitemapImages(album([])), [], 'empty album, no highlight');

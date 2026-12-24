@@ -19,7 +19,7 @@ import * as path from 'node:path';
 
 /** sitemaps.org caps a single file at 50,000 URLs / 50 MB; lanbilder.se is ~1.4k albums, far below. */
 export const SITEMAP_MAX_URLS = 50000;
-/** Google reads at most 1,000 `<image:image>` entries per `<url>`. The largest album has 662 photos. */
+/** Google reads at most 1,000 `<image:image>` entries per `<url>`; an album above that lists its first 1,000. */
 export const SITEMAP_MAX_IMAGES = 1000;
 
 function escapeXml(s: string): string {

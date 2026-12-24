@@ -282,7 +282,7 @@ export interface GenerateAllResult {
     /** album files moved to .removed/ (no longer exported) */
     removed: number;
     pathIndex: Map<string, number>;
-    /** Every exported album's path + lastmod, for sitemap.xml (always complete, even on a changed run). */
+    /** Every exported album's path, lastmod and pictures, for sitemap.xml (always complete, even on a changed run). */
     sitemap: SitemapEntry[];
     /** Static HTML pages written / removed (backend/pages.ts); absent when the run had no page writer. */
     pages?: PagesResult;
@@ -391,16 +391,18 @@ export async function generateAll(db: Db, dataDir: string, now: Date = new Date(
 }
 
 /**
- * The pictures an album page shows, for the sitemap: each photo that has a page, as the same file
- * its page offers as preview (the 1024px copy, else the original); an album without photos of its
- * own gives its highlight picture.
+ * The pictures an album page shows, for the sitemap: each of the album's own photos, as the same
+ * file its photo page offers as preview (the 1024px copy, else the original).
+ *
+ * An album that holds only sub-albums lists nothing. Its highlight is not used, because a
+ * highlight may be a hidden photo (it may be shown as the album's picture, but a sitemap entry
+ * asks a search engine to index the file), and a highlight that is not hidden is already listed
+ * with the album it belongs to.
  */
 export function sitemapImages(file: AlbumFile): string[] {
-    const photos = photoSlugs(file)
+    return photoSlugs(file)
         .filter(({ photo }) => Boolean(photo.urlPath))
         .map(({ photo }) => photoPreviewImage(photo.urlPath!, Boolean(photo.resizeUrlPath)));
-    if (photos.length > 0) return photos;
-    return file.metadata.previewImage ? [file.metadata.previewImage] : [];
 }
 
 /** The site description as index.json carries it (the override setting wins). */

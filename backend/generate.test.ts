@@ -195,7 +195,7 @@ async function run(): Promise<void> {
         assert.ok(withPhotos.length > 0, 'the fixture has albums with photos');
         for (const e of withPhotos) assert.deepStrictEqual(e.images?.map((i) => `https://lanbilder.se${i}`), ogImages.get(e.path), `sitemap pictures of ${e.path} = its photo pages' og:image, in page order`);
         assert.strictEqual(withPhotos.reduce((n, e) => n + (e.images?.length ?? 0), 0), photoPages, 'one sitemap picture per photo page');
-        for (const e of rp.sitemap.filter((x) => !ogImages.has(x.path))) assert.ok((e.images?.length ?? 0) <= 1, `an album without photo pages lists at most its highlight (${e.path})`);
+        for (const e of rp.sitemap.filter((x) => !ogImages.has(x.path))) assert.ok(!('images' in e), `an album without photo pages lists no picture (${e.path})`);
         const rootHtml = await fs.readFile(path.join(web, 'index.html'), 'utf-8');
         assert.ok(rootHtml.includes('<meta name="description" content="Alla bilder" />'), 'the root describes the site, BBCode stripped');
         const notFound = await fs.readFile(path.join(web, '404.html'), 'utf-8');
