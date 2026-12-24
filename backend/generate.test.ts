@@ -18,6 +18,7 @@ import sharp from 'sharp';
 import { openDb } from './db/db.ts';
 import { fakeSql, TREE_CONFIG, writeImages } from './fakeGallery.ts';
 import type { Config } from './types.ts';
+import { homeTitle, pageTitle } from '../shared/pageTitle.ts';
 
 async function readJson(p: string): Promise<any> {
     return JSON.parse(await fs.readFile(p, 'utf-8'));
@@ -128,6 +129,14 @@ async function run(): Promise<void> {
         const SHELL = '<!DOCTYPE html>\n<html lang="sv">\n  <head>\n    <title>shell title</title>\n    <script type="module" src="/assets/js/index-AAA.js"></script>\n    <meta name="description" content="shell text">\n  </head>\n  <body>\n    <div id="root"></div>\n  </body>\n</html>\n';
         await fs.writeFile(path.join(web, 'index.html'), SHELL);
         const site = { pagesRoot: web, siteUrl: 'https://lanbilder.se', siteName: 'lanbilder.se', siteDescription: 'Alla [b]bilder[/b]' };
+        // The start page title: the operator's wording for lanbilder.se, any other site keeps its name.
+        assert.strictEqual(homeTitle('lanbilder.se'), 'lanbilder.se: världens största samling lanparty-bilder');
+        assert.strictEqual(homeTitle(' Lanbilder.SE '), 'lanbilder.se: världens största samling lanparty-bilder', 'the name is compared without case and outer spaces');
+        assert.strictEqual(homeTitle('Gallery'), 'Gallery', 'another site: its own name');
+        assert.strictEqual(homeTitle(''), '', 'no name: nothing invented');
+        assert.strictEqual(pageTitle({ siteName: 'Gallery', albumTitle: 'Gallery', breadcrumb: [{ title: 'Home' }] }), 'Gallery', 'the root album of another site');
+        assert.strictEqual(pageTitle({ siteName: 'lanbilder.se', albumTitle: null, breadcrumb: [{ title: 'Home' }], photoTitle: 'IMG_1', isPhoto: true }), 'IMG_1 - lanbilder.se', 'a photo in the root album keeps the short site name');
+        assert.strictEqual(pageTitle({ siteName: 'lanbilder.se', albumTitle: null, breadcrumb: null }), 'lanbilder.se', 'a page without an album (search, not found): the site name');
         const titleOf = (html: string): string => /<title>([^<]*)<\/title>/.exec(html)![1]!;
         const canonicalOf = (html: string): string | null => /<link rel="canonical" href="([^"]*)"/.exec(html)?.[1] ?? null;
         const ogOf = (html: string, key: string): string | null => new RegExp(`<meta property="og:${key}" content="([^"]*)"`).exec(html)?.[1] ?? null;
@@ -148,6 +157,7 @@ async function run(): Promise<void> {
         const canonicals = new Set<string>();
         let photoPages = 0;
         const seenLabels = new Set<string>();
+        const ogImages = new Map<string, string[]>();
         for (const [p, id] of Object.entries(pgIndex.pathIndex) as Array<[string, number]>) {
             const html = await fs.readFile(pageFile(p), 'utf-8');
             const file = await readJson(path.join(pg, `${id}.json`));
@@ -160,7 +170,7 @@ async function run(): Promise<void> {
             // the event above the parent: the first album from the top with a number in its name
             const event = searchName(trail.slice(1, -2).find((c) => /\d/.test(searchName(c))));
             const titleFrom = (...parts: string[]): string => [...parts.filter((t, i) => t !== '' && t !== parts[i - 1]), 'lanbilder.se'].join(' - ');
-            const expectedTitle = p === '/' ? 'lanbilder.se' : titleFrom(own === '' || own.toLowerCase().includes('bilder') ? own : `${own}: bilder`, own === parent ? '' : parent, event);
+            const expectedTitle = p === '/' ? 'lanbilder.se: världens största samling lanparty-bilder' : titleFrom(own === '' || own.toLowerCase().includes('bilder') ? own : `${own}: bilder`, own === parent ? '' : parent, event);
             assert.strictEqual(titleOf(html), expectedTitle, `title of ${p}`);
             const canonical = canonicalOf(html);
             assert.strictEqual(canonical, `https://lanbilder.se${canonicalPath(p)}`, `canonical of ${p}: the apex, one trailing slash`);
@@ -194,6 +204,7 @@ async function run(): Promise<void> {
                     assert.ok(photoHtml.includes(`<a href="${canonicalPath(p)}">`), 'a photo page links back to its album');
                     assert.strictEqual(ogOf(photoHtml, 'url'), `https://lanbilder.se${canonicalPath(p)}${slug}`, 'og:url: the photo itself');
                     assert.strictEqual(ogOf(photoHtml, 'image'), `https://lanbilder.se/g2data/${c.resizeUrlPath ? 'resized' : 'albums'}/${c.urlPath.split('/').map(encodeURIComponent).join('/')}`, 'og:image: the 1024px copy when there is one');
+                    ogImages.set(p, [...(ogImages.get(p) ?? []), ogOf(photoHtml, 'image')!]);
                     photoPages += 1;
                 }
             }
@@ -205,6 +216,12 @@ async function run(): Promise<void> {
         // sitemap <loc> = the same canonical URLs
         const locs = [...buildSitemap(rp.sitemap, 'https://lanbilder.se').matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]!);
         assert.deepStrictEqual(locs.sort(), [...canonicals].sort(), 'sitemap <loc> = the pages\' canonical URLs');
+        // sitemap pictures: every photo page's preview picture is listed with its album, and nothing else for albums that have photos
+        const withPhotos = rp.sitemap.filter((e) => ogImages.has(e.path));
+        assert.ok(withPhotos.length > 0, 'the fixture has albums with photos');
+        for (const e of withPhotos) assert.deepStrictEqual(e.images?.map((i) => `https://lanbilder.se${i}`), ogImages.get(e.path), `sitemap pictures of ${e.path} = its photo pages' og:image, in page order`);
+        assert.strictEqual(withPhotos.reduce((n, e) => n + (e.images?.length ?? 0), 0), photoPages, 'one sitemap picture per photo page');
+        for (const e of rp.sitemap.filter((x) => !ogImages.has(x.path))) assert.ok(!('images' in e), `an album without photo pages lists no picture (${e.path})`);
         const rootHtml = await fs.readFile(path.join(web, 'index.html'), 'utf-8');
         assert.ok(rootHtml.includes('<meta name="description" content="Alla bilder" />'), 'the root describes the site, BBCode stripped');
         const notFound = await fs.readFile(path.join(web, '404.html'), 'utf-8');

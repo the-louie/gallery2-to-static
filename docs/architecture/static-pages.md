@@ -5,6 +5,29 @@ root (`backend/pages.ts`). Reason: Search Console showed 0 of 1,391 sitemap URLs
 raw HTML of every URL was the same app shell (same `<title>`, no canonical, no links) and unknown
 URLs answered 200.
 
+
+## The start page title
+
+`homeTitle(siteName)` in `shared/pageTitle.ts` gives the start page's title, for the static page (`renderAlbumPage` for
+the root album) and the app (`pageTitle`) alike. For lanbilder.se it is "lanbilder.se: världens största samling
+lanparty-bilder", the operator's choice of 2026-12-24 among three proposals; any other site name is used as it is.
+Every other page still ends with the short site name.
+
+## Before a change to the pages is called done
+
+Unit tests do not see what the real data holds. For every change to the generated pages, sitemap, titles or head tags
+(lesson of sprint 24, where this found faults in three of four changes):
+
+1. Generate from a copy of the live database into a scratch folder (`generateAll` with a `PageWriter`, about 10 seconds
+   for all 58,000 pages) and count what was written against what was expected.
+2. Read five generated pages of different kinds: the start page, an event album, a day album three levels down, a photo
+   with a real title, a photo named as its file.
+3. Open one album page in headless Chrome at 1440 and 390 px with the scripts held back 3 seconds, and once with
+   JavaScript off: that is what a visitor on a slow connection and a crawler see.
+4. Before proposing that an address be added to the sitemap, read the page's canonical link. A sitemap lists canonical
+   addresses only; a photo page's canonical is its album.
+5. Remove the generated copy afterwards (it is about 300 MB).
+
 ## What is written
 
 In `pagesRoot` (config.json; on lanbilder2 `frontend/dist`):
@@ -92,7 +115,7 @@ All of it is in `shared/pageTitle.ts`, used by the static pages (`backend/pages.
 - **Photo title and `alt`.** A photo whose title is only its file name (51,000 of 57,322) is titled by its place,
   "Bild 12 av 340 - <album> - <parent> - <event> - <site>", and its `alt` is "<album>, <parent>, <event>, bild 12 av 340",
   with ", foto: <name>" when the photographer is set. A photo with a real title keeps it.
-- **Start page:** `homeTitle()`, the site name until the operator picks a wording.
+- **Start page:** `homeTitle()`, see "The start page title".
 
 ## Thumbnails in the album pages (SEO-13)
 
@@ -108,3 +131,12 @@ on 1,393 album pages, the largest page 128 KB (431 pictures); the 662-photo albu
 `frontend/src/styles/global.css` lays `.static-thumbs` out as a wrapping grid of 150 px cells. That is what a visitor
 sees in the moment before the app has loaded, and what a browser without JavaScript shows.
 
+## Pictures in the sitemap
+
+`sitemap.xml` lists every album page once, and with it the pictures its photo pages show, as `<image:image>` entries
+(Google's image sitemap extension; `sitemapImages` in `backend/generate.ts`, `buildSitemap` in `backend/seo.ts`). Photo
+pages are not listed as addresses: their canonical link is the album, and a sitemap holds canonical addresses only. Each
+picture is the file the photo page offers as preview (the 1024 px copy, else the original). An album without photos of
+its own lists none: a highlight may be a hidden photo, and one that is not hidden is listed with its own album. At most 1,000 pictures per page are written, which is what Google reads; the largest album
+has 662. With the 2026-12-24 data the file holds 1,395 addresses and 57,321 pictures in 7.8 MB, far below the 50 MB limit
+of one sitemap file.

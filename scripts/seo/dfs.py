@@ -7,13 +7,17 @@
   dfs.py serp-get POSTED.json OUTDIR  free: collect the finished tasks
 
 Standard library only. The login is read at run time from the file named in
-DATAFORSEO_CREDS and is never printed or stored. Every paid call appends one
-line to docs/seo/dataforseo-spend.tsv; a call that would pass BUDGET is refused.
+DATAFORSEO_CREDS and is never printed or stored. Every paid call appends two
+lines to docs/seo/dataforseo-spend.tsv: the estimate before the call, and after
+it the difference to what the call did cost (often negative). A run that is
+stopped during the call leaves the estimate, so the file says too much rather
+than nothing (too little only if the call cost more than its estimate). A call
+that would pass BUDGET is refused.
 
 How a paid call is kept from being paid twice: OUT is created before the call
 (the call is refused if it exists) and holds a "pending" note until the answer
 replaces it. If the call fails in any way, the note stays and the estimate is
-logged as unconfirmed; if the answer cannot be saved, the cost is logged and the
+left counted, marked unconfirmed; if the answer cannot be saved, the cost is logged and the
 note stays. Then: read the balance, correct the spend file by hand (a negative
 line is allowed) and remove OUT before trying again.
 """
@@ -118,6 +122,16 @@ def reserve(out, what):
         json.dump({"pending": what}, f)
 
 
+def book(estimate, out, what):
+    """Count the estimate before paying. If that cannot be written, nothing is bought."""
+    line = f"{datetime.datetime.now():%Y-%m-%d %H:%M}\t{round(estimate * UNIT) / UNIT:.4f}\testimate {' '.join(str(what).split())}: counted before the call\n"
+    try:
+        append(line)
+    except OSError as e:
+        os.remove(out)  # the reservation made a moment ago: no call was made
+        sys.exit(f"refused: the spend file cannot be written ({e}); nothing was paid")
+
+
 def save(d, path):
     """Write the whole file or leave the old one: a half-written answer is worse than none."""
     tmp = path + ".tmp"
@@ -134,7 +148,7 @@ def log(cost, what):
     except OSError as e:
         # The money is spent whether or not the file can be written: show the line.
         sys.exit(f"could not write the spend file ({e}); add this line by hand:\n{line}")
-    print(f"cost {cost:.4f} USD, total {spent():.4f} of {BUDGET}")
+    print(f"logged {cost:.4f} USD, total {spent():.4f} of {BUDGET}")
 
 
 def append(line):
@@ -167,13 +181,19 @@ def buy(path, body, estimate, out, what):
         auth()  # a missing login must stop the run before anything is reserved
         guard(estimate, out)
         reserve(out, what)
+        # The estimate is counted before the call. Whatever stops the run during the call
+        # (Ctrl-C, a kill, a power cut), the spend file then holds the estimate and not
+        # nothing. The line after the call corrects it to what the call did cost.
+        book(estimate, out, what)
         try:
             answer = call(path, body)
         except Exception as e:  # any fault: the server may have charged before it
-            log(estimate, f"UNCONFIRMED {what}: the call failed ({type(e).__name__}); check the balance")
+            log(0, f"UNCONFIRMED {what}: the call failed ({type(e).__name__}), the estimate stays; check the balance")
             sys.exit(f"stopped: the call failed, {out} is left as pending: {e}")
         cost, note = cost_of(answer, estimate)
-        log(cost, what + note)  # before saving: a full disk must not lose the cost
+        # before saving: a full disk must not lose the cost
+        # whole 0.0001 USD on both lines, so that their sum is the cost and no rounding is lost
+        log((round(cost * UNIT) - round(estimate * UNIT)) / UNIT, f"settled {what}: cost {cost:.4f}, estimate {estimate:.4f}{note}")
         try:
             save(answer, out)
         except (OSError, TypeError, ValueError) as e:

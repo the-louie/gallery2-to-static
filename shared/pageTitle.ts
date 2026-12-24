@@ -156,12 +156,16 @@ export function photoAltText(album: TitleAlbum, photo: TitlePhoto): string {
     return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
+/** The site this start page title belongs to; another site built from this code keeps its own name. */
+const HOME_TITLE_SITE = 'lanbilder.se';
+/** The site's own words since 2005, chosen by the operator as the start page title (2026-12-24). */
+const HOME_TITLE = 'lanbilder.se: världens största samling lanparty-bilder';
+
 /**
- * The title of the start page: the site's name. The one place to change it, for the static page
- * and the app at once.
+ * The title of the start page. The one place to change it, for the static page and the app at once.
  */
 export function homeTitle(siteName: string): string {
-    return siteName;
+    return siteName.trim().toLowerCase() === HOME_TITLE_SITE ? HOME_TITLE : siteName;
 }
 
 /** The word that says what an album page holds, in the site's language. */

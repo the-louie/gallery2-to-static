@@ -105,9 +105,10 @@ function run(): void {
   // --- homeTitle and pageTitle ---
   assert.strictEqual(pageTitle({ siteName: 'lanbilder.se', albumTitle: 'Fredag', breadcrumb: deep }), 'Fredag: bilder - jMn - DreamHack Summer 2006 - lanbilder.se', 'a deep album: album, parent, event, site');
   assert.strictEqual(pageTitle({ siteName: 'lanbilder.se', albumTitle: 'Fredag', breadcrumb: deep, photoTitle: 'Bild 1 av 1', isPhoto: true }), 'Bild 1 av 1 - Fredag - jMn - DreamHack Summer 2006 - lanbilder.se', 'a deep photo: label, album, parent, event, site');
-  assert.strictEqual(homeTitle('lanbilder.se'), 'lanbilder.se', 'the start page title is the site name until the operator picks one');
+  assert.strictEqual(homeTitle('lanbilder.se'), 'lanbilder.se: världens största samling lanparty-bilder', 'the start page title the operator chose');
+  assert.strictEqual(homeTitle('Gallery'), 'Gallery', 'another site keeps its name');
   const t = (o: Partial<Parameters<typeof pageTitle>[0]>): string => pageTitle({ siteName: 'lanbilder.se', ...o });
-  assert.strictEqual(t({ albumTitle: 'lanbilder.se', breadcrumb: crumbs('Home') }), 'lanbilder.se', 'the root album');
+  assert.strictEqual(t({ albumTitle: 'lanbilder.se', breadcrumb: crumbs('Home') }), 'lanbilder.se: världens största samling lanparty-bilder', 'the root album');
   assert.strictEqual(t({}), 'lanbilder.se', 'a page that is neither album nor photo');
   assert.strictEqual(t({ albumTitle: 'Logotyper och press' }), 'Logotyper och press - lanbilder.se', 'a page without breadcrumb is not called "bilder"');
   assert.strictEqual(t({ albumTitle: 'Om lanbilder' }), 'Om lanbilder - lanbilder.se', 'the about page');
