@@ -134,6 +134,7 @@ async function run(): Promise<void> {
         assert.strictEqual(homeTitle(' Lanbilder.SE '), 'lanbilder.se: världens största samling lanparty-bilder', 'the name is compared without case and outer spaces');
         assert.strictEqual(homeTitle('Gallery'), 'Gallery', 'another site: its own name');
         assert.strictEqual(homeTitle(''), '', 'no name: nothing invented');
+        assert.strictEqual(homeTitle('  My   Gallery '), 'My Gallery', 'another site\'s name is tidied as every other title part is');
         assert.strictEqual(pageTitle({ siteName: 'Gallery', albumTitle: 'Gallery', breadcrumb: [{ title: 'Home' }] }), 'Gallery', 'the root album of another site');
         assert.strictEqual(pageTitle({ siteName: 'lanbilder.se', albumTitle: null, breadcrumb: [{ title: 'Home' }], photoTitle: 'IMG_1', isPhoto: true }), 'IMG_1 - lanbilder.se', 'a photo in the root album keeps the short site name');
         assert.strictEqual(pageTitle({ siteName: 'lanbilder.se', albumTitle: null, breadcrumb: null }), 'lanbilder.se', 'a page without an album (search, not found): the site name');

@@ -23,7 +23,8 @@ const HOME_TITLE = 'lanbilder.se: världens största samling lanparty-bilder';
  * The title of the start page. The one place to change it, for the static page and the app at once.
  */
 export function homeTitle(siteName: string): string {
-    return siteName.trim().toLowerCase() === HOME_TITLE_SITE ? HOME_TITLE : siteName;
+    const name = siteName.replace(/\s+/g, ' ').trim();
+    return name.toLowerCase() === HOME_TITLE_SITE ? HOME_TITLE : name;
 }
 
 export function pageTitle({ siteName, albumTitle, breadcrumb, photoTitle, isPhoto = false }: PageTitleInput): string {

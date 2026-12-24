@@ -57,6 +57,8 @@ describe("useDocumentTitle (SEO-02)", () => {
     expect(titleNow()).toBe(
       "lanbilder.se: världens största samling lanparty-bilder"
     );
+    at(["Home"], "IMG_1");
+    expect(titleNow()).toBe("IMG_1 - lanbilder.se");
     document.title = "before";
     at([]);
     expect(titleNow()).toBe("lanbilder.se");
