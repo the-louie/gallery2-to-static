@@ -5,7 +5,7 @@ Backlog: `TODO.md` (repo root). Sprints are scope-boxed (~20–40h, tickets 1–
 **After every sprint (operator, 2026-10-25):** prune `TODO.md` and regenerate `TODO-summarized.md`: `python3 docs/planning/prune_todo.py . "Sprint NN"` moves closed (~~struck~~) rows, with their proof, to `docs/planning/done.md`.
 
 **Active sprint:** [Sprint 27](./sprints/sprint-27.md), in progress (opened 2026-12-24): the old database copies go and the start page's share title gets the slogan. Next by date: titles with thumbnails 2026-12-28, structured data 2027-01-02 (both approved).
-**Current ticket:** Sprint 27 T-02 (`todo`, the start page's share title carries the slogan, live); last completed in this sprint: T-01 (`e314cb7`)
+**Current ticket:** Sprint 27 T-02 (`in-progress`, the start page's share title carries the slogan, live); last completed in this sprint: T-01 (`e314cb7`)
 **Last completed:** 2026-12-03, outside a sprint: static HTML page per album and photo + real 404 for Google (`225ff1d`, deployed), uptime check to Healthchecks (`deploy/uptime.sh`, UPTIME-01), Sprint 20 T-08.
 
 | Sprint | Goal |
