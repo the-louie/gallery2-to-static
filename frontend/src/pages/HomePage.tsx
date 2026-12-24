@@ -17,6 +17,7 @@ import { FilterPanel } from '@/components/FilterPanel';
 import { getAlbumPathFromAlbum } from '@/utils/albumPath';
 import { LoadingSpinner } from '@/components/LoadingSpinner';
 import { useSiteMetadata } from '@/hooks/useSiteMetadata';
+import { homeTitle } from '../../../shared/pageTitle';
 import { useAlbumData } from '@/hooks/useAlbumData';
 import { useDocumentHead } from '@/hooks/useDocumentHead';
 import { findRootAlbumId, DataLoadError } from '@/utils/dataLoader';
@@ -44,7 +45,9 @@ export function HomePage() {
   useDocumentHead({
     description: siteDescription,
     canonicalPath: '/',
-    ogTitle: siteName,
+    // A shared link to the start page shows the same title as the browser tab (the slogan for lanbilder.se).
+    // No name yet (the site data is still loading): no og:title, as before.
+    ogTitle: siteName ? homeTitle(siteName) : siteName,
     ogImage: metadata?.previewImage,
     ogType: 'website',
   });

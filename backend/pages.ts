@@ -159,7 +159,8 @@ export function photoSlugs(file: AlbumFile): Array<{ photo: Child; slug: string 
 }
 
 function albumTitle(site: SiteInfo, file: AlbumFile, isRoot: boolean): string {
-    // the album's own title (heading, og:title as the app sets it); the site name for the root
+    // the album's own title (heading, og:title as the app sets it); the site name for the root, whose
+    // og:title is the start page title instead (homeTitle, see renderAlbumPage)
     return isRoot ? site.siteName : (file.metadata.albumTitle?.trim() || site.siteName);
 }
 
@@ -193,7 +194,7 @@ export function renderAlbumPage(shell: string, site: SiteInfo, file: AlbumFile, 
     }
     body += '</div>';
     const head = pageTitle({ siteName: site.siteName, albumTitle: file.metadata.albumTitle, breadcrumb: isRoot ? null : file.metadata.breadcrumbPath });
-    return renderPage(shell, site, { title: isRoot ? homeTitle(site.siteName) : head, ogTitle: title, description, canonical: site.siteUrl + base, ogImage: file.metadata.previewImage ? site.siteUrl + file.metadata.previewImage : null }, body);
+    return renderPage(shell, site, { title: isRoot ? homeTitle(site.siteName) : head, ogTitle: isRoot ? homeTitle(site.siteName) : title, description, canonical: site.siteUrl + base, ogImage: file.metadata.previewImage ? site.siteUrl + file.metadata.previewImage : null }, body);
 }
 
 /** A photo's page: breadcrumb, title, the picture, previous/next. Its canonical is the album. */
