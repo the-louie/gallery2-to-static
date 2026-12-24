@@ -5,7 +5,7 @@ Backlog: `TODO.md` (repo root). Sprints are scope-boxed (~20–40h, tickets 1–
 **After every sprint (operator, 2026-10-25):** prune `TODO.md` and regenerate `TODO-summarized.md`: `python3 docs/planning/prune_todo.py . "Sprint NN"` moves closed (~~struck~~) rows, with their proof, to `docs/planning/done.md`.
 
 **Active sprint:** [Sprint 25](./sprints/sprint-25.md), in progress. Sprint 24 (the four technical SEO changes, built on branches, none live) is closed. Open rows: `TODO.md` "Open now"; most wait for the operator.
-**Current ticket:** Sprint 25 T-02 (`in-progress`: no picture for a sub-album whose highlight thumbnail failed)
+**Current ticket:** none (sprint 25: both tickets done, retro next)
 **Last completed:** 2026-12-03, outside a sprint: static HTML page per album and photo + real 404 for Google (`225ff1d`, deployed), uptime check to Healthchecks (`deploy/uptime.sh`, UPTIME-01), Sprint 20 T-08.
 
 | Sprint | Goal |
@@ -34,7 +34,7 @@ Backlog: `TODO.md` (repo root). Sprints are scope-boxed (~20–40h, tickets 1–
 | S22 ✅ | THEME-ALBUM-01: per-album skins (`skins.json`, `items.skin`), first skin Glitched. |
 | S23 ✅ | SEO-10: SEO analysis with DataForSEO (0.57 of 5 USD): search volumes, Google positions for 77 terms, report with seven proposed rows. [sprint-23](./sprints/sprint-23.md). |
 | S24 ✅ | The four technical changes from the SEO analysis, each built and tested on its own branch (sitemap pictures, titles, thumbnails, structured data), and the texts for the operator. None live. [sprint-24](./sprints/sprint-24.md), closed 2026-12-24. |
-| S25 (active) | The two small rows that wait for nobody: the spend log before a paid call, no picture for a failed sub-album thumbnail. [sprint-25](./sprints/sprint-25.md), opened 2026-12-24, current ticket T-02. |
+| S25 (active) | The two small rows that wait for nobody: the spend log before a paid call, no picture for a failed sub-album thumbnail. [sprint-25](./sprints/sprint-25.md), opened 2026-12-24, both tickets done. |
 | S26 (sketch) | The deploys the operator says yes to, one at a time, and the re-measure after 2027-01-25. |
 | Operator | SENTRY-01 (after a Claude Code restart + Sentry login). DECISION-01: self-hosted on lanbilder2. FUT-01..05 **before** go-live (2026-10-26). |
 | (old) S05+ | P3 items, SEC-18 brotli check, hygiene, test-fixture type burn-down (BUILD-01 rest, LINT-01). DECISION-01 (hosting) with the operator. SEC-12 (permissions) when the Gallery 2 DB is available to test against. |
