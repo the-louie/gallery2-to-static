@@ -32,7 +32,7 @@ Backlog: `TODO.md` (repo root). Sprints are scope-boxed (~20–40h, tickets 1–
 | S20 ✅ | Go-live and cutover (live on lanbilder2): final sync from the origin, cutover, test hostnames off, password SSH off, MySQL password rotation. |
 | S21 ✅ | PIN-01: newly-updated albums first in the root album; THEME-ALBUM-01 design plan. |
 | S22 ✅ | THEME-ALBUM-01: per-album skins (`skins.json`, `items.skin`), first skin Glitched. |
-| S23 (active) | SEO-10: SEO analysis with DataForSEO (5 USD until 2027-01-31): search volumes, Google positions, report with proposed rows. [sprint-23](./sprints/sprint-23.md), opened 2026-12-24, T-04 and T-06 done; current ticket T-05 (the report). |
+| S23 (active) | SEO-10: SEO analysis with DataForSEO (5 USD until 2027-01-31): search volumes, Google positions, report with proposed rows. [sprint-23](./sprints/sprint-23.md), opened 2026-12-24, all six tickets done; closing qa and retro next. |
 | S24 (sketch) | The changes the S23 report proposes that the operator picks. |
 | Operator | SENTRY-01 (after a Claude Code restart + Sentry login). DECISION-01: self-hosted on lanbilder2. FUT-01..05 **before** go-live (2026-10-26). |
 | (old) S05+ | P3 items, SEC-18 brotli check, hygiene, test-fixture type burn-down (BUILD-01 rest, LINT-01). DECISION-01 (hosting) with the operator. SEC-12 (permissions) when the Gallery 2 DB is available to test against. |
