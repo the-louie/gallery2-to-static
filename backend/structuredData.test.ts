@@ -121,7 +121,8 @@ function run(): void {
   assert.strictEqual(gallery!.associatedMedia[0].thumbnailUrl, `${S}/g2data/thumbnails/x/t__p1.jpg`);
   assert.strictEqual(gallery!.associatedMedia[0].creator.name, 'Anna');
   assert.ok(!('thumbnailUrl' in gallery!.associatedMedia[1]), 'a failed thumbnail is not named');
-  assert.strictEqual(gallery!.associatedMedia[1].creditText, 'lanbilder.se', 'a photo without photographer credits the site');
+  assert.strictEqual(gallery!.associatedMedia[1].creditText, 'Via lanbilder.se', 'a photo without photographer says where it is published');
+  for (const field of ['creator', 'copyrightHolder', 'copyrightNotice', 'author', 'publisher']) assert.ok(!(field in gallery!.associatedMedia[1]), `the site is not put in ${field}`);
   assert.strictEqual(gallery!.associatedMedia[0].creditText, 'Anna');
   assert.deepStrictEqual(crumbs!.itemListElement.map((e: { name: string; item: string }) => [e.name, e.item]), [['lanbilder.se', `${S}/`], ['DH', `${S}/dh/`], ['Fre</script>dag', `${S}/dh/fredag/`]], 'the breadcrumb: the root as the site, canonical addresses');
   const slugs = photoSlugs(file);
@@ -134,7 +135,8 @@ function run(): void {
   assert.strictEqual(photoCrumbs!.itemListElement[3].item, `${S}/dh/fredag/p1`);
   // a photo without a photographer credits the site on its own page too, and names no creator
   const [plain] = ldOf(renderPhotoPage(SHELL, site, file, '/dh/fredag', slugs, 1));
-  assert.strictEqual(plain!.creditText, 'lanbilder.se', 'the site is credited on the photo page');
+  assert.strictEqual(plain!.creditText, 'Via lanbilder.se', 'the same line on the photo page');
+  for (const field of ['copyrightHolder', 'copyrightNotice', 'author', 'publisher']) assert.ok(!(field in plain!), `the site is not put in ${field}`);
   assert.ok(!('creator' in plain!), 'and no creator is named');
   // bad path: a photo without a picture file has a page with the breadcrumb only
   const lone = ldOf(renderPhotoPage(SHELL, site, file, '/dh/fredag', slugs, 2)) as unknown as Record<string, any>;

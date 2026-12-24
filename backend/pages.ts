@@ -177,7 +177,7 @@ function ldPhoto(site: SiteInfo, base: string, photo: Child, slug: string): LdPh
         // a thumbnail exists when its size is known: the generator sets the size only for a made, unfailed one
         thumbnailUrl: photo.thumbnailUrlPath && !photo.thumbnailMissing && photo.thumb_width != null ? `${site.siteUrl}/g2data/thumbnails/${encodePath(photo.thumbnailUrlPath)}` : null,
         creator: photo.photographer,
-        credit: site.siteName,
+        credit: `Via ${site.siteName}`,
         timestamp: photo.timestamp,
     };
 }

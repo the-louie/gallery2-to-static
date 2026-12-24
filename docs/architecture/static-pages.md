@@ -84,7 +84,7 @@ Every album and photo page carries one `<script type="application/ld+json" data-
 - **Album page:** an `ImageGallery` (name, canonical address, description, preview picture, the site as `isPartOf`) with
   its first 50 photos as `ImageObject` in `associatedMedia` (`GALLERY_MAX_PHOTOS`; a photo is about 600 bytes), and a
   `BreadcrumbList`. The start page has the gallery only: a breadcrumb of one step is left out.
-- **Photo page:** an `ImageObject` (page address, the picture file, thumbnail, `creator` when the photographer is set, `creditText` (the photographer, else the site's name, because
+- **Photo page:** an `ImageObject` (page address, the picture file, thumbnail, `creator` when the photographer is set, `creditText` (the photographer, else "Via <site name>", the operator's wording of 2026-12-24: it says where the picture is published, not who took it; the site is in no creator or copyright field; a credit is there because
   Google's image metadata needs a credit), `dateCreated` as the Swedish calendar day) with its album as `isPartOf`, and a `BreadcrumbList` that ends in the photo. A
   photo page's canonical link is its album, so a search engine may read the album page's block and not this one.
 - What is not known is left out, never written as null. `<`, `>` and `&` are written as `\u` escapes, so a title cannot

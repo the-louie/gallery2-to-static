@@ -28,7 +28,7 @@ export interface LdPhoto {
     thumbnailUrl?: string | null;
     /** The photographer's name; left out when unknown. */
     creator?: string | null;
-    /** Who to credit when the photographer is unknown: the site's name. */
+    /** The credit line when the photographer is unknown, such as "Via lanbilder.se": where the picture is published, not who took it. */
     credit?: string | null;
     /** Unix seconds; left out when missing or not a real date. */
     timestamp?: number | null;
@@ -84,7 +84,8 @@ export function breadcrumbLd(crumbs: LdCrumb[]): Ld | null {
 function imageObject(p: LdPhoto): Ld {
     const out: Ld = { '@type': 'ImageObject', name: text(p.name), url: p.url, contentUrl: p.contentUrl };
     if (p.thumbnailUrl) out.thumbnailUrl = p.thumbnailUrl;
-    // Google's image metadata needs a credit; without a known photographer the site is credited.
+    // Google's image metadata needs a credit. Without a known photographer the line says where the
+    // picture is published; the site is never put in a field that means creator or copyright owner.
     const creator = text(p.creator);
     if (creator) out.creator = { '@type': 'Person', name: creator };
     const credit = creator || text(p.credit);
