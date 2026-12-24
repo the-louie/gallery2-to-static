@@ -1,0 +1,27 @@
+# Sprint 25: the two small rows that wait for nobody
+
+**Status:** in progress (opened 2026-12-24)
+**Current ticket:** T-01 (`todo`: book the estimate before a paid call)
+**Last completed:** none
+**Budget:** 2h estimated (band 20–40h; smaller because every other open row waits for the operator or a date)
+
+## Goal
+The DataForSEO script cannot undercount a paid call that is interrupted, and the static album page shows no picture that answers 404.
+
+## Demo
+Two test runs the operator can repeat: `python3 -W error scripts/seo/test_dfs.py` with a test that interrupts a paid call and finds the estimate in the spend file, and `node --no-warnings=ExperimentalWarning albumPagePictures.test.ts` on the thumbnails branch with a failed highlight thumbnail giving a plain link.
+
+## Rules
+- No paid DataForSEO call (4.43 USD left, kept for the re-measure). The tests block the network.
+- T-02 is committed on the branch `seo-13-thumbnails` (worktree `/code/lanbilder2/wt/seo-13`); it goes live with that branch's deploy row, on the operator's yes.
+- Gates and commit rules as in sprint 24.
+
+## Tickets
+| ID | Title | Est h | Deps | From | Status | Notes |
+|---|---|---|---|---|---|---|
+| T-01 | Book the estimate before a paid call | 1 | – | SEO-18 | todo | `scripts/seo/dfs.py`, `buy()`: the call is wrapped in `except Exception`, so Ctrl-C or a kill during the call leaves a possibly paid call out of `docs/seo/dataforseo-spend.tsv` (the pending note still stops a second payment). Write the full estimate to the spend file before the call and a correction line (settled cost minus estimate) after it, so an interruption can only overcount. Reference: the blog session's `post()` in `/code/misc/blog/texts/louie.se/seo/dfs.py` (read only). Acceptance: a test that raises `KeyboardInterrupt` in the fake call finds the estimate in the spend file; the sum after a normal call equals the settled cost; all tests pass with `-W error`. |
+| T-02 | No picture for a sub-album whose highlight thumbnail failed | 1 | – | SEO-20 | todo | `backend/generate.ts` `buildAlbumFile`: set `thumbnailMissing` on an album child when its highlight's `media` row is failed or has no thumbnail; `backend/pages.ts`: `renderAlbumPage` gives such a sub-album a plain link, and `renderPhotoPage`'s fallback picture is used only for a made thumbnail. Check that the app treats the flag on albums as it does on photos (it reads `thumbnailMissing` for the fallback order). Acceptance: tests for both places; backend and frontend gates pass; not live (rides on the thumbnails deploy row). |
+
+## Scope changes
+
+## Retro
