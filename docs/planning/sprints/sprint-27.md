@@ -1,0 +1,35 @@
+# Sprint 27: the old database copies go, and the start page's share title gets the slogan
+
+**Status:** in progress (opened 2026-12-24)
+**Current ticket:** none yet (first: T-01)
+**Last completed:** none
+**Budget:** 3h estimated (band 20–40h; smaller because every other open row waits for a date or for someone else)
+
+## Goal
+The two things the operator said yes to on 2026-12-24 are done on lanbilder.se: the 32 old database copies are gone and the nightly job deletes old copies itself, and a shared link to the start page shows the slogan as its title.
+
+## Demo
+On the VM: `ls -a /mnt/storage/backup | grep -c pruned` gives 0, and the 30 newest nightly copies are still there. From outside: the start page's `og:title` is "lanbilder.se: världens största samling lanparty-bilder", in the static page and after the app has started.
+
+## Approval
+The operator, typed in this session's window 2026-12-24, answering three numbered questions:
+- "Delete the 32 old database copies on the VM (about 0.5 GB, growing 18 MB a night), and let the nightly script delete instead of rename from now on? Needs your word typed here." → "1 yes"
+- "Should I draft the mail asking organisers (glitched.se, qhlan.org, wonderbase.se) to link to their albums?" → "2 no" (row dropped, `TODO-done.md`)
+- "The start page's share title (`og:title`) still says only \"lanbilder.se\". Should it get the slogan too?" → "3 yes"
+
+## Rules
+- The deletion covers exactly the files `/mnt/storage/backup/.pruned-gallery-*.sqlite` (32 files, 525 MB, counted 2026-12-24). Nothing else in that folder is touched: not the 30 nightly copies, not `manual-20261224-1445-pre-seo.sqlite`, not the two `pre-migration` folders.
+- Every deploy with the `go-live` skill.
+- No nginx or Cloudflare change, no paid DataForSEO call.
+
+## Tickets
+| ID | Title | Est h | Deps | From | Status | Notes |
+|---|---|---|---|---|---|---|
+| T-01 | The nightly job deletes old database copies; the 32 old ones are deleted | 1 | – | OPS-03 | todo | `deploy/nightly.sh` line 13 renames copies older than the newest 30 to `.pruned-…` and never removes them. Change it to delete them (`rm -f --`), keep the count of 30. A test that runs the script's pruning against a temporary folder (31+ fake copies: the newest 30 stay, the rest are gone, other files untouched). Copy the script to `/mnt/storage/lanbilder-app/deploy/nightly.sh` on the VM (same md5 as the repo today, `ff7cca7c`), keeping the old one beside it. Delete the 32 `.pruned-gallery-*.sqlite` files. Done when: the count of `pruned` in the folder is 0, 30 `gallery-*.sqlite` remain, the newest of them passes `integrity_check`; the check "0 the morning after a nightly run" is noted with its result on 2026-12-25 (together with the fs7 check, OPS-01). |
+| T-02 | The start page's share title carries the slogan, live | 2 | – | SEO-23 (new, operator 2026-12-24) | todo | Today `og:title` of the start page is the site name: `backend/pages.ts` `albumTitle` (root) and `frontend/src/pages/HomePage.tsx` `ogTitle: siteName`. Use `homeTitle(siteName)` from `shared/pageTitle.ts` for `og:title` in both; the page's `<h1>` and `og:site_name` stay "lanbilder.se"; another site name gets its own name as before. Tests: static root page and the app's start page carry the slogan in `og:title`; an album page's `og:title` is unchanged; another site name unchanged. All gates. Deploy with `go-live`: frontend build and `backend/pages.ts` to the VM, pages written again, checked from outside (raw HTML and headless Chrome), a share preview check. Done when: live and checked. |
+
+## Scope changes
+None.
+
+## Retro
+(at close)
