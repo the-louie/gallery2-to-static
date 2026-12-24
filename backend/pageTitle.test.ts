@@ -16,6 +16,10 @@ function run(): void {
   assert.strictEqual(fullYearTitle('DreamHack 97', IMPORT_YEAR), 'DreamHack 1997', 'import-year album, digits from the nineties');
   assert.strictEqual(fullYearTitle("DigitalChaos'05", 2005), 'DigitalChaos 2005', 'an apostrophe before the digits');
   assert.strictEqual(fullYearTitle('RawLab05', 2005), 'RawLab 2005', 'no space before the digits');
+  assert.strictEqual(fullYearTitle("DreamHack Winter '04", 2004), 'DreamHack Winter 2004', 'a space and an apostrophe before the digits');
+  assert.strictEqual(fullYearTitle('DreamHack Winter ’04', 2004), 'DreamHack Winter 2004', 'a typographic apostrophe');
+  assert.strictEqual(fullYearTitle("DreamHack Winter ''04", 2004), "DreamHack Winter ''04", 'two apostrophes are not a year mark');
+  assert.strictEqual(fullYearTitle('DreamHack Winter  04', 2004), 'DreamHack Winter  04', 'two spaces are left alone');
   assert.strictEqual(fullYearTitle('DreamHack Skellefteå 08', 2008), 'DreamHack Skellefteå 2008', 'Swedish letters count as letters');
   // boundaries of the import rule: 05 and 90 are years, 06 and 89 are not
   assert.strictEqual(fullYearTitle('X 04', IMPORT_YEAR), 'X 2004', '04 is the last year before the import');
@@ -77,6 +81,11 @@ function run(): void {
   const bare: TitleAlbum = { metadata: { albumTitle: 'Lösa bilder' }, children: [photo(1, 'x', 'x.jpg')] };
   assert.strictEqual(photoAltText(bare, bare.children[0]!), 'Lösa bilder, bild 1 av 1', 'no breadcrumb: the album title');
   assert.strictEqual(photoAltText({ metadata: {}, children: [] }, photo(5, 'x', 'x.jpg')), 'x', 'nothing to describe it with: the title as it is');
+  // an album without a title: its breadcrumb step holds a placeholder, which is not a name to show
+  for (const none of [null, '', '  ']) {
+    const untitled: TitleAlbum = { metadata: { albumTitle: none, breadcrumbPath: crumbs('Home', 'Dinet', 'Album 123') }, children: [photo(1, 'a', 'x/a.jpg')] };
+    assert.strictEqual(photoAltText(untitled, untitled.children[0]!), 'Dinet, bild 1 av 1', `an untitled album (${JSON.stringify(none)}) is not named by its placeholder`);
+  }
   assert.strictEqual(photoAltText({ metadata: {}, children: [] }, photo(5, null, null)), '', 'nothing at all: empty, never "undefined"');
 
   // --- eventName: the event above an album's parent ---
