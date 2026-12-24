@@ -1,6 +1,6 @@
 # Sprint 27: the old database copies go, and the start page's share title gets the slogan
 
-**Status:** in progress (opened 2026-12-24)
+**Status:** done (closed 2026-12-24; opened 2026-12-24)
 **Current ticket:** none (both tickets done)
 **Last completed:** T-02 (`done`, commit `6202c8d`)
 **Budget:** 3h estimated (band 20–40h; smaller because every other open row waits for a date or for someone else)
@@ -32,4 +32,24 @@ The operator, typed in this session's window 2026-12-24, answering three numbere
 None.
 
 ## Retro
-(at close)
+**Shipped**
+- The 32 old database copies on the VM are deleted (525 MB) and the nightly job deletes nightly copies older than the 30 newest, chosen by name (T-01, `e314cb7`, fix `10ee42b`).
+- A shared link to the start page shows the slogan as its title, live since 18:05 (T-02, `6202c8d`).
+- The organiser mail was dropped on the operator's "2 no" (`TODO-done.md`).
+
+**Not shipped:** nothing. Open from T-01: the first real nightly run, checked on 2026-12-25 with the fs7 check (OPS-01).
+
+**Log watch:** 18:05 to 18:20, 0 errors in the service log, 0 lines in the web server's error log, sampled addresses answer as before.
+
+**Closing review:** `__doc/code_reviews/20261224-1820_sprint-27-nightly-prune-share-title.md`. One reviewer, four low findings: two fixed (order on equal file times, two comments), one already done (the renamed files), one left (an empty share title for a site without a name, which lanbilder.se never is).
+
+**Estimates:** 3 h planned, 2 tickets closed, about as planned. Under the band of 20 to 40 h because every other open row waits for a date or for someone else.
+
+**Scope:** T-01 differs from its row: the job counts only names of the form `gallery-YYYYMMDD-HHMM.sqlite`.
+
+**Lessons**
+- Lesson: a rename that becomes a delete needs a look at the real folder first. The pattern `gallery-*.sqlite` also matched a copy made by hand, which the new line would have deleted within three nights; the folder listing showed it, no test did. → the test `backend/nightlyPrune.test.ts` now holds that file name and other near misses, and the pattern accepts nightly names only (`e314cb7`).
+- Lesson: `cp -p` keeps the source's file time, so "newest by time" is not "newest made". → the job orders by name, with two test cases for it (`10ee42b`).
+- Last retro's lesson (subagent prompts name the search limits): followed, the reviewer searched only in the repo.
+
+**Backlog after the sprint:** 9 open rows and the 2 parked ones; all wait for a date (2026-12-25, 2026-12-28, 2026-12-31, 2027-01-02, 2027-01-25), for the operator (the sitemap resubmit) or for the hosting session (the nightly copy off the VM).

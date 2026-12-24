@@ -4,8 +4,8 @@ Backlog: `TODO.md` (repo root). Sprints are scope-boxed (~20–40h, tickets 1–
 
 **After every sprint (operator, 2026-10-25):** prune `TODO.md` and regenerate `TODO-summarized.md`: `python3 docs/planning/prune_todo.py . "Sprint NN"` moves closed (~~struck~~) rows, with their proof, to `docs/planning/done.md`.
 
-**Active sprint:** [Sprint 27](./sprints/sprint-27.md), in progress (opened 2026-12-24): the old database copies go and the start page's share title gets the slogan. Next by date: titles with thumbnails 2026-12-28, structured data 2027-01-02 (both approved).
-**Current ticket:** none (Sprint 27: both tickets done, closing)
+**Active sprint:** none (2026-12-24). Sprint 27 is closed: the old database copies are gone, the nightly job deletes, the start page's share title carries the slogan. Next by date: the fs7 and nightly checks 2026-12-25, titles with thumbnails 2026-12-28, structured data 2027-01-02 (both approved).
+**Current ticket:** none
 **Last completed:** 2026-12-03, outside a sprint: static HTML page per album and photo + real 404 for Google (`225ff1d`, deployed), uptime check to Healthchecks (`deploy/uptime.sh`, UPTIME-01), Sprint 20 T-08.
 
 | Sprint | Goal |
@@ -36,7 +36,7 @@ Backlog: `TODO.md` (repo root). Sprints are scope-boxed (~20–40h, tickets 1–
 | S24 ✅ | The four technical changes from the SEO analysis, each built and tested on its own branch (sitemap pictures, titles, thumbnails, structured data), and the texts for the operator. None live. [sprint-24](./sprints/sprint-24.md), closed 2026-12-24. |
 | S25 ✅ | The spend log before a paid call, and no picture for a failed sub-album thumbnail (on the thumbnails branch, not live). [sprint-25](./sprints/sprint-25.md), closed 2026-12-24. |
 | S26 ✅ | The sitemap pictures, start page title C and the Glitched texts and date live 2026-12-24; the credit line built. [sprint-26](./sprints/sprint-26.md), closed 2026-12-24. |
-| S27 | The 32 old database copies deleted and the nightly job deletes from now on; the start page's share title carries the slogan, live. [sprint-27](./sprints/sprint-27.md), opened 2026-12-24. |
+| S27 ✅ | The 32 old database copies deleted and the nightly job deletes from now on; the start page's share title carries the slogan, live. [sprint-27](./sprints/sprint-27.md), closed 2026-12-24. |
 | S28 (sketch) | Titles with thumbnails live on 2026-12-28, structured data on 2027-01-02, the re-measure after 2027-01-25. |
 | Operator | SENTRY-01 (after a Claude Code restart + Sentry login). DECISION-01: self-hosted on lanbilder2. FUT-01..05 **before** go-live (2026-10-26). |
 | (old) S05+ | P3 items, SEC-18 brotli check, hygiene, test-fixture type burn-down (BUILD-01 rest, LINT-01). DECISION-01 (hosting) with the operator. SEC-12 (permissions) when the Gallery 2 DB is available to test against. |
