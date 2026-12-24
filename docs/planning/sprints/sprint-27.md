@@ -1,7 +1,7 @@
 # Sprint 27: the old database copies go, and the start page's share title gets the slogan
 
 **Status:** in progress (opened 2026-12-24)
-**Current ticket:** none yet (first: T-01)
+**Current ticket:** T-01 (`in-progress`, the nightly job deletes old database copies; the 32 old ones are deleted)
 **Last completed:** none
 **Budget:** 3h estimated (band 20–40h; smaller because every other open row waits for a date or for someone else)
 
@@ -25,7 +25,7 @@ The operator, typed in this session's window 2026-12-24, answering three numbere
 ## Tickets
 | ID | Title | Est h | Deps | From | Status | Notes |
 |---|---|---|---|---|---|---|
-| T-01 | The nightly job deletes old database copies; the 32 old ones are deleted | 1 | – | OPS-03 | todo | `deploy/nightly.sh` line 13 renames copies older than the newest 30 to `.pruned-…` and never removes them. Change it to delete them (`rm -f --`), keep the count of 30. A test that runs the script's pruning against a temporary folder (31+ fake copies: the newest 30 stay, the rest are gone, other files untouched). Copy the script to `/mnt/storage/lanbilder-app/deploy/nightly.sh` on the VM (same md5 as the repo today, `ff7cca7c`), keeping the old one beside it. Delete the 32 `.pruned-gallery-*.sqlite` files. Done when: the count of `pruned` in the folder is 0, 30 `gallery-*.sqlite` remain, the newest of them passes `integrity_check`; the check "0 the morning after a nightly run" is noted with its result on 2026-12-25 (together with the fs7 check, OPS-01). |
+| T-01 | The nightly job deletes old database copies; the 32 old ones are deleted | 1 | – | OPS-03 | in-progress | `deploy/nightly.sh` line 13 renames copies older than the newest 30 to `.pruned-…` and never removes them. Change it to delete them (`rm -f --`), keep the count of 30. A test that runs the script's pruning against a temporary folder (31+ fake copies: the newest 30 stay, the rest are gone, other files untouched). Copy the script to `/mnt/storage/lanbilder-app/deploy/nightly.sh` on the VM (same md5 as the repo today, `ff7cca7c`), keeping the old one beside it. Delete the 32 `.pruned-gallery-*.sqlite` files. Done when: the count of `pruned` in the folder is 0, 30 `gallery-*.sqlite` remain, the newest of them passes `integrity_check`; the check "0 the morning after a nightly run" is noted with its result on 2026-12-25 (together with the fs7 check, OPS-01). |
 | T-02 | The start page's share title carries the slogan, live | 2 | – | SEO-23 (new, operator 2026-12-24) | todo | Today `og:title` of the start page is the site name: `backend/pages.ts` `albumTitle` (root) and `frontend/src/pages/HomePage.tsx` `ogTitle: siteName`. Use `homeTitle(siteName)` from `shared/pageTitle.ts` for `og:title` in both; the page's `<h1>` and `og:site_name` stay "lanbilder.se"; another site name gets its own name as before. Tests: static root page and the app's start page carry the slogan in `og:title`; an album page's `og:title` is unchanged; another site name unchanged. All gates. Deploy with `go-live`: frontend build and `backend/pages.ts` to the VM, pages written again, checked from outside (raw HTML and headless Chrome), a share preview check. Done when: live and checked. |
 
 ## Scope changes
