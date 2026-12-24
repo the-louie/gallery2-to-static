@@ -18,6 +18,7 @@ import sharp from 'sharp';
 import { openDb } from './db/db.ts';
 import { fakeSql, TREE_CONFIG, writeImages } from './fakeGallery.ts';
 import type { Config } from './types.ts';
+import { homeTitle, pageTitle } from '../shared/pageTitle.ts';
 
 async function readJson(p: string): Promise<any> {
     return JSON.parse(await fs.readFile(p, 'utf-8'));
@@ -128,6 +129,14 @@ async function run(): Promise<void> {
         const SHELL = '<!DOCTYPE html>\n<html lang="sv">\n  <head>\n    <title>shell title</title>\n    <script type="module" src="/assets/js/index-AAA.js"></script>\n    <meta name="description" content="shell text">\n  </head>\n  <body>\n    <div id="root"></div>\n  </body>\n</html>\n';
         await fs.writeFile(path.join(web, 'index.html'), SHELL);
         const site = { pagesRoot: web, siteUrl: 'https://lanbilder.se', siteName: 'lanbilder.se', siteDescription: 'Alla [b]bilder[/b]' };
+        // The start page title: the operator's wording for lanbilder.se, any other site keeps its name.
+        assert.strictEqual(homeTitle('lanbilder.se'), 'lanbilder.se: världens största samling lanparty-bilder');
+        assert.strictEqual(homeTitle(' Lanbilder.SE '), 'lanbilder.se: världens största samling lanparty-bilder', 'the name is compared without case and outer spaces');
+        assert.strictEqual(homeTitle('Gallery'), 'Gallery', 'another site: its own name');
+        assert.strictEqual(homeTitle(''), '', 'no name: nothing invented');
+        assert.strictEqual(pageTitle({ siteName: 'Gallery', albumTitle: 'Gallery', breadcrumb: [{ title: 'Home' }] }), 'Gallery', 'the root album of another site');
+        assert.strictEqual(pageTitle({ siteName: 'lanbilder.se', albumTitle: null, breadcrumb: [{ title: 'Home' }], photoTitle: 'IMG_1', isPhoto: true }), 'IMG_1 - lanbilder.se', 'a photo in the root album keeps the short site name');
+        assert.strictEqual(pageTitle({ siteName: 'lanbilder.se', albumTitle: null, breadcrumb: null }), 'lanbilder.se', 'a page without an album (search, not found): the site name');
         const titleOf = (html: string): string => /<title>([^<]*)<\/title>/.exec(html)![1]!;
         const canonicalOf = (html: string): string | null => /<link rel="canonical" href="([^"]*)"/.exec(html)?.[1] ?? null;
         const ogOf = (html: string, key: string): string | null => new RegExp(`<meta property="og:${key}" content="([^"]*)"`).exec(html)?.[1] ?? null;
@@ -155,7 +164,7 @@ async function run(): Promise<void> {
             const trail = file.metadata.breadcrumbPath as Array<{ title: string }>;
             const parent = trail.length > 2 ? trail[trail.length - 2]!.title : '';
             const titleFrom = (...parts: string[]): string => [...parts.filter((t, i) => t !== '' && t !== parts[i - 1]), 'lanbilder.se'].join(' - ');
-            const expectedTitle = p === '/' ? 'lanbilder.se' : titleFrom(albumTitle, parent);
+            const expectedTitle = p === '/' ? 'lanbilder.se: världens största samling lanparty-bilder' : titleFrom(albumTitle, parent);
             assert.strictEqual(titleOf(html), expectedTitle, `title of ${p}`);
             const canonical = canonicalOf(html);
             assert.strictEqual(canonical, `https://lanbilder.se${canonicalPath(p)}`, `canonical of ${p}: the apex, one trailing slash`);

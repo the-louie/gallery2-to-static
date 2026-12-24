@@ -6,6 +6,13 @@ raw HTML of every URL was the same app shell (same `<title>`, no canonical, no l
 URLs answered 200.
 
 
+## The start page title
+
+`homeTitle(siteName)` in `shared/pageTitle.ts` gives the start page's title, for the static page (`renderAlbumPage` for
+the root album) and the app (`pageTitle`) alike. For lanbilder.se it is "lanbilder.se: världens största samling
+lanparty-bilder", the operator's choice of 2026-12-24 among three proposals; any other site name is used as it is.
+Every other page still ends with the short site name.
+
 ## Before a change to the pages is called done
 
 Unit tests do not see what the real data holds. For every change to the generated pages, sitemap, titles or head tags

@@ -30,14 +30,14 @@ import type { AlbumFile, Child } from './types.ts';
 import { canonicalPath } from './seo.ts';
 import { stripBBCode } from './bbcode.ts';
 import { getPhotoSlug } from '../shared/photoSlug.ts';
-import { pageTitle } from '../shared/pageTitle.ts';
+import { homeTitle, pageTitle } from '../shared/pageTitle.ts';
 import { websiteLead } from '../shared/websiteLead.ts';
 import { ABOUT_PAGES, ABOUT_SITE_NAME, LOGO_GROUPS, aboutPhotoSrc, inlineParts, type AboutBlock, type AboutPage } from '../shared/aboutPages.ts';
 
 /** In every generated page; tells a generated index.html from the build's untouched shell. */
 export const GENERATED_MARK = '<!-- lanbilder-pages -->';
 /** Bump when the page markup changes, so the next run writes every page again. */
-const PAGES_VERSION = 4;
+const PAGES_VERSION = 5;
 const MANIFEST = '.pages-manifest.json';
 const ROOT_SLOT = '<div id="root"></div>';
 const DESCRIPTION_MAX = 300;
@@ -193,7 +193,7 @@ export function renderAlbumPage(shell: string, site: SiteInfo, file: AlbumFile, 
     }
     body += '</div>';
     const head = pageTitle({ siteName: site.siteName, albumTitle: file.metadata.albumTitle, breadcrumb: isRoot ? null : file.metadata.breadcrumbPath });
-    return renderPage(shell, site, { title: isRoot ? site.siteName : head, ogTitle: title, description, canonical: site.siteUrl + base, ogImage: file.metadata.previewImage ? site.siteUrl + file.metadata.previewImage : null }, body);
+    return renderPage(shell, site, { title: isRoot ? homeTitle(site.siteName) : head, ogTitle: title, description, canonical: site.siteUrl + base, ogImage: file.metadata.previewImage ? site.siteUrl + file.metadata.previewImage : null }, body);
 }
 
 /** A photo's page: breadcrumb, title, the picture, previous/next. Its canonical is the album. */

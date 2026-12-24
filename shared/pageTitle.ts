@@ -14,9 +14,22 @@ export interface PageTitleInput {
     isPhoto?: boolean;
 }
 
+/** The site this start page title belongs to; another site built from this code keeps its own name. */
+const HOME_TITLE_SITE = 'lanbilder.se';
+/** The site's own words since 2005, chosen by the operator as the start page title (2026-12-24). */
+const HOME_TITLE = 'lanbilder.se: världens största samling lanparty-bilder';
+
+/**
+ * The title of the start page. The one place to change it, for the static page and the app at once.
+ */
+export function homeTitle(siteName: string): string {
+    return siteName.trim().toLowerCase() === HOME_TITLE_SITE ? HOME_TITLE : siteName;
+}
+
 export function pageTitle({ siteName, albumTitle, breadcrumb, photoTitle, isPhoto = false }: PageTitleInput): string {
     const trail = breadcrumb ?? [];
     const isRoot = trail.length === 1;
+    if (isRoot && !isPhoto) return homeTitle(siteName);
     const album = isRoot ? null : albumTitle;
     // the root's crumb is the site itself, which already ends the title
     const parent = trail.length > 2 ? trail[trail.length - 2]!.title : null;

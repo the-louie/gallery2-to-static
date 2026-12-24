@@ -52,9 +52,11 @@ describe("useDocumentTitle (SEO-02)", () => {
     expect(titleNow()).toBe("CRW_2433 - Fredag - lanbilder.se");
   });
 
-  it("root, search and unknown pages: the site name", () => {
+  it("start page: the site's slogan; search and unknown pages: the site name", () => {
     at(["Home"]);
-    expect(titleNow()).toBe("lanbilder.se");
+    expect(titleNow()).toBe(
+      "lanbilder.se: världens största samling lanparty-bilder"
+    );
     document.title = "before";
     at([]);
     expect(titleNow()).toBe("lanbilder.se");
