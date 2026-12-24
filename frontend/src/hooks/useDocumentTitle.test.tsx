@@ -10,17 +10,36 @@ vi.mock("@/hooks/useSiteMetadata", () => ({
   useSiteMetadata: () => ({ siteName: "lanbilder.se" }),
 }));
 
-const crumb = (title: string, i: number) => ({ id: i, title, path: `/${i}` });
-function at(trail: string[], photo: string | null = null, isLoading = false) {
+type Crumb = string | [title: string, searchTitle: string];
+const crumb = (c: Crumb, i: number) =>
+  typeof c === "string"
+    ? { id: i, title: c, path: `/${i}` }
+    : { id: i, title: c[0], searchTitle: c[1], path: `/${i}` };
+const name = (c: Crumb) => (typeof c === "string" ? c : c[0]);
+/** The album at the end of `trail`; `photo` is the open photo's title, `file` its file name. */
+function at(
+  trail: Crumb[],
+  photo: string | null = null,
+  isLoading = false,
+  file: string | null = null
+) {
+  const open = {
+    id: 1,
+    type: "GalleryPhotoItem",
+    title: photo,
+    pathComponent: file,
+  };
   const location = {
     album: {
       metadata: {
-        albumTitle: trail[trail.length - 1],
+        albumTitle: trail.length > 0 ? name(trail[trail.length - 1]) : "",
         breadcrumbPath: trail.map(crumb),
       },
-      children: [],
+      // the open photo is the second of three in its album
+      children:
+        photo === null ? [] : [{ ...open, id: 7 }, open, { ...open, id: 9 }],
     },
-    photo: photo === null ? null : { id: 1, title: photo },
+    photo: photo === null ? null : open,
   } as unknown as MatrixLocation;
   vi.mocked(useMatrixLocation).mockReturnValue({
     location: trail.length > 0 ? location : null,
@@ -39,17 +58,49 @@ describe("useDocumentTitle (SEO-02)", () => {
 
   it("album: item, parent album, site", () => {
     at(["Home", "DreamHack", "DreamHack Summer 08", "Fredag"]);
-    expect(titleNow()).toBe("Fredag - DreamHack Summer 08 - lanbilder.se");
+    expect(titleNow()).toBe(
+      "Fredag: bilder - DreamHack Summer 08 - lanbilder.se"
+    );
+  });
+
+  it("album: the full year from the album file, where the generator set one (SEO-12)", () => {
+    at(["Home", "DreamHack", ["DreamHack Winter 04", "DreamHack Winter 2004"]]);
+    expect(titleNow()).toBe(
+      "DreamHack Winter 2004: bilder - DreamHack - lanbilder.se"
+    );
+    at([
+      "Home",
+      "DreamHack",
+      ["DreamHack Summer 08", "DreamHack Summer 2008"],
+      "Fredag",
+    ]);
+    expect(titleNow()).toBe(
+      "Fredag: bilder - DreamHack Summer 2008 - lanbilder.se"
+    );
   });
 
   it("top-level album: no parent, the root is the site", () => {
     at(["Home", "Hazard"]);
-    expect(titleNow()).toBe("Hazard - lanbilder.se");
+    expect(titleNow()).toBe("Hazard: bilder - lanbilder.se");
   });
 
-  it("photo: photo, its album, site", () => {
-    at(["Home", "DreamHack", "Fredag"], "CRW_2433");
-    expect(titleNow()).toBe("CRW_2433 - Fredag - lanbilder.se");
+  it("photo with a title of its own: photo, its album, the album's parent, site", () => {
+    at(
+      ["Home", "DreamHack", "Fredag"],
+      "Louie vid scenen",
+      false,
+      "CRW_2433.jpg"
+    );
+    expect(titleNow()).toBe(
+      "Louie vid scenen - Fredag - DreamHack - lanbilder.se"
+    );
+  });
+
+  it("photo whose title is its file name: its place in the album (SEO-12)", () => {
+    at(["Home", "DreamHack", "Fredag"], "CRW_2433", false, "CRW_2433.jpg");
+    expect(titleNow()).toBe("Bild 2 av 3 - Fredag - DreamHack - lanbilder.se");
+    at(["Home", "DreamHack", "Fredag"], "", false, "CRW_2433.jpg");
+    expect(titleNow()).toBe("Bild 2 av 3 - Fredag - DreamHack - lanbilder.se");
   });
 
   it("root, search and unknown pages: the site name", () => {
@@ -62,7 +113,7 @@ describe("useDocumentTitle (SEO-02)", () => {
 
   it("does not repeat a title and copes with an empty one", () => {
     at(["Home", "Birdie", "Birdie"]);
-    expect(titleNow()).toBe("Birdie - lanbilder.se");
+    expect(titleNow()).toBe("Birdie: bilder - lanbilder.se");
     at(["Home", "Birdie", ""]);
     expect(titleNow()).toBe("Birdie - lanbilder.se");
   });

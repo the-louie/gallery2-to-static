@@ -75,3 +75,22 @@ without album pages (404) until the next generator run.
 `try_files $uri $uri/index.html =404`, `error_page 404 /404.html`, and one location that keeps the
 app-only routes at 200. Apply it only when the pages exist. Do not write pages under the old
 `try_files $uri $uri/ /index.html`: nginx would then 301 every photo URL to a trailing slash.
+
+## Titles and picture texts in the words people search (SEO-12)
+
+All of it is in `shared/pageTitle.ts`, used by the static pages (`backend/pages.ts`) and the app (`useDocumentTitle`,
+`MatrixPhoto`), so both give the same text. The names shown on the pages do not change.
+
+- **Full year.** "DreamHack Winter 04" is searched as "dreamhack winter 2004". `fullYearTitle` writes the year out only
+  when the album's event date agrees with the two digits, because two digits are often the number of the event
+  ("Birdie 12"). Albums dated 2005 are import dates, so for them 00 to 04 and 90 to 99 are read as years. The generator
+  stores the result as `searchTitle` on the breadcrumb step, only where it differs from `title` (37 albums in the
+  2026-12-24 data; 853 of 1,393 album pages have such a step in their trail).
+- **Album title:** `<album>: bilder - <parent> - <event> - <site>`. The event is the first album from the top with a
+  number in its name, added when the album and its parent do not name it ("Fredag: bilder - jMn - DreamHack Summer 2006 -
+  lanbilder.se").
+- **Photo title and `alt`.** A photo whose title is only its file name (51,000 of 57,322) is titled by its place,
+  "Bild 12 av 340 - <album> - <parent> - <event> - <site>", and its `alt` is "<album>, <parent>, <event>, bild 12 av 340",
+  with ", foto: <name>" when the photographer is set. A photo with a real title keeps it.
+- **Start page:** `homeTitle()`, the site name until the operator picks a wording.
+

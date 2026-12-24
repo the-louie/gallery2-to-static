@@ -18,6 +18,7 @@ import { Tree, type ItemRow } from './tree.ts';
 import { pinnedRank, PINNED_ALBUM_TITLES } from '../shared/albumOrder.ts';
 import { updateMedia, type MediaOptions } from './media.ts';
 import { canonicalPath, writeSeoFiles, type SitemapEntry } from './seo.ts';
+import { fullYearTitle } from '../shared/pageTitle.ts';
 import { PageWriter, photoPreviewImage, type PagesResult } from './pages.ts';
 import { ABOUT_PAGES, ABOUT_SITE_NAME } from '../shared/aboutPages.ts';
 
@@ -237,11 +238,11 @@ export function buildAlbumFile(t: Tree, albumId: number, memo = new Map<number, 
 
     const childrenForFile = isRoot ? orderRootChildren(t, children) : children;
 
-    const breadcrumbPath: BreadcrumbItem[] = [...t.ancestors(albumId), album].map((a) => ({
-        id: a.id,
-        title: a.id === t.rootId ? 'Home' : (a.title ?? `Album ${a.id}`),
-        path: t.urlPath(a.id),
-    }));
+    const breadcrumbPath: BreadcrumbItem[] = [...t.ancestors(albumId), album].map((a) => {
+        const title = a.id === t.rootId ? 'Home' : (a.title ?? `Album ${a.id}`);
+        const searchTitle = a.id === t.rootId ? title : fullYearTitle(title, a.event_at && a.event_at > 0 ? new Date(a.event_at * 1000).getUTCFullYear() : null);
+        return { id: a.id, title, path: t.urlPath(a.id), ...(searchTitle !== title ? { searchTitle } : {}) };
+    });
     const metadata: AlbumMetadata = {
         albumId,
         albumTitle: album.title,

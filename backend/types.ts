@@ -122,6 +122,11 @@ export interface BreadcrumbItem {
     title: string;
     /** URL path for navigation */
     path: string;
+    /**
+     * The album's name with its two-digit year written out ("DreamHack Winter 2004"), for page titles
+     * and picture texts only (shared/pageTitle.ts). Present only where it differs from `title`.
+     */
+    searchTitle?: string;
 }
 
 /**

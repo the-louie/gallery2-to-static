@@ -5,7 +5,8 @@
  */
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
-import { pageTitle } from "../../../shared/pageTitle";
+import { pageTitle, photoLabel } from "../../../shared/pageTitle";
+import { getPhotoSlug } from "../../../shared/photoSlug";
 import { aboutPageAt } from "../../../shared/aboutPages";
 import { useMatrixLocation } from "@/hooks/useMatrixLocation";
 import { useSiteMetadata } from "@/hooks/useSiteMetadata";
@@ -25,7 +26,10 @@ export function useDocumentTitle(): void {
             aboutPageAt(pathname)?.title ??
             location?.album.metadata.albumTitle,
           breadcrumb: location?.album.metadata.breadcrumbPath,
-          photoTitle: location?.photo?.title,
+          photoTitle: location?.photo
+            ? photoLabel(location.album, location.photo) ||
+              getPhotoSlug(location.photo)
+            : null,
           isPhoto: location?.photo != null,
         });
   useEffect(() => {

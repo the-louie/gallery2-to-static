@@ -147,14 +147,20 @@ async function run(): Promise<void> {
         }
         const canonicals = new Set<string>();
         let photoPages = 0;
+        const seenLabels = new Set<string>();
         for (const [p, id] of Object.entries(pgIndex.pathIndex) as Array<[string, number]>) {
             const html = await fs.readFile(pageFile(p), 'utf-8');
             const file = await readJson(path.join(pg, `${id}.json`));
             const albumTitle = file.metadata.albumTitle?.trim() ?? '';
-            const trail = file.metadata.breadcrumbPath as Array<{ title: string }>;
-            const parent = trail.length > 2 ? trail[trail.length - 2]!.title : '';
+            const trail = file.metadata.breadcrumbPath as Array<{ title: string; searchTitle?: string }>;
+            // the names a title uses: the one with the full year where the album file has one (SEO-12)
+            const searchName = (c: { title: string; searchTitle?: string } | undefined): string => (c ? (c.searchTitle ?? c.title).trim() : '');
+            const own = p === '/' ? '' : searchName(trail[trail.length - 1]);
+            const parent = trail.length > 2 ? searchName(trail[trail.length - 2]) : '';
+            // the event above the parent: the first album from the top with a number in its name
+            const event = searchName(trail.slice(1, -2).find((c) => /\d/.test(searchName(c))));
             const titleFrom = (...parts: string[]): string => [...parts.filter((t, i) => t !== '' && t !== parts[i - 1]), 'lanbilder.se'].join(' - ');
-            const expectedTitle = p === '/' ? 'lanbilder.se' : titleFrom(albumTitle, parent);
+            const expectedTitle = p === '/' ? 'lanbilder.se' : titleFrom(own === '' || own.toLowerCase().includes('bilder') ? own : `${own}: bilder`, own === parent ? '' : parent, event);
             assert.strictEqual(titleOf(html), expectedTitle, `title of ${p}`);
             const canonical = canonicalOf(html);
             assert.strictEqual(canonical, `https://lanbilder.se${canonicalPath(p)}`, `canonical of ${p}: the apex, one trailing slash`);
@@ -166,6 +172,7 @@ async function run(): Promise<void> {
             assert.strictEqual(html.includes('<meta name="twitter:card" content="summary_large_image"'), Boolean(file.metadata.previewImage));
             assert.strictEqual(ogOf(html, 'url'), canonical);
             assert.ok(!html.includes('shell text'), 'the shell description is replaced');
+            const photosOnly = file.children.filter((x: { type: string }) => x.type === 'GalleryPhotoItem');
             for (const c of file.children) {
                 if (c.type === 'GalleryAlbumItem') {
                     assert.ok(html.includes(`<a href="${canonicalPath(c.path)}">`), `${p} links to sub-album ${c.path}`);
@@ -173,7 +180,16 @@ async function run(): Promise<void> {
                     const slug = getPhotoSlug(c);
                     assert.ok(html.includes(`<a href="${canonicalPath(p)}${slug}">`), `${p} links to photo ${slug}`);
                     const photoHtml = await fs.readFile(path.join(path.dirname(pageFile(p)), slug, 'index.html'), 'utf-8');
-                    assert.strictEqual(titleOf(photoHtml), titleFrom(c.title ?? '', p === '/' ? '' : albumTitle), 'a photo page: photo, album, site');
+                    const baseName = (c.pathComponent ?? '').split('/').pop() ?? '';
+                    const fileName = baseName.replace(/\.[^.]*$/, '');
+                    const squash = (s: string): string => s.toLowerCase().replace(/[^a-z0-9åäö]/g, '');
+                    const isName = squash(c.title ?? '') === '' || squash(c.title ?? '') === squash(fileName) || squash(c.title ?? '') === squash(baseName);
+                    const place = `Bild ${photosOnly.indexOf(c) + 1} av ${photosOnly.length}`;
+                    const label = isName ? place : (c.title ?? '').trim();
+                    assert.strictEqual(titleOf(photoHtml), titleFrom(label, own, parent, event), 'a photo page: its title or its place, album, parent, event, site');
+                    const altText = /<img src="[^"]*" alt="([^"]*)"/.exec(photoHtml)?.[1];
+                    if (altText !== undefined) assert.strictEqual(altText, (isName ? [own, own === parent ? '' : parent, event, place.toLowerCase()].filter((x) => x !== '').join(', ').replace(/^./, (ch) => ch.toUpperCase()) + (c.photographer ? `, foto: ${c.photographer.trim()}` : '') : label), 'alt: the title, or album, parent and place');
+                    seenLabels.add(isName ? 'place' : 'title');
                     assert.strictEqual(canonicalOf(photoHtml), canonical, 'a photo page\'s canonical is its album');
                     assert.ok(photoHtml.includes(`<a href="${canonicalPath(p)}">`), 'a photo page links back to its album');
                     assert.strictEqual(ogOf(photoHtml, 'url'), `https://lanbilder.se${canonicalPath(p)}${slug}`, 'og:url: the photo itself');
@@ -184,6 +200,7 @@ async function run(): Promise<void> {
         }
         assert.strictEqual(canonicals.size, Object.keys(pgIndex.pathIndex).length, 'one canonical per album');
         assert.ok(photoPages > 0);
+        assert.deepStrictEqual([...seenLabels].sort(), ['place', 'title'], 'the fixture has photos with a real title and photos named as their file');
         assert.deepStrictEqual(rp.pages, { written: canonicals.size + photoPages, removed: 0 });
         // sitemap <loc> = the same canonical URLs
         const locs = [...buildSitemap(rp.sitemap, 'https://lanbilder.se').matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]!);
@@ -209,6 +226,23 @@ async function run(): Promise<void> {
         assert.strictEqual((await readJson(path.join(pg, '11.json'))).metadata.website, 'https://example.org/?a=1&b=2');
         assert.match(await fs.readFile(pageFile(lordag1), 'utf-8'), /<a href="https:\/\/example\.org\/\?a=1&amp;b=2">Läs mer om [^<]* här: https:\/\/example\.org\/\?a=1&amp;b=2<\/a>/);
         db.run('UPDATE items SET website = NULL WHERE id = 11');
+        // titles in the words people search (SEO-12): a two-digit year is written out in the album file's
+        // breadcrumb when the event date agrees, and the page title uses it; the album's shown name stays
+        const before11 = db.get<{ title: string; event_at: number | null }>('SELECT title, event_at FROM items WHERE id = 11')!;
+        db.run("UPDATE items SET title = 'DH Winter 04', event_at = ? WHERE id = 11", Date.UTC(2004, 10, 25) / 1000);
+        await generateAll(db, pg, new Date('2026-10-26T12:00:00.000Z'), new Set([11]), (await PageWriter.open(site))!);
+        const yearFile = await readJson(path.join(pg, '11.json'));
+        assert.strictEqual(yearFile.metadata.albumTitle, 'DH Winter 04', 'the shown album name is unchanged');
+        assert.deepStrictEqual(yearFile.metadata.breadcrumbPath.map((c: { title: string; searchTitle?: string }) => [c.title, c.searchTitle]), [['Home', undefined], ['Dreamhack', undefined], ['DH Winter 04', 'DH Winter 2004']], 'searchTitle only on the crumb that changes');
+        const yearHtml = await fs.readFile(pageFile(lordag1), 'utf-8');
+        assert.strictEqual(titleOf(yearHtml), 'DH Winter 2004: bilder - Dreamhack - lanbilder.se', 'the page title has the full year');
+        assert.ok(yearHtml.includes('<h1>DH Winter 04</h1>'), 'the heading keeps the album name');
+        // the date disagrees with the digits: the name is an event number, nothing is written out
+        db.run('UPDATE items SET event_at = ? WHERE id = 11', Date.UTC(2012, 5, 1) / 1000);
+        await generateAll(db, pg, new Date('2026-10-26T12:00:00.000Z'), new Set([11]), (await PageWriter.open(site))!);
+        assert.ok(!JSON.stringify((await readJson(path.join(pg, '11.json'))).metadata.breadcrumbPath).includes('searchTitle'), 'no searchTitle when the date disagrees');
+        assert.strictEqual(titleOf(await fs.readFile(pageFile(lordag1), 'utf-8')), 'DH Winter 04: bilder - Dreamhack - lanbilder.se');
+        db.run('UPDATE items SET title = ?, event_at = ? WHERE id = 11', before11.title, before11.event_at);
         // a photo that leaves its album loses its page
         db.run('UPDATE items SET hidden = 1 WHERE id = 101');
         const rp3 = await generateAll(db, pg, new Date('2026-10-26T12:00:00.000Z'), new Set([11]), (await PageWriter.open(site))!);

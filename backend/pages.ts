@@ -30,7 +30,7 @@ import type { AlbumFile, Child } from './types.ts';
 import { canonicalPath } from './seo.ts';
 import { stripBBCode } from './bbcode.ts';
 import { getPhotoSlug } from '../shared/photoSlug.ts';
-import { pageTitle } from '../shared/pageTitle.ts';
+import { homeTitle, pageTitle, photoAltText, photoLabel } from '../shared/pageTitle.ts';
 import { websiteLead } from '../shared/websiteLead.ts';
 import { ABOUT_PAGES, ABOUT_SITE_NAME, LOGO_GROUPS, aboutPhotoSrc, inlineParts, type AboutBlock, type AboutPage } from '../shared/aboutPages.ts';
 
@@ -193,7 +193,7 @@ export function renderAlbumPage(shell: string, site: SiteInfo, file: AlbumFile, 
     }
     body += '</div>';
     const head = pageTitle({ siteName: site.siteName, albumTitle: file.metadata.albumTitle, breadcrumb: isRoot ? null : file.metadata.breadcrumbPath });
-    return renderPage(shell, site, { title: isRoot ? site.siteName : head, ogTitle: title, description, canonical: site.siteUrl + base, ogImage: file.metadata.previewImage ? site.siteUrl + file.metadata.previewImage : null }, body);
+    return renderPage(shell, site, { title: isRoot ? homeTitle(site.siteName) : head, ogTitle: title, description, canonical: site.siteUrl + base, ogImage: file.metadata.previewImage ? site.siteUrl + file.metadata.previewImage : null }, body);
 }
 
 /** A photo's page: breadcrumb, title, the picture, previous/next. Its canonical is the album. */
@@ -209,7 +209,7 @@ export function renderPhotoPage(shell: string, site: SiteInfo, file: AlbumFile, 
     let body = '<div class="static-page">';
     body += crumbs(site, file.metadata.breadcrumbPath ?? []);
     body += `<h1>${escapeHtml(photo.title?.trim() || slug)}</h1>`;
-    if (src) body += `<p><img src="${escapeHtml(src)}" alt="${escapeHtml(photo.title?.trim() || slug)}" /></p>`;
+    if (src) body += `<p><img src="${escapeHtml(src)}" alt="${escapeHtml(photoAltText(file, photo) || slug)}" /></p>`;
     const nav: string[] = [];
     const prev = photos[index - 1];
     const next = photos[index + 1];
@@ -218,7 +218,7 @@ export function renderPhotoPage(shell: string, site: SiteInfo, file: AlbumFile, 
     if (nav.length > 0) body += `<p>${nav.join(' | ')}</p>`;
     body += '</div>';
     const ogImage = photo.urlPath ? site.siteUrl + photoPreviewImage(photo.urlPath, Boolean(photo.resizeUrlPath)) : null;
-    const head = pageTitle({ siteName: site.siteName, albumTitle: isRoot ? null : file.metadata.albumTitle, breadcrumb: file.metadata.breadcrumbPath, photoTitle: photo.title, isPhoto: true });
+    const head = pageTitle({ siteName: site.siteName, albumTitle: isRoot ? null : file.metadata.albumTitle, breadcrumb: file.metadata.breadcrumbPath, photoTitle: photoLabel(file, photo) || slug, isPhoto: true });
     return renderPage(shell, site, { title: head, ogTitle: title, description, canonical: site.siteUrl + base, ogUrl: site.siteUrl + base + encodeURIComponent(slug), ogImage }, body);
 }
 
