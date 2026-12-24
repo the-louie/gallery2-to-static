@@ -46,10 +46,11 @@ function run(): void {
     two.includes('<li><a href="/heffa08/img_1"><img src="/g2data/thumbnails/heffa08/t__img_1.jpg" alt="HEFFA 08, bild 1 av 2" width="150" height="100" loading="lazy" decoding="async" /> img_1.jpg</a></li>'),
     'the picture is inside the link to the photo page, with the describing alt and the name after it',
   );
-  assert.ok(two.includes('alt="Scenen"'), 'a photo with a real title uses it as alt');
+  assert.ok(two.includes('<img src="/g2data/thumbnails/heffa08/t__img_2.jpg" alt="Scenen" width="150"') && two.includes(' Scenen</a>'), 'a photo with a real title keeps it as alt, for image search, beside the same name as link text');
   // bad path: a photo whose thumbnail failed or is unknown keeps its link and gets no picture
-  const partial = page([photo(1, { thumbnailMissing: true }), photo(2, { thumbnailUrlPath: null } as Partial<Child>), photo(3)]);
-  assert.strictEqual(imgs(partial).length, 1, 'only the photo with a thumbnail has a picture');
+  const partial = page([photo(1, { thumbnailMissing: true }), photo(2, { thumbnailUrlPath: null } as Partial<Child>), photo(3), photo(4, { thumb_width: null, thumb_height: null }), photo(5, { thumb_height: null })]);
+  assert.strictEqual(imgs(partial).length, 1, 'only the photo with a made thumbnail has a picture (4 and 5: not made yet, no size)');
+  assert.ok(partial.includes('<li><a href="/heffa08/img_4">img_4.jpg</a></li>') && partial.includes('<li><a href="/heffa08/img_5">img_5.jpg</a></li>'), 'a thumbnail that is not made yet gives a plain link, not a broken picture');
   assert.ok(partial.includes('<li><a href="/heffa08/img_1">img_1.jpg</a></li>') && partial.includes('<li><a href="/heffa08/img_2">img_2.jpg</a></li>'), 'the others are plain links, as before');
   assert.strictEqual(imgs(page([])).length, 0, 'an empty album has no pictures');
 
@@ -65,12 +66,11 @@ function run(): void {
   const sub = (extra: Record<string, unknown>): Child => ({ id: 2, type: 'GalleryAlbumItem', title: 'Crew <1>', path: '/heffa08/crew', totalDescendantImageCount: 3, ...extra }) as unknown as Child;
   const withSub = page([sub({ thumbnailUrlPath: 'heffa08/crew/t__x.jpg', thumbnailWidth: 150, thumbnailHeight: 112 })]);
   assert.ok(
-    withSub.includes('<li><a href="/heffa08/crew/"><img src="/g2data/thumbnails/heffa08/crew/t__x.jpg" alt="" width="150" height="112" loading="lazy" decoding="async" /> Crew &lt;1&gt;</a> (3 bilder)</li>'),
-    'a sub-album shows its highlight; the alt is empty because the name is the link text',
+    withSub.includes('<li><a href="/heffa08/crew/"><img src="/g2data/thumbnails/heffa08/crew/t__x.jpg" alt="" loading="lazy" decoding="async" /> Crew &lt;1&gt;</a> (3 bilder)</li>'),
+    'a sub-album shows its highlight without a size (the file\'s size may belong to another picture); the alt is empty because the name is the link text',
   );
   assert.ok(page([sub({ highlightThumbnailUrlPath: 'heffa08/crew/t__h.jpg' })]).includes('t__h.jpg'), 'the highlight path is used when the album has no thumbnail path');
   assert.strictEqual(imgs(page([sub({})])).length, 0, 'a sub-album without any thumbnail is a plain link');
-  assert.strictEqual(imgs(page([sub({ thumbnailUrlPath: 'a/t.jpg', thumbnailMissing: true })])).length, 0, 'a sub-album whose thumbnail failed is a plain link');
 
   console.log('albumPagePictures tests passed');
 }

@@ -99,7 +99,7 @@ All of it is in `shared/pageTitle.ts`, used by the static pages (`backend/pages.
 An album page lists its sub-albums and photos as `<ul class="static-thumbs">`, each link with its thumbnail as a real
 `<img>` (`thumbImg` in `backend/pages.ts`): lazy loading, width and height when both are known, and for photos the
 describing `alt` from `shared/pageTitle.ts`. A sub-album's picture has an empty `alt`, because its name is the link text
-beside it. An item whose thumbnail is missing keeps its plain link. An album with more than 500 photos
+beside it. A sub-album's picture has no width and height (the album file's size is that of the album's first photo, not always the highlight). A photo whose thumbnail failed or is not made yet keeps its plain link. An album with more than 500 photos
 (`BIG_ALBUM_PHOTOS`) shows the first 200 as pictures and the rest as links. With the 2026-12-24 data: 57,232 thumbnails
 on 1,393 album pages, the largest page 128 KB (431 pictures); the 662-photo album is 77 KB.
 

@@ -200,8 +200,10 @@ export function renderAlbumPage(shell: string, site: SiteInfo, file: AlbumFile, 
         for (const a of albums) {
             const n = a.totalDescendantImageCount;
             const name = a.title?.trim() || a.path!;
-            // the sub-album's highlight; the alt is empty because the album's name follows as the link text
-            const img = a.thumbnailMissing ? '' : thumbImg(a.thumbnailUrlPath ?? a.highlightThumbnailUrlPath, '', a.thumbnailWidth, a.thumbnailHeight);
+            // The sub-album's highlight. The alt is empty because the album's name follows as the link text.
+            // No size: the album file's thumbnailWidth/Height are those of the album's first photo in
+            // Gallery 2, which need not be the highlight, and a wrong size would stretch the picture.
+            const img = thumbImg(a.thumbnailUrlPath ?? a.highlightThumbnailUrlPath, '', null, null);
             body += `<li><a href="${escapeHtml(albumHref(a.path!))}">${img}${img ? ' ' : ''}${escapeHtml(name)}</a>${n ? ` (${n} bilder)` : ''}</li>`;
         }
         body += '</ul>';
@@ -210,8 +212,13 @@ export function renderAlbumPage(shell: string, site: SiteInfo, file: AlbumFile, 
         body += '<ul class="static-thumbs">';
         const withPictures = photos.length > BIG_ALBUM_PHOTOS ? THUMBS_IN_BIG_ALBUM : photos.length;
         photos.forEach(({ photo, slug }, i) => {
-            const img = i < withPictures && !photo.thumbnailMissing ? thumbImg(photo.thumbnailUrlPath, photoAltText(file, photo) || slug, photo.thumb_width, photo.thumb_height) : '';
-            body += `<li><a href="${escapeHtml(base + encodeURIComponent(slug))}">${img}${img ? ' ' : ''}${escapeHtml(photo.title?.trim() || slug)}</a></li>`;
+            const name = photo.title?.trim() || slug;
+            // a thumbnail exists when its size is known: the generator sets the size only for a made, unfailed one
+            const made = !photo.thumbnailMissing && photo.thumb_width != null && photo.thumb_height != null;
+            // The alt stays even when it equals the name beside it (a photo with a real title): image
+            // search reads the alt, and a name read twice by a screen reader is the smaller fault.
+            const img = i < withPictures && made ? thumbImg(photo.thumbnailUrlPath, photoAltText(file, photo) || slug, photo.thumb_width, photo.thumb_height) : '';
+            body += `<li><a href="${escapeHtml(base + encodeURIComponent(slug))}">${img}${img ? ' ' : ''}${escapeHtml(name)}</a></li>`;
         });
         body += '</ul>';
     }
