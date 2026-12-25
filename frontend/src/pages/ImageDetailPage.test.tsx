@@ -147,6 +147,22 @@ describe('ImageDetailPage: the lightbox picture carries the static photo page\'s
     expect(screen.queryByAltText(/bild 2 av 2/)).toBeNull();
   });
 
+  it('adds the photographer, as the static page does', async () => {
+    open([photo(11, 'IMG_11'), { ...photo(12, 'IMG_12'), photographer: ' Edwin  Vikman ' } as Image], metadata, 12);
+    expect(await screen.findByAltText('Fredag, DreamHack Summer 2008, bild 2 av 2, foto: Edwin Vikman')).toBeInTheDocument();
+  });
+
+  it('counts the place in the album\'s own order when the visitor has chosen another sorting', async () => {
+    // newest first: the arrows step through 13, 12, 11, but photo 13 is still the third of the album
+    const data = [photo(11, 'IMG_11'), photo(12, 'IMG_12'), photo(13, 'IMG_13')];
+    localStorage.setItem('gallery-sort-images', JSON.stringify('date-desc'));
+    mockUseAlbumData.mockReturnValue({ data, metadata, isLoading: false, error: null, refetch: vi.fn() });
+    localStorage.setItem('gallery-theme', 'light');
+    vi.mocked(useParams).mockReturnValue({ albumId: '3', imageId: '13' });
+    render(<ImageDetailPage />, { initialEntries: ['/album/3/image/13'] });
+    expect(await screen.findByAltText('Fredag, DreamHack Summer 2008, bild 3 av 3')).toBeInTheDocument();
+  });
+
   it('falls back to "Image" for a photo without a title while the album\'s own data is not there', async () => {
     open([photo(13, null)], null, 13);
     expect(await described()).toBe('Image');
