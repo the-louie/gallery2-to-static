@@ -26,6 +26,7 @@ import { useFilter } from '@/contexts/FilterContext';
 import { useApplySkin } from '@/contexts';
 import { useSort } from '@/hooks/useSort';
 import { getVisibleImages } from '@/utils/visibleImages';
+import { photoAltText } from '../../../shared/pageTitle';
 import type { RouteParams, Image } from '@/types';
 
 // Lazy load Lightbox component for code splitting
@@ -100,6 +101,16 @@ export function ImageDetailPage({
     }
     return images.find((img) => img.id === routeParams.imageId) || null;
   }, [routeParams.imageId, images]);
+
+  // The picture's describing text, the same as the static photo page's. The place is counted in the
+  // whole album in its own order, not in the filtered and sorted list the arrows step through.
+  const lightboxAlt = useMemo(
+    () =>
+      currentImage && metadata && albumData
+        ? photoAltText({ metadata, children: albumData }, currentImage) || undefined
+        : undefined,
+    [currentImage, metadata, albumData],
+  );
 
   const lightboxState = useLightbox(
     images,
@@ -231,6 +242,7 @@ export function ImageDetailPage({
             onNext={lightboxState.navigateToNext}
             onPrevious={lightboxState.navigateToPrevious}
             breadcrumbPath={breadcrumbPath}
+            alt={lightboxAlt}
           />
         </Suspense>
       ) : null}

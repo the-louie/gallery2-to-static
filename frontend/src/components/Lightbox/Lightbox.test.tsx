@@ -177,6 +177,19 @@ describe("Lightbox", () => {
       expect(img).toBeInTheDocument();
     });
 
+    it("uses the describing text it is given for the picture, before the title", () => {
+      render(
+        <Lightbox isOpen={true} image={mockPhoto} onClose={mockOnClose} alt="Fredag, DreamHack Summer 2008, bild 3 av 39" />
+      );
+      expect(screen.getByAltText("Fredag, DreamHack Summer 2008, bild 3 av 39")).toBeInTheDocument();
+      expect(screen.queryByAltText("Test Photo")).toBeNull();
+    });
+
+    it("ignores an empty describing text and keeps the title", () => {
+      render(<Lightbox isOpen={true} image={mockPhoto} onClose={mockOnClose} alt="" />);
+      expect(screen.getByAltText("Test Photo")).toBeInTheDocument();
+    });
+
     it("renders loading state initially", () => {
       vi.mocked(useProgressiveImage).mockReturnValue({
         thumbnailUrl: "/g2data/thumbnails/test-album/test-photo.jpg",
