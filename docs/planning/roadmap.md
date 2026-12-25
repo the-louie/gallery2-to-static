@@ -5,7 +5,7 @@ Backlog: `TODO.md` (repo root). Sprints are scope-boxed (~20–40h, tickets 1–
 **After every sprint (operator, 2026-10-25):** prune `TODO.md` and regenerate `TODO-summarized.md`: `python3 docs/planning/prune_todo.py . "Sprint NN"` moves closed (~~struck~~) rows, with their proof, to `docs/planning/done.md`.
 
 **Active sprint:** [Sprint 32](./sprints/sprint-32.md), in progress (opened 2026-12-25): count the published files that carry a GPS position.
-**Current ticket:** Sprint 32 T-04 (`in-progress`, put the structured data on top of the titles branch; T-02 and T-03 done). T-01 is `blocked`: it waits for the scan's result file `/home/claude/lanbilder-gps-scan/DONE.txt` (not empty).
+**Current ticket:** Sprint 32 T-05 (`in-progress`, a restore test for the nightly database copy, as a script; T-02 to T-04 done). T-01 is `blocked`: it waits for the scan's result file `/home/claude/lanbilder-gps-scan/DONE.txt` (not empty).
 **Last completed:** 2026-12-03, outside a sprint: static HTML page per album and photo + real 404 for Google (`225ff1d`, deployed), uptime check to Healthchecks (`deploy/uptime.sh`, UPTIME-01), Sprint 20 T-08.
 
 | Sprint | Goal |
