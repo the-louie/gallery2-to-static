@@ -56,3 +56,55 @@ describe('MatrixThumbMatrix (THEME-01)', () => {
     expect(screen.getByRole('link', { name: 'no thumbnail' })).toHaveAttribute('href', '/cimg0053_');
   });
 });
+
+describe('MatrixThumbMatrix: the describing picture text (alt), the same as in the static album page', () => {
+  // The fixture of backend/pageTitle.test.ts: the album "Fredag" in "DreamHack Summer 08" (searched
+  // as "DreamHack Summer 2008"), with a sub-album and three photos.
+  const crumb = (id: number, title: string, searchTitle?: string) => ({ id, title, searchTitle, path: `/${id}/` });
+  const metadata = {
+    albumTitle: 'Fredag',
+    breadcrumbPath: [crumb(7, 'Home'), crumb(1, 'DreamHack'), crumb(2, 'DreamHack Summer 08', 'DreamHack Summer 2008'), crumb(3, 'Fredag')],
+  };
+  const pic = (id: number, title: string | null, file: string, photographer?: string) =>
+    ({ id, type: 'GalleryPhotoItem', title, pathComponent: file, urlPath: `dreamhack/dhs08/fredag/${file}`, photographer }) as unknown as Child;
+  const sub = { ...album, id: 900 } as Child;
+  const children = [sub, pic(1, 'IMG_0001', 'IMG_0001.JPG'), pic(2, 'Louie  vid scenen', 'IMG_0002.JPG'), pic(3, null, 'IMG_0003.JPG', ' Edwin  Vikman ')];
+  const whole = { metadata, children };
+  const alts = () => [...document.querySelectorAll('img.giThumbnail')].map((i) => i.getAttribute('alt'));
+
+  it('describes a photo whose title is a file name by album, event and place; a real title is kept', () => {
+    render(<MatrixThumbMatrix albumPath="/dreamhack/dhs08/fredag/" items={children} album={whole} />);
+    expect(alts()).toEqual([
+      'DH-Photo', // the sub-album keeps its title
+      'Fredag, DreamHack Summer 2008, bild 1 av 3',
+      'Louie vid scenen',
+      'Fredag, DreamHack Summer 2008, bild 3 av 3, foto: Edwin Vikman',
+    ]);
+  });
+
+  it('never describes a sub-album as a photo, also when its title looks like its folder name', () => {
+    const folder = { ...album, id: 901, title: 'dhw05', pathComponent: 'dhw05' } as Child;
+    render(<MatrixThumbMatrix albumPath="/dreamhack/dhs08/fredag/" items={[folder]} album={whole} />);
+    expect(alts()).toEqual(['dhw05']);
+  });
+
+  it('counts the place in the whole album, not among the items shown', () => {
+    // only the last photo is shown (another page, a filter): it is still the third of three
+    render(<MatrixThumbMatrix albumPath="/dreamhack/dhs08/fredag/" items={[children[3]!]} album={whole} />);
+    expect(alts()).toEqual(['Fredag, DreamHack Summer 2008, bild 3 av 3, foto: Edwin Vikman']);
+  });
+
+  it('falls back to the title: without the album, and for a photo that is not in it', () => {
+    const { unmount } = render(<MatrixThumbMatrix albumPath="/x/" items={[children[1]!]} />);
+    expect(alts()).toEqual(['IMG_0001']);
+    unmount();
+    render(<MatrixThumbMatrix albumPath="/x/" items={[pic(77, 'IMG_0077', 'IMG_0077.JPG')]} album={whole} />);
+    expect(alts()).toEqual(['Fredag, DreamHack Summer 2008']); // no place to give: the album and event alone
+  });
+
+  it('gives an empty text, never "null" or "undefined", when nothing is known', () => {
+    render(<MatrixThumbMatrix albumPath="/x/" items={[pic(78, null, 'IMG_0078.JPG')]} />);
+    expect(alts()).toEqual(['']);
+    expect(document.querySelector('img.giThumbnail')).toHaveAttribute('alt', '');
+  });
+});

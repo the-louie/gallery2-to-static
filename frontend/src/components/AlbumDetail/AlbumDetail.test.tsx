@@ -1471,4 +1471,60 @@ describe('AlbumDetail', () => {
       expect(screen.queryByRole('img', { name: 'Glitched' })).toBeNull();
     });
   });
+
+  describe('the describing picture text of the static album page', () => {
+    const photo = (id: number, title: string) => ({
+      id, type: 'GalleryPhotoItem', title, pathComponent: `${title}.JPG`, urlPath: `dreamhack/dhs08/fredag/${title}.JPG`,
+      description: null, timestamp: 1213000000 + id, order: id,
+    });
+    const meta = {
+      albumId: 3,
+      albumTitle: 'Fredag',
+      albumDescription: null,
+      breadcrumbPath: [
+        { id: 7, title: 'Home', path: '/' },
+        { id: 1, title: 'DreamHack', path: '/dreamhack/' },
+        { id: 2, title: 'DreamHack Summer 08', searchTitle: 'DreamHack Summer 2008', path: '/dreamhack/dhs08/' },
+        { id: 3, title: 'Fredag', path: '/dreamhack/dhs08/fredag/' },
+      ],
+    };
+    const labels = () =>
+      [...document.querySelectorAll('.album-detail-images [role="button"], .album-detail-images button')].map((b) => b.getAttribute('aria-label'));
+
+    it('gives each thumbnail in the modern grid its album, event and place in the whole album', () => {
+      mockUseAlbumData.mockReturnValue({
+        data: [photo(11, 'IMG_0011'), photo(12, 'IMG_0012'), photo(13, 'IMG_0013')],
+        isLoading: false, error: null, metadata: meta, refetch: vi.fn(),
+      } as unknown as ReturnType<typeof useAlbumDataHook.useAlbumData>);
+      render(<AlbumDetail albumId={3} />);
+      expect(labels()).toEqual([
+        'Fredag, DreamHack Summer 2008, bild 1 av 3',
+        'Fredag, DreamHack Summer 2008, bild 2 av 3',
+        'Fredag, DreamHack Summer 2008, bild 3 av 3',
+      ]);
+    });
+
+    it('counts the place in the whole album when a filter hides photos', () => {
+      // the date filter leaves only the last photo: it is still the third of three
+      mockUseFilter.mockReturnValue({
+        criteria: { dateRange: { start: 1213000013000, end: 1213000013000 } },
+        setCriteria: vi.fn(), clearFilters: vi.fn(), hasActiveFilters: vi.fn(() => true),
+      });
+      mockUseAlbumData.mockReturnValue({
+        data: [photo(11, 'IMG_0011'), photo(12, 'IMG_0012'), photo(13, 'IMG_0013')],
+        isLoading: false, error: null, metadata: meta, refetch: vi.fn(),
+      } as unknown as ReturnType<typeof useAlbumDataHook.useAlbumData>);
+      render(<AlbumDetail albumId={3} />);
+      expect(labels()).toEqual(['Fredag, DreamHack Summer 2008, bild 3 av 3']);
+    });
+
+    it('keeps the photo titles while the album\'s own data is not there (no album to describe them by)', () => {
+      mockUseAlbumData.mockReturnValue({
+        data: [photo(11, 'IMG_0011')],
+        isLoading: false, error: null, metadata: null, refetch: vi.fn(),
+      } as unknown as ReturnType<typeof useAlbumDataHook.useAlbumData>);
+      render(<AlbumDetail albumId={3} />);
+      expect(labels()).toEqual(['IMG_0011']);
+    });
+  });
 });

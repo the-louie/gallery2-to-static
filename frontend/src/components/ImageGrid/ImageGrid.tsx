@@ -21,6 +21,7 @@ import { ImageThumbnail } from '@/components/ImageThumbnail';
 import { ImageGridSkeleton } from './ImageGridSkeleton';
 import { ImageGridEmpty } from './ImageGridEmpty';
 import { VirtualGrid } from '@/components/VirtualGrid';
+import { photoAltText, type TitleAlbum } from '../../../../shared/pageTitle';
 import './ImageGrid.css';
 
 /**
@@ -40,10 +41,17 @@ export function ImageGrid({
   className,
   albumId,
   sortOption: sortOptionProp,
+  album,
 }: Omit<ImageGridProps, 'images'> & {
   images?: ImageGridProps['images'];
   albumId?: number | null;
   sortOption?: SortOption;
+  /**
+   * The album the images are in, whole (every photo, in the album's own order, whatever the grid's
+   * filter and sorting). With it a thumbnail gets the describing text of the static page
+   * ("Fredag, DreamHack Summer 2006, bild 3 av 39"); without it, the photo's title.
+   */
+  album?: TitleAlbum;
 }) {
   // Use hook if albumId is provided, otherwise use props
   const { data, isLoading: isLoadingHook, error, refetch } = useAlbumData(
@@ -95,9 +103,10 @@ export function ImageGrid({
         image={image}
         useThumbnail={true}
         onClick={handleImageClick}
+        alt={album ? photoAltText(album, image) : undefined}
       />
     ),
-    [handleImageClick],
+    [handleImageClick, album],
   );
 
   // Loading state
