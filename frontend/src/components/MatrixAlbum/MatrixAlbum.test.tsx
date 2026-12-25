@@ -97,3 +97,25 @@ describe('MatrixAlbum (THEME-01)', () => {
     expect(screen.getByRole('status', { name: 'Loading album' })).toBeInTheDocument();
   });
 });
+
+describe('MatrixAlbum: thumbnails carry the describing picture text of the static album page', () => {
+  it('gives each photo its album, event and place in the whole album', () => {
+    const meta = {
+      ...metadata,
+      albumTitle: 'Fredag',
+      breadcrumbPath: [
+        { id: 7, title: 'Home', path: '/' },
+        { id: 1, title: 'DreamHack', path: '/dreamhack/' },
+        { id: 2, title: 'DreamHack Summer 08', searchTitle: 'DreamHack Summer 2008', path: '/dreamhack/dhs08/' },
+        { id: 57207, title: 'Fredag', path: PATH },
+      ],
+    } as AlbumMetadata;
+    at(photos(3), meta);
+    show(`${PATH}/`);
+    expect([...document.querySelectorAll('img.giThumbnail')].map((i) => i.getAttribute('alt'))).toEqual([
+      'Fredag, DreamHack Summer 2008, bild 1 av 3',
+      'Fredag, DreamHack Summer 2008, bild 2 av 3',
+      'Fredag, DreamHack Summer 2008, bild 3 av 3',
+    ]);
+  });
+});

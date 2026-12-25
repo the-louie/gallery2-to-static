@@ -72,7 +72,8 @@ const img = (id: number, title: string, order: number): Image => ({
   hasChildren: false,
   title,
   description: "",
-  pathComponent: `a/${title.toLowerCase()}.jpg`,
+  // a real title, not the file name: a file-name title is replaced by the place in the album ("Louie, bild 1 av 3")
+  pathComponent: `a/img_${id}.jpg`,
   timestamp: 1000 + order,
   width: 100,
   height: 100,

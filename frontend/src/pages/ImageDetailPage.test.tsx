@@ -111,6 +111,65 @@ describe('ImageDetailPage', () => {
   });
 });
 
+describe('ImageDetailPage: the lightbox picture carries the static photo page\'s describing text', () => {
+  const photo = (id: number, title: string | null): Image => ({
+    id, type: 'GalleryPhotoItem', hasChildren: false, title, description: null, summary: null, ownerName: null,
+    pathComponent: `IMG_${id}.JPG`, timestamp: 1213000000 + id, width: 1024, height: 683, thumb_width: null, thumb_height: null,
+    order: id, urlPath: `dreamhack/dhs08/fredag/img_${id}.jpg`,
+  });
+  const metadata = {
+    albumId: 3, albumTitle: 'Fredag', albumDescription: null,
+    breadcrumbPath: [
+      { id: 7, title: 'Home', path: '/' },
+      { id: 1, title: 'DreamHack', path: '/dreamhack/' },
+      { id: 2, title: 'DreamHack Summer 08', searchTitle: 'DreamHack Summer 2008', path: '/dreamhack/dhs08/' },
+      { id: 3, title: 'Fredag', path: '/dreamhack/dhs08/fredag/' },
+    ],
+  };
+  const open = (data: Image[], meta: typeof metadata | null, imageId: number) => {
+    localStorage.setItem('gallery-theme', 'light'); // the lightbox is the modern themes' photo view
+    mockUseAlbumData.mockReturnValue({ data, metadata: meta, isLoading: false, error: null, refetch: vi.fn() });
+    vi.mocked(useParams).mockReturnValue({ albumId: '3', imageId: String(imageId) });
+    render(<ImageDetailPage />, { initialEntries: [`/album/3/image/${imageId}`] });
+  };
+  // the full picture, or the dialog's own name while the picture is not shown
+  const described = async () => (await screen.findByRole('dialog')).getAttribute('aria-label');
+  beforeEach(() => localStorage.clear());
+
+  it('describes a photo titled like its file by album, event and place in the whole album', async () => {
+    open([photo(11, 'IMG_11'), photo(12, 'IMG_12'), photo(13, null)], metadata, 13);
+    expect(await screen.findByAltText('Fredag, DreamHack Summer 2008, bild 3 av 3')).toBeInTheDocument();
+  });
+
+  it('keeps a real title as the text', async () => {
+    open([photo(11, 'IMG_11'), photo(12, 'Louie vid scenen')], metadata, 12);
+    expect(await screen.findByAltText('Louie vid scenen')).toBeInTheDocument();
+    expect(screen.queryByAltText(/bild 2 av 2/)).toBeNull();
+  });
+
+  it('adds the photographer, as the static page does', async () => {
+    open([photo(11, 'IMG_11'), { ...photo(12, 'IMG_12'), photographer: ' Edwin  Vikman ' } as Image], metadata, 12);
+    expect(await screen.findByAltText('Fredag, DreamHack Summer 2008, bild 2 av 2, foto: Edwin Vikman')).toBeInTheDocument();
+  });
+
+  it('counts the place in the album\'s own order when the visitor has chosen another sorting', async () => {
+    // newest first: the arrows step through 13, 12, 11, but photo 13 is still the third of the album
+    const data = [photo(11, 'IMG_11'), photo(12, 'IMG_12'), photo(13, 'IMG_13')];
+    localStorage.setItem('gallery-sort-images', JSON.stringify('date-desc'));
+    mockUseAlbumData.mockReturnValue({ data, metadata, isLoading: false, error: null, refetch: vi.fn() });
+    localStorage.setItem('gallery-theme', 'light');
+    vi.mocked(useParams).mockReturnValue({ albumId: '3', imageId: '13' });
+    render(<ImageDetailPage />, { initialEntries: ['/album/3/image/13'] });
+    expect(await screen.findByAltText('Fredag, DreamHack Summer 2008, bild 3 av 3')).toBeInTheDocument();
+  });
+
+  it('falls back to "Image" for a photo without a title while the album\'s own data is not there', async () => {
+    open([photo(13, null)], null, 13);
+    expect(await described()).toBe('Image');
+    expect(screen.queryByAltText(/bild 1 av 1/)).toBeNull();
+  });
+});
+
 describe('ImageDetailPage in the classic theme (THEME-01)', () => {
   beforeEach(() => localStorage.clear());
 

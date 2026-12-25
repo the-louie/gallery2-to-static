@@ -125,6 +125,12 @@ export interface LightboxProps {
   onPrevious?: () => void;
   /** Optional breadcrumb path for album hierarchy; when provided, breadcrumbs are shown at top of overlay (e.g. from ImageDetailPage). */
   breadcrumbPath?: BreadcrumbPath | null;
+  /**
+   * The picture's describing text for search engines and screen readers, as the static photo page
+   * gives it ("Fredag, DreamHack Summer 2008, bild 3 av 39" for a photo titled like its file).
+   * Without it the photo's title or description is used.
+   */
+  alt?: string;
 }
 
 /**
@@ -146,6 +152,7 @@ export function Lightbox({
   onNext,
   onPrevious,
   breadcrumbPath,
+  alt,
 }: LightboxProps) {
   const modalRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
@@ -354,14 +361,14 @@ export function Lightbox({
     enableVertical: true,
   });
 
-  // Generate alt text from image title or description (plain text, no BBCode)
+  // Alt text: the describing text when the page gives one, else the title or description (plain text, no BBCode)
   const altText = useMemo(() => {
     if (!image) {
       return "Image";
     }
-    const raw = image.title || image.description || "Image";
+    const raw = alt || image.title || image.description || "Image";
     return decodeHtmlEntities(raw);
-  }, [image]);
+  }, [image, alt]);
 
   // Parse BBCode in image title for display
   const imageTitle = image?.title;

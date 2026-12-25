@@ -107,7 +107,7 @@ export function MatrixAlbum({ albumId, list = false }: MatrixAlbumProps) {
       ) : list ? (
         <MatrixAlbumList albumPath={path} items={children} />
       ) : (
-        <MatrixThumbMatrix albumPath={path} items={albumsChronological(children)} />
+        <MatrixThumbMatrix albumPath={path} items={albumsChronological(children)} album={{ metadata, children }} />
       )}
     </div>
   );

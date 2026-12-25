@@ -10,6 +10,7 @@ import { getImageUrl, getResizedImageUrl } from "@/utils/imageUrl";
 import { parseBBCodeDecoded } from "@/utils/bbcode";
 import { formatG2Date, resizedSize } from "@/utils/matrixPaging";
 import { displayTitle } from "@/utils/displayTitle";
+import { photoAltText } from "../../../../shared/pageTitle";
 import { LoadingSpinner } from "@/components/LoadingSpinner";
 // Header, info and navigator styles are the album page's (same Gallery 2 blocks)
 import "../MatrixAlbum/MatrixAlbum.css";
@@ -111,6 +112,9 @@ export function MatrixPhoto({ albumId, imageId }: MatrixPhotoProps) {
   const photos = ready ? children.filter(isPhoto) : [];
   const index = photos.findIndex((p) => p.id === imageId);
   const photo = index >= 0 ? (photos[index] as Image) : null;
+  // the picture's text for search engines and screen readers: the event when the title is a file name
+  const alt =
+    ready && photo ? photoAltText({ metadata, children }, photo) : "";
 
   const prevHref =
     photo && index > 0 ? getItemPath(photos[index - 1], albumPath) : null;
@@ -280,7 +284,7 @@ export function MatrixPhoto({ albumId, imageId }: MatrixPhotoProps) {
           <img
             key={src}
             src={src}
-            alt={photo.title ?? ""}
+            alt={alt}
             width={shown?.width}
             height={shown?.height}
             onLoad={() => setLoadedSrc(src)}
@@ -318,7 +322,7 @@ export function MatrixPhoto({ albumId, imageId }: MatrixPhotoProps) {
               <FontAwesomeIcon icon={faChevronLeft} aria-hidden />
             </button>
           )}
-          <img className="gsFsImage" src={src} alt={photo.title ?? ""} />
+          <img className="gsFsImage" src={src} alt={alt} />
           {nextHref && (
             <button
               type="button"

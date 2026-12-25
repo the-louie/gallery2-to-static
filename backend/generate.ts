@@ -18,7 +18,8 @@ import { Tree, type ItemRow } from './tree.ts';
 import { pinnedRank, PINNED_ALBUM_TITLES } from '../shared/albumOrder.ts';
 import { updateMedia, type MediaOptions } from './media.ts';
 import { canonicalPath, writeSeoFiles, type SitemapEntry } from './seo.ts';
-import { PageWriter, photoPreviewImage, type PagesResult } from './pages.ts';
+import { fullYearTitle } from '../shared/pageTitle.ts';
+import { PageWriter, photoPreviewImage, photoSlugs, type PagesResult } from './pages.ts';
 import { ABOUT_PAGES, ABOUT_SITE_NAME } from '../shared/aboutPages.ts';
 
 export { Tree, type ItemRow, type MediaRow } from './tree.ts';
@@ -204,6 +205,11 @@ export function buildAlbumFile(t: Tree, albumId: number, memo = new Map<number, 
         const countSpread = { totalDescendantImageCount: c.images, totalDescendantCount: c.items };
         const childCount = t.listed(r.id).length;
         const direct = firstPhoto(t.kids(r.id));
+        // The photo whose thumbnail stands for the album: the chosen highlight, else the album's own
+        // first photo, else the first photo further down. When its thumbnail could not be made, the
+        // album is marked, as the photo itself is, so that a page does not ask for a file that is not there.
+        const shown = chosen?.photo ?? direct ?? hl?.photo;
+        const missingSpread = shown && t.media.get(shown.id)?.thumb_failed ? { thumbnailMissing: true } : {};
         search.push(searchItem(t, r, albumId, uipath, childPath));
         if (direct) {
             const { thumbnailUrlPath } = buildPathsFromPathComponent([...chain, r.path_component, direct.path_component], t.thumbPrefix);
@@ -217,6 +223,7 @@ export function buildAlbumFile(t: Tree, albumId: number, memo = new Map<number, 
                 thumbnailHeight: direct.thumb_height,
                 thumbnailUrlPath: chosen && hlPaths ? hlPaths.thumbnailUrlPath : thumbnailUrlPath,
                 ...highlightSpread,
+                ...missingSpread,
                 ...countSpread,
                 childCount,
                 ...(childSkin ? { skin: childSkin } : {}),
@@ -228,6 +235,7 @@ export function buildAlbumFile(t: Tree, albumId: number, memo = new Map<number, 
             path: childPath,
             ...(chosen && hlPaths ? { thumbnailUrlPath: hlPaths.thumbnailUrlPath } : {}),
             ...highlightSpread,
+            ...missingSpread,
             ...countSpread,
             childCount,
             ...(childSkin ? { skin: childSkin } : {}),
@@ -237,11 +245,11 @@ export function buildAlbumFile(t: Tree, albumId: number, memo = new Map<number, 
 
     const childrenForFile = isRoot ? orderRootChildren(t, children) : children;
 
-    const breadcrumbPath: BreadcrumbItem[] = [...t.ancestors(albumId), album].map((a) => ({
-        id: a.id,
-        title: a.id === t.rootId ? 'Home' : (a.title ?? `Album ${a.id}`),
-        path: t.urlPath(a.id),
-    }));
+    const breadcrumbPath: BreadcrumbItem[] = [...t.ancestors(albumId), album].map((a) => {
+        const title = a.id === t.rootId ? 'Home' : (a.title ?? `Album ${a.id}`);
+        const searchTitle = a.id === t.rootId ? title : fullYearTitle(title, a.event_at && a.event_at > 0 ? new Date(a.event_at * 1000).getUTCFullYear() : null);
+        return { id: a.id, title, path: t.urlPath(a.id), ...(searchTitle !== title ? { searchTitle } : {}) };
+    });
     const metadata: AlbumMetadata = {
         albumId,
         albumTitle: album.title,
@@ -282,7 +290,7 @@ export interface GenerateAllResult {
     /** album files moved to .removed/ (no longer exported) */
     removed: number;
     pathIndex: Map<string, number>;
-    /** Every exported album's path + lastmod, for sitemap.xml (always complete, even on a changed run). */
+    /** Every exported album's path, lastmod and pictures, for sitemap.xml (always complete, even on a changed run). */
     sitemap: SitemapEntry[];
     /** Static HTML pages written / removed (backend/pages.ts); absent when the run had no page writer. */
     pages?: PagesResult;
@@ -362,7 +370,8 @@ export async function generateAll(db: Db, dataDir: string, now: Date = new Date(
         // sitemap lastmod: the album's event date (stable, meaningful for an archive); omitted when unknown
         const ev = t.byId.get(id)?.event_at ?? null;
         const lastmod = ev && ev > 0 ? new Date(ev * 1000).toISOString().slice(0, 10) : undefined;
-        sitemap.push(lastmod ? { path: p, lastmod } : { path: p });
+        const images = sitemapImages(file);
+        sitemap.push({ path: p, ...(lastmod ? { lastmod } : {}), ...(images.length > 0 ? { images } : {}) });
         legacyAlbums.set(legacyG2.get(id) ?? t.g2Chain(id).join('/'), p);
     }
     if (db.setting('site_name') === ABOUT_SITE_NAME) for (const page of ABOUT_PAGES) sitemap.push({ path: page.path });
@@ -387,6 +396,21 @@ export async function generateAll(db: Db, dataDir: string, now: Date = new Date(
     await writeAtomic(path.join(dataDir, 'legacy.json'), JSON.stringify({ albums: Object.fromEntries(legacyAlbums), photoAlbum: Object.fromEntries(legacyPhotos) }));
     const pagesResult = pages ? await pages.finish(t.exported, oldAlbumPaths(db, t)) : undefined;
     return { albums, removed, pathIndex, sitemap, ...(pagesResult ? { pages: pagesResult } : {}) };
+}
+
+/**
+ * The pictures an album page shows, for the sitemap: each of the album's own photos, as the same
+ * file its photo page offers as preview (the 1024px copy, else the original).
+ *
+ * An album that holds only sub-albums lists nothing. Its highlight is not used, because a
+ * highlight may be a hidden photo (it may be shown as the album's picture, but a sitemap entry
+ * asks a search engine to index the file), and a highlight that is not hidden is already listed
+ * with the album it belongs to.
+ */
+export function sitemapImages(file: AlbumFile): string[] {
+    return photoSlugs(file)
+        .filter(({ photo }) => Boolean(photo.urlPath))
+        .map(({ photo }) => photoPreviewImage(photo.urlPath!, Boolean(photo.resizeUrlPath)));
 }
 
 /** The site description as index.json carries it (the override setting wins). */
@@ -580,8 +604,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(im
             console.warn('siteUrl not set in config.json: skipping sitemap.xml / robots.txt');
             return;
         }
-        const { sitemapUrls } = await writeSeoFiles(webRoot, config.siteUrl, entries);
-        console.log(`seo: wrote sitemap.xml (${sitemapUrls} urls) + robots.txt to ${webRoot}`);
+        const { sitemapUrls, sitemapImages: pictures } = await writeSeoFiles(webRoot, config.siteUrl, entries);
+        console.log(`seo: wrote sitemap.xml (${sitemapUrls} urls, ${pictures} pictures) + robots.txt to ${webRoot}`);
     };
     const pagesRootArg = args.includes('--pages-root') ? args[args.indexOf('--pages-root') + 1] : undefined;
     const pageWriter = (): Promise<PageWriter | null> => openPages(db, config, projectRoot, (l) => console.warn(l), pagesRootArg);

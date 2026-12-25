@@ -123,6 +123,13 @@ export function AlbumDetail({
   // grid on this page; see useShowAlbumSort below.
   const albumsSort = useSort("albums");
 
+  // The whole album for the thumbnails' describing texts: every photo in the album's own order,
+  // not the filtered and sorted list the grid shows (a photo is "bild 3 av 39" whatever the sorting).
+  const titleAlbum = useMemo(
+    () => (metadata && data ? { metadata, children: data } : undefined),
+    [metadata, data]
+  );
+
   const albumPropFromFile = useMemo(
     () => (metadata ? albumFromMetadata(metadata) : null),
     [metadata]
@@ -462,6 +469,7 @@ export function AlbumDetail({
               images={images}
               onImageClick={handleImageClick}
               sortOption={albumsSort.option}
+              album={titleAlbum}
             />
           </section>
         )}

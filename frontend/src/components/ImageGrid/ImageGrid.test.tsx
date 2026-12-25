@@ -435,3 +435,51 @@ describe('ImageGrid', () => {
     });
   });
 });
+
+describe('ImageGrid: the describing picture text, the same as in the static album page', () => {
+  const crumb = (id: number, title: string, searchTitle?: string) => ({ id, title, searchTitle, path: `/${id}/` });
+  const metadata = {
+    albumTitle: 'Fredag',
+    breadcrumbPath: [crumb(7, 'Home'), crumb(1, 'DreamHack'), crumb(2, 'DreamHack Summer 08', 'DreamHack Summer 2008'), crumb(3, 'Fredag')],
+  };
+  const pic = (id: number, title: string | null, file: string, photographer?: string) =>
+    ({ ...mockPhotos[0], id, title, description: null, pathComponent: file, urlPath: `dreamhack/dhs08/fredag/${file}`, photographer }) as (typeof mockPhotos)[number];
+  const photos = [pic(1, 'IMG_0001', 'IMG_0001.JPG'), pic(2, 'Louie  vid scenen', 'IMG_0002.JPG'), pic(3, null, 'IMG_0003.JPG', ' Edwin  Vikman ')];
+  const whole = { metadata, children: photos };
+  const names = () => screen.getAllByRole('button').map((b) => b.getAttribute('aria-label'));
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(useFilterHook.useFilter).mockReturnValue({ criteria: {}, setCriteria: vi.fn(), clearFilters: vi.fn(), hasActiveFilters: vi.fn(() => false) });
+    vi.mocked(useAlbumDataHook.useAlbumData).mockReturnValue({ data: null, isLoading: false, error: null, metadata: null, refetch: vi.fn() });
+  });
+
+  it('describes a photo whose title is a file name by album, event and place; a real title is kept', () => {
+    render(<ImageGrid images={photos} album={whole} />);
+    expect(names()).toEqual([
+      'Fredag, DreamHack Summer 2008, bild 1 av 3',
+      'Louie vid scenen',
+      'Fredag, DreamHack Summer 2008, bild 3 av 3, foto: Edwin Vikman',
+    ]);
+  });
+
+  it('keeps the place in the album when the grid shows fewer photos in another order', () => {
+    render(<ImageGrid images={[photos[2]!, photos[0]!]} album={whole} />);
+    expect(names()).toEqual([
+      'Fredag, DreamHack Summer 2008, bild 3 av 3, foto: Edwin Vikman',
+      'Fredag, DreamHack Summer 2008, bild 1 av 3',
+    ]);
+  });
+
+  it('uses the photo title without the album, and "Image" when the photo has no title either', () => {
+    render(<ImageGrid images={photos} />);
+    expect(names()).toEqual(['IMG_0001', 'Louie  vid scenen', 'Image']);
+  });
+
+  it('puts the same text on the picture itself once it is shown', async () => {
+    render(<ImageGrid images={[photos[0]!]} album={whole} />);
+    await waitFor(() => {
+      expect(screen.getByRole('img', { name: 'Fredag, DreamHack Summer 2008, bild 1 av 3' })).toBeInTheDocument();
+    });
+  });
+});

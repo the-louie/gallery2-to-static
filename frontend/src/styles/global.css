@@ -17,3 +17,35 @@ body {
 }
 
 /* CSS Variables are now defined in themes.css */
+
+/*
+ * The static album page (backend/pages.ts), as it looks in the moment before the app has loaded and
+ * replaced it: its pictures as a wrapping grid at about the size the app's grid shows them, so a
+ * visitor on a slow connection does not first see a column of large pictures and then a jump. This
+ * stylesheet is linked from the page's head, so the rules apply before any script runs.
+ */
+.static-page {
+  padding: 8px 12px;
+}
+
+.static-thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 12px;
+  margin: 12px 0;
+  list-style: none;
+}
+
+.static-thumbs li {
+  width: 150px;
+  font-size: 11px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.static-thumbs img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto 4px;
+}

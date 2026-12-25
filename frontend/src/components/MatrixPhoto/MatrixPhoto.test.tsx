@@ -43,6 +43,11 @@ const children = [
   photo(3, "small.jpg", 640, 480),
 ];
 
+// The titles above are file names, so each picture is described by its album and its place (SEO-12).
+const ALT_1 = "Battlefrag.com, bild 1 av 3";
+const ALT_2 = "Battlefrag.com, bild 2 av 3";
+const ALT_3 = "Battlefrag.com, bild 3 av 3";
+
 function Where() {
   const l = useLocation();
   return <span data-testid="where">{l.pathname + l.search}</span>;
@@ -115,14 +120,14 @@ describe("MatrixPhoto (THEME-01)", () => {
       "href",
       `${PATH}/cimg0053_?size=full`
     );
-    const img = screen.getByRole("img", { name: "CIMG0053_.JPG" });
+    const img = screen.getByRole("img", { name: ALT_1 });
     expect(img).toHaveAttribute("width", "768");
     expect(img).toHaveAttribute("src", "/g2data/resized/x/CIMG0053_.JPG");
   });
 
   it("a photo without a resize shows the original scaled down", () => {
     show(2);
-    expect(screen.getByRole("img", { name: "CIMG0053h.JPG" })).toHaveAttribute(
+    expect(screen.getByRole("img", { name: ALT_2 })).toHaveAttribute(
       "src",
       "/g2data/albums/x/CIMG0053h.JPG"
     );
@@ -149,11 +154,11 @@ describe("MatrixPhoto (THEME-01)", () => {
 
   it("?size=full shows the original; the select switches between the two", async () => {
     show(1, `${PATH}/cimg0053_?size=full`);
-    expect(screen.getByRole("img", { name: "CIMG0053_.JPG" })).toHaveAttribute(
+    expect(screen.getByRole("img", { name: ALT_1 })).toHaveAttribute(
       "width",
       "1200"
     );
-    expect(screen.getByRole("img", { name: "CIMG0053_.JPG" })).toHaveAttribute(
+    expect(screen.getByRole("img", { name: ALT_1 })).toHaveAttribute(
       "src",
       "/g2data/albums/x/CIMG0053_.JPG"
     );
@@ -172,7 +177,7 @@ describe("MatrixPhoto (THEME-01)", () => {
       [...select.querySelectorAll("option")].map((o) => o.textContent)
     ).toEqual(["768x576", "640x480"]);
     expect(select).toHaveValue("resized");
-    const img = screen.getByRole("img", { name: "small.jpg" });
+    const img = screen.getByRole("img", { name: ALT_3 });
     expect(img).toHaveAttribute("width", "768");
     expect(img).toHaveAttribute("height", "576");
     // no export copy for this one: the browser scales the original into the 768px box
@@ -192,7 +197,7 @@ describe("MatrixPhoto (THEME-01)", () => {
     const user = userEvent.setup();
     show(1);
     expect(document.querySelector(".gsFullscreen")).toBeNull();
-    await user.click(screen.getByRole("img", { name: "CIMG0053_.JPG" }));
+    await user.click(screen.getByRole("img", { name: ALT_1 }));
     const fs = document.querySelector(".gsFullscreen");
     expect(fs).not.toBeNull();
     expect(fs).toHaveAttribute("role", "dialog");
@@ -204,7 +209,7 @@ describe("MatrixPhoto (THEME-01)", () => {
   it("the fullscreen view has next/previous arrows that navigate", async () => {
     const user = userEvent.setup();
     show(2);
-    await user.click(screen.getByRole("img", { name: "CIMG0053h.JPG" }));
+    await user.click(screen.getByRole("img", { name: ALT_2 }));
     expect(
       screen.getByRole("button", { name: "Previous image" })
     ).toBeInTheDocument();
@@ -215,7 +220,7 @@ describe("MatrixPhoto (THEME-01)", () => {
   it("Escape closes the fullscreen view", async () => {
     const user = userEvent.setup();
     show(1);
-    await user.click(screen.getByRole("img", { name: "CIMG0053_.JPG" }));
+    await user.click(screen.getByRole("img", { name: ALT_1 }));
     expect(document.querySelector(".gsFullscreen")).not.toBeNull();
     fireEvent.keyDown(document, { key: "Escape" });
     expect(document.querySelector(".gsFullscreen")).toBeNull();
@@ -231,7 +236,7 @@ describe("MatrixPhoto (THEME-01)", () => {
       "src",
       expect.stringContaining("/g2data/thumbnails/")
     );
-    fireEvent.load(screen.getByRole("img", { name: "CIMG0053_.JPG" }));
+    fireEvent.load(screen.getByRole("img", { name: ALT_1 }));
     expect(document.querySelector(".gsImagePlaceholder")).toBeNull();
   });
 
@@ -250,6 +255,20 @@ describe("MatrixPhoto (THEME-01)", () => {
     show(1);
     expect(
       screen.getByRole("status", { name: "Loading photo" })
+    ).toBeInTheDocument();
+  });
+
+  it("a photo with a title of its own keeps it as the picture's text (SEO-12)", () => {
+    vi.mocked(useAlbumData).mockReturnValue({
+      data: [{ ...photo(1, "CIMG0053_.JPG"), title: "Louie vid scenen" }],
+      metadata,
+      isLoading: false,
+      error: null,
+      refetch: vi.fn(),
+    } as unknown as ReturnType<typeof useAlbumData>);
+    show(1);
+    expect(
+      screen.getByRole("img", { name: "Louie vid scenen" })
     ).toBeInTheDocument();
   });
 });
