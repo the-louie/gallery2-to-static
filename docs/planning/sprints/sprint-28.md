@@ -1,8 +1,8 @@
 # Sprint 28: the handovers after the division of work
 
 **Status:** in progress (opened 2026-12-25)
-**Current ticket:** T-01 (`in-progress`, handover file for the seo session)
-**Last completed:** none
+**Current ticket:** T-02 (`todo`, handover document for the hosting session)
+**Last completed:** T-01 (`done`, commit `e8e7b65`)
 **Budget:** 4h estimated (band 20–40h; smaller because every other open row waits for a date, the operator or the hosting session)
 
 ## Goal
@@ -22,7 +22,7 @@ The operator's decision 2026-12-25, sent by PM: "make sure that all current, and
 ## Tickets
 | ID | Title | Est h | Deps | From | Status | Notes |
 |---|---|---:|---|---|---|---|
-| T-01 | Handover file for the seo session | 2 | none | HAND-02 | in-progress | Write `/code/seo/docs/handover/lanbilder.md` by that folder's README: the scripts (`scripts/seo/dfs.py`, `positions.py`, tests), the budget (0.5688 of 5.00 USD spent, the operator's words, the spend log), the baseline of 2026-12-24 (77 terms, files in `docs/seo/`), dated checks (Search Console about 2027-01-15, re-measure after 2027-01-25, Rich Results test after 2027-01-02), traps, the rows that move (measure again SEO-17, resubmit the sitemap SEO-22) and those that stay here as site changes. Ends "Old owner stops: <date>. New owner confirmed: <date>." Done when: committed in `/code/seo` as The louie, `qa-secrets` clean, PM told. |
+| T-01 | Handover file for the seo session | 2 | none | HAND-02 | done | Write `/code/seo/docs/handover/lanbilder.md` by that folder's README: the scripts (`scripts/seo/dfs.py`, `positions.py`, tests), the budget (0.5688 of 5.00 USD spent, the operator's words, the spend log), the baseline of 2026-12-24 (77 terms, files in `docs/seo/`), dated checks (Search Console about 2027-01-15, re-measure after 2027-01-25, Rich Results test after 2027-01-02), traps, the rows that move (measure again SEO-17, resubmit the sitemap SEO-22) and those that stay here as site changes. Ends "Old owner stops: <date>. New owner confirmed: <date>." Done when: committed in `/code/seo` as The louie, `qa-secrets` clean, PM told. Landed in `e8e7b65` (the file itself: `/code/seo` `16dab5d`); no code or page changed, so no test review and no deploy. |
 | T-02 | Handover document for the hosting session | 2 | none | HAND-01 | todo | One document per the same pattern: the nightly job and the uptime check (units, scripts, Healthchecks checks, what a healthy run looks like), the Plausible server (where, version, how it is reached), the Cloudflare rules and Access applications for lanbilder.se, with traps and the open rows (nightly copy off the VM OPS-02, safety copies OPS-04, parked bot rows BOT-01). Facts read live from the VM. Sent to hosting; hosting says where it is filed. Done when: sent, and hosting's answer is noted here. If hosting does not answer in the sprint: `blocked`, waits for hosting. |
 
 ## Scope changes
