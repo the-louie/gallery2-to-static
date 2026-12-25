@@ -19,7 +19,7 @@ export interface MatrixThumbMatrixProps {
   items: Child[];
   /**
    * The album the items are in, whole (every photo, in the album's own order). With it a photo's
-   * thumbnail gets the describing text of the static page ("Fredag, DreamHack Summer 2006, bild 3 av 39").
+   * thumbnail gets the describing text of the static page ("Fredag, DreamHack Summer 2008, bild 3 av 39").
    */
   album?: TitleAlbum;
 }

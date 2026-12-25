@@ -94,7 +94,7 @@ describe('MatrixThumbMatrix: the describing picture text (alt), the same as in t
     expect(alts()).toEqual(['Fredag, DreamHack Summer 2008, bild 3 av 3, foto: Edwin Vikman']);
   });
 
-  it('falls back to the title: without the album, and for a photo that is not in it', () => {
+  it('uses the title without the album; a photo that is not in the album gets album and event without a place', () => {
     const { unmount } = render(<MatrixThumbMatrix albumPath="/x/" items={[children[1]!]} />);
     expect(alts()).toEqual(['IMG_0001']);
     unmount();

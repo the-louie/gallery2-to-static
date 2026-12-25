@@ -49,7 +49,7 @@ export function ImageGrid({
   /**
    * The album the images are in, whole (every photo, in the album's own order, whatever the grid's
    * filter and sorting). With it a thumbnail gets the describing text of the static page
-   * ("Fredag, DreamHack Summer 2006, bild 3 av 39"); without it, the photo's title.
+   * ("Fredag, DreamHack Summer 2008, bild 3 av 39"); without it, the photo's title.
    */
   album?: TitleAlbum;
 }) {
