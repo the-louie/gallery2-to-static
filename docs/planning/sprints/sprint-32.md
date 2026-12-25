@@ -26,3 +26,15 @@ PM 2026-12-25, after louie.se was found to have 956 public files with a position
 ## Scope changes
 
 ## Retro
+
+## State at suspension (2026-12-25 17:10)
+
+T-01 is `in-progress`; the scan runs on without the session.
+
+- Method changed: `exiftool` 13.25 on the VM (already installed there) reads every file, not a reader of our own in `scripts/privacy/`. No code is added to the repo.
+- First scan (in the session, 12:03 to 16:55, stopped): 49,176 originals read. Result file `/home/claude/lanbilder-gps-scan/part1.txt`.
+- Rest (106,429 files: 8,146 originals, 40,900 copies at 1024 px, 57,383 thumbnails, 4 of them without a file ending) runs as the user unit `lanbilder-gps-scan.service` on claude-host (`systemd-run --user`, script `/home/claude/lanbilder-gps-scan/scan-rest.sh`), read only, `nice 19` and `ionice -c3` on the VM. It writes `part2.txt` and, when all are read, `DONE.txt` with the counts in the same folder.
+- So far: 31 files have a GPS field, all in `dreamhack/dhs10/nayya_001`, and all 31 hold the empty position 0, 0. No real position found.
+- Code read: `backend/upload.ts` removes the GPS block of new uploads with exiftool and keeps the other EXIF fields; a position stored only in XMP would stay. `backend/generateThumbnail.ts` and the resize step do not ask sharp to keep metadata.
+- When `DONE.txt` is there: check it says "complete" (else read `err2.txt` and scan the missing files); count per tree the files with a position (fields 2 to 4 of a line), and for each one check on the VM whether the position is 0, 0 (print counts only, never a position); count serial numbers (fields 5 to 7) and names (fields 8 to 12); sample 200 originals without `-fast`. Then the done log (`TODO-done.md`, PRIV-01), the numbers to PM, and the retro. A real position found: change nothing, put the question on the board with the number and the options; a fix needs Cloudflare's cache cleared (through hosting).
+- After the close, remove `/home/claude/lanbilder-gps-scan/` and `/tmp/claude-1001/s/169771906342/scratchpad/gps/` (my own scratch output).
