@@ -4,8 +4,8 @@ Backlog: `TODO.md` (repo root). Sprints are scope-boxed (~20–40h, tickets 1–
 
 **After every sprint (operator, 2026-10-25):** prune `TODO.md` and regenerate `TODO-summarized.md`: `python3 docs/planning/prune_todo.py . "Sprint NN"` moves closed (~~struck~~) rows, with their proof, to `docs/planning/done.md`.
 
-**Active sprint:** none (2026-12-25). Sprint 30 is closed: the session's files on the share are in `/srv/share/lanbilder/`, and the modern photo view's picture text is on the branch `seo-19-grid-alt`. Every open row waits; next by date: hosting's confirmation and the titles with thumbnails on 2026-12-28.
-**Current ticket:** none
+**Active sprint:** [Sprint 31](./sprints/sprint-31.md), in progress (opened 2026-12-25): the old search scripts and the spend log leave this repo.
+**Current ticket:** Sprint 31 T-01 (`in-progress`, take the old search scripts and the spend log out of the repo)
 **Last completed:** 2026-12-03, outside a sprint: static HTML page per album and photo + real 404 for Google (`225ff1d`, deployed), uptime check to Healthchecks (`deploy/uptime.sh`, UPTIME-01), Sprint 20 T-08.
 
 | Sprint | Goal |
@@ -40,6 +40,7 @@ Backlog: `TODO.md` (repo root). Sprints are scope-boxed (~20–40h, tickets 1–
 | S28 ✅ | The handovers after the division of work 2026-12-25: a handover file for the seo session, a handover document for the hosting session. [sprint-28](./sprints/sprint-28.md), closed 2026-12-25; hosting's confirmation is a waiting row. |
 | S29 ✅ | The app's album grid gets the same picture texts as the static page, built on a branch. [sprint-29](./sprints/sprint-29.md), closed 2026-12-25. |
 | S30 ✅ | The session's files on the share moved into its own folder; the lightbox picture text on the branch. [sprint-30](./sprints/sprint-30.md), closed 2026-12-25. |
-| S31 (sketch) | Titles with thumbnails live on 2026-12-28, structured data on 2027-01-02. |
+| S31 | One spend log: the old search scripts leave this repo. [sprint-31](./sprints/sprint-31.md). |
+| S32 (sketch) | Titles with thumbnails and the picture texts live on 2026-12-28, structured data on 2027-01-02. |
 | Operator | SENTRY-01 (after a Claude Code restart + Sentry login). DECISION-01: self-hosted on lanbilder2. FUT-01..05 **before** go-live (2026-10-26). |
 | (old) S05+ | P3 items, SEC-18 brotli check, hygiene, test-fixture type burn-down (BUILD-01 rest, LINT-01). DECISION-01 (hosting) with the operator. SEC-12 (permissions) when the Gallery 2 DB is available to test against. |
