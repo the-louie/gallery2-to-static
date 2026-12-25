@@ -4,8 +4,8 @@ Backlog: `TODO.md` (repo root). Sprints are scope-boxed (~20–40h, tickets 1–
 
 **After every sprint (operator, 2026-10-25):** prune `TODO.md` and regenerate `TODO-summarized.md`: `python3 docs/planning/prune_todo.py . "Sprint NN"` moves closed (~~struck~~) rows, with their proof, to `docs/planning/done.md`.
 
-**Active sprint:** [Sprint 29](./sprints/sprint-29.md), in progress (opened 2026-12-25): the app's album grid gets the same picture texts as the static page, on a branch.
-**Current ticket:** Sprint 29 T-01 (`in-progress`, the describing picture text in the app's album grid)
+**Active sprint:** none (2026-12-25). Sprint 29 is closed: the app's album grids give thumbnails the static page's picture text, on the branch `seo-19-grid-alt`, not live (question board number 171). Next: the share clean-up (SHARE-01) and the lightbox picture text (SEO-25).
+**Current ticket:** none
 **Last completed:** 2026-12-03, outside a sprint: static HTML page per album and photo + real 404 for Google (`225ff1d`, deployed), uptime check to Healthchecks (`deploy/uptime.sh`, UPTIME-01), Sprint 20 T-08.
 
 | Sprint | Goal |
@@ -38,7 +38,8 @@ Backlog: `TODO.md` (repo root). Sprints are scope-boxed (~20–40h, tickets 1–
 | S26 ✅ | The sitemap pictures, start page title C and the Glitched texts and date live 2026-12-24; the credit line built. [sprint-26](./sprints/sprint-26.md), closed 2026-12-24. |
 | S27 ✅ | The 32 old database copies deleted and the nightly job deletes from now on; the start page's share title carries the slogan, live. [sprint-27](./sprints/sprint-27.md), closed 2026-12-24. |
 | S28 ✅ | The handovers after the division of work 2026-12-25: a handover file for the seo session, a handover document for the hosting session. [sprint-28](./sprints/sprint-28.md), closed 2026-12-25; hosting's confirmation is a waiting row. |
-| S29 | The app's album grid gets the same picture texts as the static page, built on a branch. [sprint-29](./sprints/sprint-29.md). |
-| S30 (sketch) | Titles with thumbnails live on 2026-12-28, structured data on 2027-01-02. |
+| S29 ✅ | The app's album grid gets the same picture texts as the static page, built on a branch. [sprint-29](./sprints/sprint-29.md), closed 2026-12-25. |
+| S30 (sketch) | The session's files on the share moved into its own folder; the lightbox picture text on the branch. |
+| S31 (sketch) | Titles with thumbnails live on 2026-12-28, structured data on 2027-01-02. |
 | Operator | SENTRY-01 (after a Claude Code restart + Sentry login). DECISION-01: self-hosted on lanbilder2. FUT-01..05 **before** go-live (2026-10-26). |
 | (old) S05+ | P3 items, SEC-18 brotli check, hygiene, test-fixture type burn-down (BUILD-01 rest, LINT-01). DECISION-01 (hosting) with the operator. SEC-12 (permissions) when the Gallery 2 DB is available to test against. |
