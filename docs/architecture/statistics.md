@@ -1,7 +1,7 @@
 # Visitor statistics (Sprint 17)
 
 **Status:** running on lanbilder2 since 2026-10-26, dashboard not yet reachable (operator steps in
-`/srv/share/lanbilder2/stats-runbook.txt`). Decided by the operator: Plausible Community Edition,
+`/srv/share/hosting/lanbilder2/stats-runbook.txt`). Decided by the operator: Plausible Community Edition,
 self-hosted, cookieless, data stays on the VM; dashboard at `https://stats.phetast.nu`.
 
 ## What runs where
@@ -58,7 +58,7 @@ ClickHouse has no password (upstream default); it is reachable only from process
 
 The script tag is asserted by `frontend/src/indexHtml.test.ts`. Changing the random name means
 changing both the nginx `location` and `index.html` (and the test). The nginx vhost copies for the
-operator are `/srv/share/lanbilder2/lanbilder-new.nginx.conf` and `.../stats.nginx.conf`.
+operator are `/srv/share/hosting/lanbilder2/lanbilder-new.nginx.conf` and `.../stats.nginx.conf`.
 
 ## Data and backup
 
