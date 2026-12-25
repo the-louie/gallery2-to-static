@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, waitFor } from '@/test-utils';
 import { HomePage } from './HomePage';
+import { useSiteMetadata } from '@/hooks/useSiteMetadata';
 import {
   findRootAlbumId,
   loadIndex,
@@ -146,5 +147,57 @@ describe('HomePage in the classic theme (THEME-01)', () => {
       expect(document.querySelector('.g2-matrix-album, [aria-label="Loading album"], .giError')).not.toBeNull();
     });
     expect(screen.queryByRole('region', { name: /root albums/i })).toBeNull();
+  });
+
+  // Kept last: these tests load the root album, which the data cache then holds for the rest of the file.
+  // The title of a shared link (og:title) follows the start page title: the slogan for lanbilder.se,
+  // the site's own name for any other site.
+  describe('share title (og:title)', () => {
+    const ogTitle = () =>
+      document.head
+        .querySelector('meta[property="og:title"]')
+        ?.getAttribute('content');
+    const site = (siteName: string | null) =>
+      vi.mocked(useSiteMetadata).mockReturnValue({
+        siteName,
+        siteDescription: 'Test',
+        rootAlbumId: 7,
+        isLoading: false,
+        error: null,
+      });
+
+    afterEach(() => {
+      site('Test Gallery');
+    });
+
+    it('is the slogan on lanbilder.se', async () => {
+      site('lanbilder.se');
+      vi.mocked(findRootAlbumId).mockResolvedValue(7);
+      render(<HomePage />);
+      await waitFor(() => {
+        expect(ogTitle()).toBe(
+          'lanbilder.se: världens största samling lanparty-bilder',
+        );
+      });
+    });
+
+    it('is absent while the site name is not loaded yet', async () => {
+      site(null);
+      vi.mocked(findRootAlbumId).mockResolvedValue(7);
+      render(<HomePage />);
+      await waitFor(() => {
+        expect(screen.queryAllByRole('status', { name: /loading gallery/i }))
+          .toHaveLength(0);
+      });
+      expect(ogTitle()).toBeUndefined();
+    });
+
+    it('is the site name on another site, not the slogan', async () => {
+      vi.mocked(findRootAlbumId).mockResolvedValue(7);
+      render(<HomePage />);
+      await waitFor(() => {
+        expect(ogTitle()).toBe('Test Gallery');
+      });
+    });
   });
 });

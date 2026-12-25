@@ -10,7 +10,7 @@ import { runExtraction } from './extract.ts';
 import { importG2 } from './importG2.ts';
 import { generateAll, writeAllPages } from './generate.ts';
 import { ABOUT_PAGES } from '../shared/aboutPages.ts';
-import { PageWriter, GENERATED_MARK } from './pages.ts';
+import { PageWriter, GENERATED_MARK, renderAlbumPage } from './pages.ts';
 import { buildSitemap, canonicalPath } from './seo.ts';
 import { getPhotoSlug } from '../shared/photoSlug.ts';
 import { updateMedia } from './media.ts';
@@ -134,6 +134,7 @@ async function run(): Promise<void> {
         assert.strictEqual(homeTitle(' Lanbilder.SE '), 'lanbilder.se: världens största samling lanparty-bilder', 'the name is compared without case and outer spaces');
         assert.strictEqual(homeTitle('Gallery'), 'Gallery', 'another site: its own name');
         assert.strictEqual(homeTitle(''), '', 'no name: nothing invented');
+        assert.strictEqual(homeTitle('  My   Gallery '), 'My Gallery', 'another site\'s name is tidied as every other title part is');
         assert.strictEqual(pageTitle({ siteName: 'Gallery', albumTitle: 'Gallery', breadcrumb: [{ title: 'Home' }] }), 'Gallery', 'the root album of another site');
         assert.strictEqual(pageTitle({ siteName: 'lanbilder.se', albumTitle: null, breadcrumb: [{ title: 'Home' }], photoTitle: 'IMG_1', isPhoto: true }), 'IMG_1 - lanbilder.se', 'a photo in the root album keeps the short site name');
         assert.strictEqual(pageTitle({ siteName: 'lanbilder.se', albumTitle: null, breadcrumb: null }), 'lanbilder.se', 'a page without an album (search, not found): the site name');
@@ -147,6 +148,12 @@ async function run(): Promise<void> {
         const rp = await generateAll(db, pg, new Date('2026-10-26T12:00:00.000Z'), undefined, pw);
         assert.strictEqual(await fs.readFile(path.join(web, 'shell.html'), 'utf-8'), SHELL, 'the untouched shell is kept as shell.html');
         const pgIndex = await readJson(path.join(pg, 'index.json'));
+        // Bad path for the slogan: another site's start page is shared under its own name, and a site
+        // without a name gets an empty og:title, never lanbilder.se's slogan.
+        const rootFile = await readJson(path.join(pg, `${pgIndex.rootAlbumId}.json`));
+        const otherSite = { siteUrl: 'https://example.org', siteName: '  My   Gallery ', siteDescription: '' };
+        assert.strictEqual(ogOf(renderAlbumPage(SHELL, otherSite, rootFile, '/'), 'title'), 'My Gallery');
+        assert.strictEqual(ogOf(renderAlbumPage(SHELL, { ...otherSite, siteName: '' }, rootFile, '/'), 'title'), '');
         // "Om lanbilder" and the press page (PAGE-01): own title, canonical and text in the raw HTML
         for (const page of ABOUT_PAGES) {
             const html = await fs.readFile(pageFile(page.path), 'utf-8');
@@ -172,6 +179,10 @@ async function run(): Promise<void> {
             const titleFrom = (...parts: string[]): string => [...parts.filter((t, i) => t !== '' && t !== parts[i - 1]), 'lanbilder.se'].join(' - ');
             const expectedTitle = p === '/' ? 'lanbilder.se: världens största samling lanparty-bilder' : titleFrom(own === '' || own.toLowerCase().includes('bilder') ? own : `${own}: bilder`, own === parent ? '' : parent, event);
             assert.strictEqual(titleOf(html), expectedTitle, `title of ${p}`);
+            // The title of a shared link (og:title): the start page carries the slogan like its <title>, an album its own name.
+            assert.strictEqual(ogOf(html, 'title'), p === '/' ? 'lanbilder.se: världens största samling lanparty-bilder' : albumTitle || 'lanbilder.se', `og:title of ${p}`);
+            assert.strictEqual(ogOf(html, 'site_name'), 'lanbilder.se', `og:site_name of ${p}: always the plain site name`);
+            if (p === '/') assert.ok(html.includes('<h1>lanbilder.se</h1>'), 'the start page heading stays the site name');
             const canonical = canonicalOf(html);
             assert.strictEqual(canonical, `https://lanbilder.se${canonicalPath(p)}`, `canonical of ${p}: the apex, one trailing slash`);
             canonicals.add(canonical!);

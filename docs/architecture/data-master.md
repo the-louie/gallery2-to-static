@@ -15,7 +15,8 @@ the master and the static files become derived output that is regenerated per ch
 
 - File: `/mnt/storage/lanbilder-app/db/gallery.sqlite` on lanbilder2 (user `lanbilder`, mode 600),
   WAL mode. A nightly copy (`sqlite3 .backup`) goes to `/mnt/storage/backup/gallery-<date>.sqlite`;
-  the last 30 copies are kept. The repo never contains a database.
+  the 30 newest are kept and older ones deleted (`deploy/nightly.sh`; only names of the form
+  `gallery-YYYYMMDD-HHMM.sqlite` count, a copy made by hand under another name is never deleted). The repo never contains a database.
 - Engine: Node's built-in `node:sqlite` (`DatabaseSync`), available in Node 22.23 on lanbilder2 and
   on the build machine; no native module. The npm scripts pass `--no-warnings=ExperimentalWarning`.
   Fallback if it misbehaves: `better-sqlite3` behind the same `backend/db/db.ts` interface.
