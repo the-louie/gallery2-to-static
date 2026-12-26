@@ -18,7 +18,7 @@ import sharp from 'sharp';
 import { openDb } from './db/db.ts';
 import { fakeSql, TREE_CONFIG, writeImages } from './fakeGallery.ts';
 import type { Config } from './types.ts';
-import { homeTitle, pageTitle } from '../shared/pageTitle.ts';
+import { homeTitle, pageTitle, partyIndex } from '../shared/pageTitle.ts';
 
 async function readJson(p: string): Promise<any> {
     return JSON.parse(await fs.readFile(p, 'utf-8'));
@@ -67,6 +67,27 @@ async function run(): Promise<void> {
             if (b.metadata) delete b.metadata.previewImage; // newer than the extractor (SEO-04); the page test below covers it
             assert.deepStrictEqual(sortKeys(b), sortKeys(a), `${f} differs`);
         }
+        // The LAN party's description reaches the albums below the party (for the description of a shared photo
+        // link), and only those: give one party a description, generate again, and read the files.
+        {
+            const files = await Promise.all(gotFiles.filter((f) => /^\d+\.json$/.test(f)).map((f) => readJson(path.join(out, f))));
+            assert.ok(files.every((f) => !('partyDescription' in f.metadata)), 'no party in the made-up gallery has a description yet');
+            const below = files.find((f) => f.metadata.breadcrumbPath.length >= 3 && partyIndex(f.metadata.breadcrumbPath) < f.metadata.breadcrumbPath.length - 1);
+            assert.ok(below, 'the made-up gallery has an album below its party');
+            const trail = below.metadata.breadcrumbPath as Array<{ id: number }>;
+            const partyId = trail[partyIndex(below.metadata.breadcrumbPath)]!.id;
+            db.run('UPDATE items SET description = ? WHERE id = ?', 'Partyt i [b]Elmia[/b]', partyId);
+            const out2 = path.join(tmp, 'gen-party');
+            await generateAll(db, out2, new Date('2026-10-26T12:00:00.000Z'));
+            assert.strictEqual((await readJson(path.join(out2, `${below.metadata.albumId}.json`))).metadata.partyDescription, 'Partyt i [b]Elmia[/b]', 'as stored; the page makes it plain text');
+            const party = await readJson(path.join(out2, `${partyId}.json`));
+            assert.ok(!('partyDescription' in party.metadata), 'the party itself has the text as its own description');
+            assert.strictEqual(party.metadata.albumDescription, 'Partyt i [b]Elmia[/b]');
+            const root = await readJson(path.join(out2, `${trail[0]!.id}.json`));
+            assert.ok(!('partyDescription' in root.metadata), 'the root has no party');
+            db.run('UPDATE items SET description = NULL WHERE id = ?', partyId);
+        }
+
         const sa = await readJson(path.join(expected, 'search', 'index.json'));
         const sb = await readJson(path.join(out, 'search', 'index.json'));
         delete sa.generatedAt; delete sb.generatedAt;

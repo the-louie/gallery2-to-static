@@ -133,6 +133,50 @@ function run(): void {
   assert.deepStrictEqual(image!.isPartOf, { '@type': 'ImageGallery', name: 'Fre</script>dag', url: `${S}/dh/fredag/` });
   assert.strictEqual(photoCrumbs!.itemListElement.length, 4, 'the photo is the last breadcrumb step');
   assert.strictEqual(photoCrumbs!.itemListElement[3].item, `${S}/dh/fredag/p1`);
+  const ogOf = (page: string, prop: string): string | undefined => new RegExp(`<meta property="og:${prop}" content="([^"]*)"`).exec(page)?.[1];
+  // "P 1" is the file name p1.jpg written apart, so it counts as a file-name title: the name describes the
+  // picture, and with no party above the album the description is the album's own. The closing tag in the
+  // album's name stays whole in the structured data and is escaped in the share tag
+  assert.strictEqual(image!.name, 'Fre</script>dag, DH, bild 1 av 4, foto: Anna');
+  assert.strictEqual(image!.description, 'Fredagens bilder');
+  const firstPage = renderPhotoPage(SHELL, site, file, '/dh/fredag', slugs, 0);
+  assert.strictEqual(ogOf(firstPage, 'title'), 'Fre&lt;/script&gt;dag, DH, bild 1 av 4, foto: Anna');
+  assert.strictEqual(ogOf(firstPage, 'description'), 'Fredagens bilder');
+  // A photo whose title is only its file name: the describing text is the share title and the name, the LAN
+  // party's description is the description, in the share tags and the structured data alike
+  const partyFile = {
+    metadata: { ...file.metadata, partyDescription: 'DreamHack [b]Winter[/b] 2005\ni Elmia', breadcrumbPath: [{ id: 7, title: 'Home', path: '/' }, { id: 1, title: 'DH 05', searchTitle: 'DH 2005', path: '/dh' }, { id: 2, title: 'Fredag', path: '/dh/fredag' }], albumTitle: 'Fredag' },
+    children: [child(1, { title: 'p1', pathComponent: 'p1.jpg', photographer: 'Anna' }), child(2, { title: 'p2.jpg', pathComponent: 'p2.jpg' }), child(3, { title: 'Scenen', pathComponent: 'p3.jpg' })],
+  } as unknown as AlbumFile;
+  const partySlugs = photoSlugs(partyFile);
+  const shared = renderPhotoPage(SHELL, site, partyFile, '/dh/fredag', partySlugs, 0);
+  assert.strictEqual(ogOf(shared, 'title'), 'Fredag, DH 2005, bild 1 av 3, foto: Anna');
+  assert.strictEqual(ogOf(shared, 'description'), 'DreamHack Winter 2005 i Elmia', 'the party described, as plain text on one line');
+  assert.ok(shared.includes('<meta name="description" content="DreamHack Winter 2005 i Elmia" />'), 'the page description is the same text');
+  assert.ok(shared.includes('<h1>p1</h1>'), 'the heading on the page is still the stored title');
+  const [sharedLd] = ldOf(shared);
+  assert.strictEqual(sharedLd!.name, 'Fredag, DH 2005, bild 1 av 3, foto: Anna');
+  assert.strictEqual(sharedLd!.description, 'DreamHack Winter 2005 i Elmia');
+  // the same album's photo with a real title keeps title and the album's description
+  const titled = renderPhotoPage(SHELL, site, partyFile, '/dh/fredag', partySlugs, 2);
+  assert.strictEqual(ogOf(titled, 'title'), 'Scenen');
+  assert.strictEqual(ogOf(titled, 'description'), 'Fredagens bilder');
+  assert.ok(!('description' in ldOf(titled)[0]!));
+  // the album page lists its photos by the same names
+  const [partyGallery] = ldOf(renderAlbumPage(SHELL, site, partyFile, '/dh/fredag'));
+  assert.deepStrictEqual(partyGallery!.associatedMedia.map((m: { name: string }) => m.name), ['Fredag, DH 2005, bild 1 av 3, foto: Anna', 'Fredag, DH 2005, bild 2 av 3', 'Scenen']);
+  assert.ok(partyGallery!.associatedMedia.every((m: object) => !('description' in m)), 'the party description is not repeated for every photo of an album page');
+  // bad path: no party description and no album description: the description falls back as before, and the
+  // structured data has none
+  const bareFile = { ...partyFile, metadata: { ...partyFile.metadata, partyDescription: undefined, albumDescription: null } } as unknown as AlbumFile;
+  const barePage = renderPhotoPage(SHELL, site, bareFile, '/dh/fredag', partySlugs, 0);
+  assert.strictEqual(ogOf(barePage, 'description'), 'p1', 'as before: the stored title, then the site');
+  assert.ok(!('description' in ldOf(barePage)[0]!));
+  // bad path: markup in the party description cannot leave the tag or the script element
+  const sharp = { ...partyFile, metadata: { ...partyFile.metadata, partyDescription: 'A "quote" </script><b>x</b> & more' } } as unknown as AlbumFile;
+  const sharpPage = renderPhotoPage(SHELL, site, sharp, '/dh/fredag', partySlugs, 0);
+  assert.strictEqual(ldOf(sharpPage)[0]!.description, 'A "quote" </script><b>x</b> & more', 'the text survives whole inside the structured data');
+  assert.ok(!/content="[^"]*<\/script>/.test(sharpPage) && sharpPage.includes('&quot;quote&quot;'), 'and is escaped in the meta tags');
   // bad path: a site without a name gives no credit line, not the bare word "Via"
   const [nameless] = ldOf(renderPhotoPage(SHELL, { ...site, siteName: ' ' }, file, '/dh/fredag', slugs, 1));
   assert.ok(!('creditText' in nameless!), 'no site name: no credit line');

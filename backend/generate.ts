@@ -18,7 +18,7 @@ import { Tree, type ItemRow } from './tree.ts';
 import { pinnedRank, PINNED_ALBUM_TITLES } from '../shared/albumOrder.ts';
 import { updateMedia, type MediaOptions } from './media.ts';
 import { canonicalPath, writeSeoFiles, type SitemapEntry } from './seo.ts';
-import { fullYearTitle } from '../shared/pageTitle.ts';
+import { fullYearTitle, partyDescriptionAbove } from '../shared/pageTitle.ts';
 import { PageWriter, photoPreviewImage, photoSlugs, type PagesResult } from './pages.ts';
 import { ABOUT_PAGES, ABOUT_SITE_NAME } from '../shared/aboutPages.ts';
 
@@ -260,6 +260,8 @@ export function buildAlbumFile(t: Tree, albumId: number, memo = new Map<number, 
     };
     const own = chosenHighlight(t, albumId) ?? firstPhotoRecursive(t, albumId);
     if (own) metadata.highlightImageUrl = highlightPaths(t, own).urlPath;
+    const partyDescription = partyDescriptionAbove(breadcrumbPath, [...t.ancestors(albumId), album].map((a) => a.description));
+    if (partyDescription) metadata.partyDescription = partyDescription;
     const preview = previewImage(t, albumId);
     if (preview) metadata.previewImage = preview;
     // THEME-ALBUM-01: the album's effective skin (nearest ancestor-or-self), emitted only when set.

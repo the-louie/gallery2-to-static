@@ -30,7 +30,7 @@ import type { AlbumFile, Child } from './types.ts';
 import { canonicalPath } from './seo.ts';
 import { stripBBCode } from './bbcode.ts';
 import { getPhotoSlug } from '../shared/photoSlug.ts';
-import { homeTitle, pageTitle, photoAltText, photoLabel } from '../shared/pageTitle.ts';
+import { homeTitle, pageTitle, photoAltText, photoLabel, photoShare } from '../shared/pageTitle.ts';
 import { breadcrumbLd, galleryLd, ldScript, photoLd, type LdCrumb, type LdPhoto } from './structuredData.ts';
 import { websiteLead } from '../shared/websiteLead.ts';
 import { ABOUT_PAGES, ABOUT_SITE_NAME, LOGO_GROUPS, aboutPhotoSrc, inlineParts, type AboutBlock, type AboutPage } from '../shared/aboutPages.ts';
@@ -38,7 +38,7 @@ import { ABOUT_PAGES, ABOUT_SITE_NAME, LOGO_GROUPS, aboutPhotoSrc, inlineParts, 
 /** In every generated page; tells a generated index.html from the build's untouched shell. */
 export const GENERATED_MARK = '<!-- lanbilder-pages -->';
 /** Bump when the page markup changes, so the next run writes every page again. */
-const PAGES_VERSION = 7;
+const PAGES_VERSION = 8;
 const MANIFEST = '.pages-manifest.json';
 const ROOT_SLOT = '<div id="root"></div>';
 const DESCRIPTION_MAX = 300;
@@ -172,10 +172,10 @@ function ldCrumbs(site: SiteInfo, trail: Array<{ title: string; path: string }>)
 }
 
 /** A photo as structured data; null when it has no picture file to point at. */
-function ldPhoto(site: SiteInfo, base: string, photo: Child, slug: string): LdPhoto | null {
+function ldPhoto(site: SiteInfo, base: string, file: AlbumFile, photo: Child, slug: string): LdPhoto | null {
     if (!photo.urlPath) return null;
     return {
-        name: photo.title?.trim() || slug,
+        name: photoShare(file, photo).title || slug,
         url: site.siteUrl + base + encodeURIComponent(slug),
         contentUrl: site.siteUrl + photoPreviewImage(photo.urlPath, Boolean(photo.resizeUrlPath)),
         // a thumbnail exists when its size is known: the generator sets the size only for a made, unfailed one
@@ -253,7 +253,7 @@ export function renderAlbumPage(shell: string, site: SiteInfo, file: AlbumFile, 
         galleryLd({
             name: title, url: site.siteUrl + base, description: isRoot ? description : ownText, image: file.metadata.previewImage ? site.siteUrl + file.metadata.previewImage : null,
             siteName: site.siteName, siteUrl: `${site.siteUrl}/`,
-            photos: photos.map(({ photo, slug }) => ldPhoto(site, base, photo, slug)).filter((p): p is LdPhoto => p !== null),
+            photos: photos.map(({ photo, slug }) => ldPhoto(site, base, file, photo, slug)).filter((p): p is LdPhoto => p !== null),
         }),
         breadcrumbLd(ldCrumbs(site, file.metadata.breadcrumbPath ?? [])),
     ]);
@@ -265,8 +265,10 @@ export function renderPhotoPage(shell: string, site: SiteInfo, file: AlbumFile, 
     const { photo, slug } = photos[index]!;
     const isRoot = canonicalPath(urlPath) === '/';
     const base = albumHref(urlPath);
-    const title = photo.title?.trim() || albumTitle(site, file, isRoot);
-    const description = plainText(file.metadata.albumDescription) || plainText(photo.title) || plainText(site.siteDescription) || site.siteName;
+    const share = photoShare(file, photo);
+    const title = share.title || albumTitle(site, file, isRoot);
+    const partyText = plainText(share.description);
+    const description = partyText || plainText(file.metadata.albumDescription) || plainText(photo.title) || plainText(site.siteDescription) || site.siteName;
     const src = photo.resizeUrlPath
         ? `/g2data/resized/${encodePath(photo.resizeUrlPath)}`
         : photo.thumbnailUrlPath && !photo.thumbnailMissing && photo.thumb_width != null && photo.thumb_height != null ? `/g2data/thumbnails/${encodePath(photo.thumbnailUrlPath)}` : null;
@@ -283,9 +285,9 @@ export function renderPhotoPage(shell: string, site: SiteInfo, file: AlbumFile, 
     body += '</div>';
     const ogImage = photo.urlPath ? site.siteUrl + photoPreviewImage(photo.urlPath, Boolean(photo.resizeUrlPath)) : null;
     const head = pageTitle({ siteName: site.siteName, albumTitle: isRoot ? null : file.metadata.albumTitle, breadcrumb: file.metadata.breadcrumbPath, photoTitle: photoLabel(file, photo) || slug, isPhoto: true });
-    const ld = ldPhoto(site, base, photo, slug);
+    const ld = ldPhoto(site, base, file, photo, slug);
     const structuredData = ldScript([
-        ld ? photoLd(ld, { name: albumTitle(site, file, isRoot), url: site.siteUrl + base }) : null,
+        ld ? photoLd({ ...ld, description: partyText || null }, { name: albumTitle(site, file, isRoot), url: site.siteUrl + base }) : null,
         breadcrumbLd([...ldCrumbs(site, file.metadata.breadcrumbPath ?? []), { name: photo.title?.trim() || slug, url: site.siteUrl + base + encodeURIComponent(slug) }]),
     ]);
     return renderPage(shell, site, { title: head, ogTitle: title, description, canonical: site.siteUrl + base, ogUrl: site.siteUrl + base + encodeURIComponent(slug), ogImage, structuredData }, body);

@@ -156,6 +156,12 @@ export interface AlbumMetadata {
      */
     previewImage?: string | null;
     /**
+     * The description of the LAN party the album belongs to (`partyIndex` in shared/pageTitle.ts), for the
+     * description of a shared photo link. Present only when the party is an album above this one and has a
+     * description; an album that is the party itself has it as `albumDescription`.
+     */
+    partyDescription?: string | null;
+    /**
      * Total number of GalleryPhotoItem descendants in this album's subtree (exported tree only).
      * Omitted for root album; set for non-root albums so frontend can show "X images total".
      */

@@ -20,6 +20,8 @@ export interface LdCrumb {
 
 export interface LdPhoto {
     name: string;
+    /** What the picture is from, such as the LAN party's description; left out when empty. Set on a photo's own page only. */
+    description?: string | null;
     /** Absolute URL of the photo's page. */
     url: string;
     /** Absolute URL of the picture file shown on the photo's page. */
@@ -83,6 +85,8 @@ export function breadcrumbLd(crumbs: LdCrumb[]): Ld | null {
 /** One photo, without `@context` (the caller nests it or adds the context). */
 function imageObject(p: LdPhoto): Ld {
     const out: Ld = { '@type': 'ImageObject', name: text(p.name), url: p.url, contentUrl: p.contentUrl };
+    const description = text(p.description);
+    if (description) out.description = description;
     if (p.thumbnailUrl) out.thumbnailUrl = p.thumbnailUrl;
     // Google's image metadata needs a credit. Without a known photographer the line says where the
     // picture is published; the site is never put in a field that means creator or copyright owner.

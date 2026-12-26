@@ -91,7 +91,7 @@ export interface TitlePhoto {
 
 /** An album file as these functions read it. */
 export interface TitleAlbum {
-    metadata: { albumTitle?: string | null; breadcrumbPath?: ReadonlyArray<TitleCrumb> };
+    metadata: { albumTitle?: string | null; albumDescription?: string | null; partyDescription?: string | null; breadcrumbPath?: ReadonlyArray<TitleCrumb> };
     children: ReadonlyArray<TitlePhoto>;
 }
 
@@ -154,6 +154,48 @@ export function photoAltText(album: TitleAlbum, photo: TitlePhoto): string {
     if (by) parts.push(`foto: ${by}`);
     const text = parts.join(', ');
     return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/**
+ * Which step of a breadcrumb (root first, the album last) is the LAN party the album belongs to: the first
+ * album from the top whose name holds a number ("DreamHack Summer 2006", "Birdie 13"), the album itself
+ * included; when no name holds a number, the top album below the root. -1 for the root alone.
+ */
+export function partyIndex(breadcrumb: ReadonlyArray<TitleCrumb> | null | undefined): number {
+    const trail = breadcrumb ?? [];
+    if (trail.length < 2) return -1;
+    const numbered = trail.findIndex((c, i) => i > 0 && /\d/.test(crumbName(c)));
+    return numbered > 0 ? numbered : 1;
+}
+
+/**
+ * The LAN party's description for an album below the party: `descriptions` holds the description of each
+ * breadcrumb step, in the same order. Null when the album is the party itself (its own description is the
+ * party's), when the party has none, and for the root.
+ */
+export function partyDescriptionAbove(breadcrumb: ReadonlyArray<TitleCrumb> | null | undefined, descriptions: ReadonlyArray<string | null | undefined>): string | null {
+    const at = partyIndex(breadcrumb);
+    if (at < 0 || at >= (breadcrumb ?? []).length - 1) return null;
+    return descriptions[at]?.trim() ? descriptions[at]! : null;
+}
+
+/**
+ * What a shared link to a photo shows (the operator's choice of 2026-12-26: "description text + the lanparty
+ * description for seo purposes"). This function is the one place that decides which text is the title and
+ * which the description, for the share tags and the structured data alike.
+ *
+ * A photo whose title is only a file name: the title is the describing text of `photoAltText` ("Fredag,
+ * DreamHack Summer 2008, bild 12 av 340"), since a long title is cut off where links are shown; the
+ * description is the LAN party's description (`partyDescription`, or the album's own when the album is the
+ * party or the party has none). A photo with a real title keeps it, and `description` is null: the page
+ * keeps the description it has. Descriptions come back as stored; the caller makes them plain text.
+ */
+export function photoShare(album: TitleAlbum, photo: TitlePhoto): { title: string; description: string | null } {
+    const own = photo.title?.replace(/\s+/g, ' ').trim() ?? '';
+    if (!isFileNameTitle(own, photo.pathComponent)) return { title: own, description: null };
+    const described = photoAltText(album, photo); // the file name itself when there is nothing to describe the photo with
+    const party = album.metadata.partyDescription?.trim() || album.metadata.albumDescription?.trim() || null;
+    return { title: described, description: party };
 }
 
 /** The site this start page title belongs to; another site built from this code keeps its own name. */

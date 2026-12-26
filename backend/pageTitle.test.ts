@@ -3,7 +3,7 @@
  */
 
 import assert from 'assert';
-import { eventName, fullYearTitle, homeTitle, isFileNameTitle, pageTitle, photoAltText, photoLabel, IMPORT_YEAR, type TitleAlbum, type TitlePhoto } from '../shared/pageTitle.ts';
+import { eventName, partyDescriptionAbove, partyIndex, photoShare, fullYearTitle, homeTitle, isFileNameTitle, pageTitle, photoAltText, photoLabel, IMPORT_YEAR, type TitleAlbum, type TitlePhoto } from '../shared/pageTitle.ts';
 
 const photo = (id: number, title: string | null, pathComponent: string | null, photographer?: string): TitlePhoto => ({ id, type: 'GalleryPhotoItem', title, pathComponent, ...(photographer ? { photographer } : {}) });
 const sub = { id: 99, type: 'GalleryAlbumItem', title: 'Crew', pathComponent: 'crew' };
@@ -101,6 +101,50 @@ function run(): void {
   assert.strictEqual(eventName([]), null, 'an empty breadcrumb');
   const deepAlbum: TitleAlbum = { metadata: { albumTitle: 'Fredag', breadcrumbPath: deep }, children: [photo(1, 'IMG_1', 'x/IMG_1.jpg')] };
   assert.strictEqual(photoAltText(deepAlbum, deepAlbum.children[0]!), 'Fredag, jMn, DreamHack Summer 2006, bild 1 av 1', 'the alt text names the event');
+
+  // --- partyIndex: which breadcrumb step is the LAN party ---
+  assert.strictEqual(partyIndex(deep), 2, 'the first album from the top with a number in its name');
+  assert.strictEqual(partyIndex(crumbs('Home', 'Demoparties', 'Birdie', 'Birdie 13', 'dinet')), 3, 'an event number marks the party');
+  assert.strictEqual(partyIndex(crumbs('Home', 'DreamHack', 'DreamHack Summer 2006')), 2, 'the album itself can be the party');
+  assert.strictEqual(partyIndex(crumbs('Home', ['Dreamhack Winter 04', 'Dreamhack Winter 2004'], 'Fredag')), 1, 'a party directly below the root');
+  assert.strictEqual(partyIndex(crumbs('Home', 'Lan', 'Crew', 'Anna')), 1, 'no name with a number: the top album');
+  assert.strictEqual(partyIndex(crumbs('Home 2', 'A', 'B')), 1, 'a number in the root does not make the root a party');
+  assert.strictEqual(partyIndex(crumbs('Home 2', 'A', 'B 2006', 'C')), 2, 'and does not hide a numbered album below it');
+  assert.strictEqual(partyIndex(crumbs('Home', 'A')), 1, 'a top album');
+  assert.strictEqual(partyIndex(crumbs('Home')), -1, 'the root alone has no party');
+  assert.strictEqual(partyIndex(null), -1, 'no breadcrumb');
+  assert.strictEqual(partyIndex([]), -1, 'an empty breadcrumb');
+
+  // --- partyDescriptionAbove: the party's description, for an album below it ---
+  assert.strictEqual(partyDescriptionAbove(deep, [null, 'All DreamHack', 'DHS06 in Elmia', null, 'by jMn', 'the Friday']), 'DHS06 in Elmia', 'the party step, not the top album and not the album itself');
+  assert.strictEqual(partyDescriptionAbove(crumbs('Home', 'DreamHack', 'DreamHack Summer 2006'), [null, 'All DreamHack', 'DHS06 in Elmia']), null, 'the album is the party: it has the text as its own description');
+  assert.strictEqual(partyDescriptionAbove(deep, [null, 'All DreamHack', null, null, null, null]), null, 'a party without a description gives nothing, never the album above it');
+  assert.strictEqual(partyDescriptionAbove(deep, [null, null, '  \n ', null, null, null]), null, 'only spaces is no description');
+  assert.strictEqual(partyDescriptionAbove(deep, []), null, 'no descriptions at all');
+  assert.strictEqual(partyDescriptionAbove(crumbs('Home'), ['The site']), null, 'the root');
+  assert.strictEqual(partyDescriptionAbove(null, ['x']), null, 'no breadcrumb');
+  assert.strictEqual(partyDescriptionAbove(crumbs('Home', 'Lan', 'Crew'), [null, 'A small lan', null]), 'A small lan', 'no numbered name: the top album is the party');
+
+  // --- photoShare: what a shared link to a photo shows ---
+  {
+    const meta = { albumTitle: 'Fredag', albumDescription: 'Fredagens bilder', partyDescription: 'DHS06 in Elmia', breadcrumbPath: deep };
+    const album: TitleAlbum = { metadata: meta, children: [photo(1, 'IMG_1', 'x/IMG_1.jpg'), photo(2, 'Vinnarna på scen', 'x/IMG_2.jpg'), photo(3, 'IMG_3.JPG', 'x/IMG_3.JPG', 'Anna')] };
+    assert.deepStrictEqual(photoShare(album, album.children[0]!), { title: 'Fredag, jMn, DreamHack Summer 2006, bild 1 av 3', description: 'DHS06 in Elmia' }, 'a file-name title: the describing text, and the party described');
+    assert.deepStrictEqual(photoShare(album, album.children[1]!), { title: 'Vinnarna på scen', description: null }, 'a real title stays, and the page keeps its description');
+    assert.deepStrictEqual(photoShare(album, album.children[2]!), { title: 'Fredag, jMn, DreamHack Summer 2006, bild 3 av 3, foto: Anna', description: 'DHS06 in Elmia' }, 'the photographer is named in the title when known');
+    // the album is the party, or the party has no description: the album's own description
+    const own: TitleAlbum = { metadata: { ...meta, partyDescription: undefined }, children: album.children };
+    assert.strictEqual(photoShare(own, own.children[0]!).description, 'Fredagens bilder');
+    const blank: TitleAlbum = { metadata: { ...meta, partyDescription: '  ' }, children: album.children };
+    assert.strictEqual(photoShare(blank, blank.children[0]!).description, 'Fredagens bilder', 'only spaces is no description');
+    // bad path: neither has one: null, so the page falls back as before
+    const none: TitleAlbum = { metadata: { albumTitle: 'Fredag', albumDescription: null, breadcrumbPath: deep }, children: album.children };
+    assert.strictEqual(photoShare(none, none.children[0]!).description, null);
+    // bad path: nothing to describe the photo with: the file name stays the title, never an empty one
+    assert.deepStrictEqual(photoShare({ metadata: {}, children: [] }, photo(9, 'IMG_9', 'IMG_9.jpg')), { title: 'IMG_9', description: null });
+    assert.deepStrictEqual(photoShare({ metadata: {}, children: [] }, photo(9, null, null)), { title: '', description: null }, 'no title at all: empty, never "undefined" or "null"');
+    assert.deepStrictEqual(photoShare(album, photo(8, '  Två   ord ', 'x/a.jpg')), { title: 'Två ord', description: null }, 'spaces in a real title are tidied');
+  }
 
   // --- homeTitle and pageTitle ---
   assert.strictEqual(pageTitle({ siteName: 'lanbilder.se', albumTitle: 'Fredag', breadcrumb: deep }), 'Fredag: bilder - jMn - DreamHack Summer 2006 - lanbilder.se', 'a deep album: album, parent, event, site');
