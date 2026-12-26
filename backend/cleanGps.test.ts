@@ -398,7 +398,8 @@ async function testCleanFile(): Promise<void> {
         const { root, save, rel, file, before } = setUp();
         assert.equal(await cleanFile(root, rel, save, { exiftool: fakeExiftool() }), 'cleaned');
         const trueTime = fs.statSync(path.join(save, rel), { bigint: true }).mtimeNs;
-        fs.writeFileSync(file, before, { mode: 0o600 }); // the plain copy back: content right, time now
+        fs.writeFileSync(file, before); // the plain copy back: content right, time now
+        fs.chmodSync(file, 0o600); // and other rights
         assert.equal(await cleanFile(root, rel, save, { exiftool: fakeExiftool() }), 'cleaned');
         const kept = fs.statSync(path.join(save, rel), { bigint: true });
         assert.equal(kept.mtimeNs, trueTime);
@@ -490,6 +491,8 @@ async function testRun(): Promise<void> {
     fs.symlinkSync(path.join(root, 'album'), path.join(dir, 'link-into-root'));
     fs.symlinkSync(root, path.join(dir, 'root-link'));
     const cases: string[][] = [
+        [root, list, ''], ['', list, save], [root, '', save], // an unset variable must not mean "here"
+        [root, list, dir], [root, list, path.dirname(dir)], // a save folder around the originals: an old file could land on an original
         [], [root, list], [root, list, save, 'extra'], [root, list, save, '--force'], ['-h'],
         [path.join(dir, 'missing'), list, save], [list, list, save], [root, path.join(dir, 'missing.txt'), save],
         [root, empty, save], [root, twice, save],

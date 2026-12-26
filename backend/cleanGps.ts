@@ -20,7 +20,8 @@
  * field is passed over, so a second run changes nothing. `--check` only reports what a run would do.
  * The way back for a file is to copy it from the save folder (`cp -p`).
  *
- * Exit codes: 0 all files done or already clean, 1 a file failed (the run stopped), 64 wrong arguments.
+ * Exit codes: 0 all files done or already clean, 1 a file failed (the run stopped) or exiftool cannot be run,
+ * 64 wrong arguments.
  */
 import { execFile } from 'node:child_process';
 import crypto from 'node:crypto';
@@ -79,8 +80,14 @@ export function splitJpeg(data: Buffer): { exif: Buffer[]; exifAt: number[]; res
 export type Exiftool = (args: string[]) => Promise<Buffer>;
 
 const realExiftool: Exiftool = async (args) => {
-    const { stdout } = await execFileP('exiftool', args, { encoding: 'buffer', maxBuffer: 64 * 1024 * 1024 });
-    return stdout;
+    try {
+        const { stdout } = await execFileP('exiftool', args, { encoding: 'buffer', maxBuffer: 64 * 1024 * 1024 });
+        return stdout;
+    } catch (e) {
+        // Node's own text begins with the whole command line; what exiftool said last is the reason
+        const said = (e as { stderr?: Buffer }).stderr?.toString('utf8').trim().split('\n').pop();
+        throw new Error(said ? `exiftool: ${said}` : `exiftool could not be run (${(e as NodeJS.ErrnoException).code ?? 'error'})`);
+    }
 };
 
 /** The fields that say where a block stands inside the file: they move up when the GPS block before them is gone. */
@@ -318,7 +325,7 @@ function realPlace(p: string): string {
 }
 
 /**
- * The command line as a function. Never throws. Each line is handed to `say` as soon as it is known, so a
+ * The command line as a function. Never throws (unless `say` does). Each line is handed to `say` as soon as it is known, so a
  * run that is killed has shown how far it came.
  */
 export async function run(argv: string[], exiftool: Exiftool = realExiftool, say: (line: string) => void = () => {}): Promise<RunResult> {
@@ -328,6 +335,7 @@ export async function run(argv: string[], exiftool: Exiftool = realExiftool, say
     const unknown = args.find((a) => a.startsWith('-'));
     if (unknown) return usage(`unknown option ${unknown}`);
     if (args.length !== 3) return usage('three paths are needed');
+    if (args.some((a) => a === '')) return usage('a path is empty'); // an unset variable in the command line, not a wish for the current folder
     const [root, listFile, saveDir] = args as [string, string, string];
     let rels: string[];
     try {
@@ -341,6 +349,9 @@ export async function run(argv: string[], exiftool: Exiftool = realExiftool, say
     // old files must not land among the originals, also not through a link or a name like "..saved"
     const inside = path.relative(fs.realpathSync(root), realPlace(saveDir));
     if (inside === '' || (inside !== '..' && !inside.startsWith('..' + path.sep) && !path.isAbsolute(inside))) return usage('the save folder must be outside the originals root');
+    // nor around them: with the root's parent as save folder, a listed "originals/x.jpg" would be saved onto an original
+    const around = path.relative(realPlace(saveDir), fs.realpathSync(root));
+    if (around !== '..' && !around.startsWith('..' + path.sep) && !path.isAbsolute(around)) return usage('the originals root must be outside the save folder');
     // A save folder from an earlier run is used again, but only if nothing in it is a link: see cleanFile.
     try {
         if (fs.lstatSync(path.resolve(saveDir), { throwIfNoEntry: false })?.isSymbolicLink()) return usage('the save folder is a link');
