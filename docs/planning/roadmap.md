@@ -5,7 +5,7 @@ Backlog: `TODO.md` (repo root). Sprints are scope-boxed (~20–40h, tickets 1–
 **After every sprint (operator, 2026-10-25):** prune `TODO.md` and regenerate `TODO-summarized.md`: `python3 docs/planning/prune_todo.py . "Sprint NN"` moves closed (~~struck~~) rows, with their proof, to `docs/planning/done.md`.
 
 **Active sprint:** [Sprint 33](./sprints/sprint-33.md), in progress (opened 2026-12-26): the GPS cleaning script and the photo share title, built and tested, nothing live.
-**Current ticket:** none
+**Current ticket:** Sprint 33 T-01 (`in-progress`, the GPS cleaning script)
 **Last completed:** 2026-12-03, outside a sprint: static HTML page per album and photo + real 404 for Google (`225ff1d`, deployed), uptime check to Healthchecks (`deploy/uptime.sh`, UPTIME-01), Sprint 20 T-08.
 
 | Sprint | Goal |
