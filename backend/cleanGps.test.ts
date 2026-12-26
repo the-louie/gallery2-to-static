@@ -10,7 +10,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { cleanFile, difference, EXIT, gpsFields, listedFile, otherFields, run, splitJpeg, WORK_PREFIX } from './cleanGps.ts';
+import { cleanFile, difference, exiftoolProgram, EXIT, gpsFields, listedFile, otherFields, run, splitJpeg, WORK_PREFIX } from './cleanGps.ts';
 import type { Exiftool } from './cleanGps.ts';
 
 const block = (marker: number, payload: Buffer): Buffer => {
@@ -529,7 +529,30 @@ function testCommandLine(): void {
     assert.deepEqual(fs.readFileSync(s.file), s.before);
 }
 
+/** The part that runs the real program, tried with small programs of our own that fail the ways exiftool can. */
+async function testExiftoolProgram(): Promise<void> {
+    const dir = tmpDir();
+    const script = (name: string, body: string): string => {
+        const file = path.join(dir, name);
+        fs.writeFileSync(file, `#!/bin/sh\n${body}\n`, { mode: 0o755 });
+        return file;
+    };
+    // good path: what the program writes is what comes back, bytes and all
+    assert.deepEqual(await exiftoolProgram(script('ok', 'printf "13.25\\n"'))(['-ver']), Buffer.from('13.25\n'));
+    // bad path: it fails and says why. The last line it said is the reason; what it put in quotes (it could be a
+    // serial number or a name) is left out, and Node's own text with the whole command line is not used
+    const failing = exiftoolProgram(script('fails', `echo "Warning: first line" >&2; echo "Error: bad value 'SERIAL-12345' for \\"Nomen Nescio\\" in SerialNumber" >&2; exit 1`));
+    await assert.rejects(failing(['x.jpg']), (e: Error) => {
+        assert.equal(e.message, 'exiftool: Error: bad value (…) for (…) in SerialNumber');
+        return true;
+    });
+    // bad path: it fails without a word, and it is not there at all
+    await assert.rejects(exiftoolProgram(script('silent', 'exit 3'))([]), /^Error: exiftool could not be run \(3\)$/);
+    await assert.rejects(exiftoolProgram(path.join(dir, 'none'))([]), /^Error: exiftool could not be run \(ENOENT\)$/);
+}
+
 async function runAll(): Promise<void> {
+    await testExiftoolProgram();
     testSplitJpeg();
     await testFieldLists();
     await testDifference();
