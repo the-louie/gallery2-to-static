@@ -79,16 +79,21 @@ export function splitJpeg(data: Buffer): { exif: Buffer[]; exifAt: number[]; res
 /** What exiftool is asked, and what it answers: the default runs the real program. A test puts its own in. */
 export type Exiftool = (args: string[]) => Promise<Buffer>;
 
-const realExiftool: Exiftool = async (args) => {
+/** Runs a program as exiftool. The name is a parameter so that a test can put a program of its own in its place. */
+export const exiftoolProgram = (program: string): Exiftool => async (args) => {
     try {
-        const { stdout } = await execFileP('exiftool', args, { encoding: 'buffer', maxBuffer: 64 * 1024 * 1024 });
+        const { stdout } = await execFileP(program, args, { encoding: 'buffer', maxBuffer: 64 * 1024 * 1024 });
         return stdout;
     } catch (e) {
         // Node's own text begins with the whole command line; what exiftool said last is the reason
         const said = (e as { stderr?: Buffer }).stderr?.toString('utf8').trim().split('\n').pop();
-        throw new Error(said ? `exiftool: ${said}` : `exiftool could not be run (${(e as NodeJS.ErrnoException).code ?? 'error'})`);
+        // what exiftool puts in quotes can be a field's value (a name, a serial number): that part is left out
+        const masked = said?.replace(/'[^']*'|"[^"]*"/g, '(…)');
+        throw new Error(masked ? `exiftool: ${masked}` : `exiftool could not be run (${(e as NodeJS.ErrnoException).code ?? 'error'})`);
     }
 };
+
+const realExiftool = exiftoolProgram('exiftool');
 
 /** The fields that say where a block stands inside the file: they move up when the GPS block before them is gone. */
 const POSITION_FIELDS = new Set(['ThumbnailOffset']);
