@@ -192,6 +192,14 @@ describe('ImageDetailPage: the lightbox picture carries the static photo page\'s
     expect(ogTag('title')).toBe('Fredag, DreamHack Summer 2008, bild 1 av 1');
   });
 
+  it('makes the description plain text and cuts it at a word, as the static page does', async () => {
+    const long = `[b]Fredagens[/b] bilder\n${'ord '.repeat(100)}`;
+    open([photo(11, 'IMG_11'), photo(12, 'Louie vid scenen')], { ...metadata, albumDescription: long } as unknown as typeof metadata, 12);
+    await waitFor(() => expect(ogTag('description')).toMatch(/^Fredagens bilder ord ord /));
+    expect(ogTag('description')!.length).toBeLessThanOrEqual(301);
+    expect(ogTag('description')!.endsWith('…')).toBe(true);
+  });
+
   it('falls back to "Image" for a photo without a title while the album\'s own data is not there', async () => {
     open([photo(13, null)], null, 13);
     expect(await described()).toBe('Image');

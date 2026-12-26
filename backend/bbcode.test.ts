@@ -4,6 +4,7 @@
 
 import assert from 'assert';
 import { stripBBCode } from './bbcode.ts';
+import { DESCRIPTION_MAX, plainText } from '../shared/plainText.ts';
 
 function run(): void {
   // [b]Bold[/b] → "Bold"
@@ -64,6 +65,22 @@ function run(): void {
   // After 10 iterations: iter 1 strips [x], iters 2-10 strip 9 empty [] pairs
   // Leaves one [] pair (would need 11 iterations to fully strip)
   assert.strictEqual(result, '[]');
+
+  // --- plainText (shared/plainText.ts): descriptions for page heads, the same in the static pages and the app ---
+  assert.strictEqual(plainText('[b]Fredagens[/b]\n  bilder '), 'Fredagens bilder', 'markup and line breaks out, one line');
+  assert.strictEqual(plainText(null), '');
+  assert.strictEqual(plainText(undefined), '');
+  assert.strictEqual(plainText('[b][/b] '), '', 'only markup is nothing');
+  // the limit: exactly DESCRIPTION_MAX characters stay whole, one more is cut at a word and marked
+  assert.strictEqual(DESCRIPTION_MAX, 300);
+  const exact = `${'ord '.repeat(74)}ordn`;
+  assert.strictEqual(exact.length, 300);
+  assert.strictEqual(plainText(exact), exact, 'exactly at the limit: unchanged');
+  const over = plainText(`${exact}a`);
+  assert.strictEqual(over, `${'ord '.repeat(74).trimEnd()}…`, 'one over: the last, broken word goes');
+  assert.strictEqual(plainText('abcdefghij', 5), 'abcde…', 'no space to cut at: cut at the limit');
+  assert.strictEqual(plainText('ab cdefghij', 5), 'ab cd…', 'a space in the first half is too early to cut at');
+  assert.strictEqual(plainText('abcd fghij', 5), 'abcd…', 'a space in the second half is where it is cut');
 
   console.log('bbcode tests passed');
 }

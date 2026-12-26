@@ -91,7 +91,7 @@ async function run(): Promise<void> {
 
         // title and description reach the albums below (breadcrumbs, and the LAN party's description on the photo
         // pages below the party): a change marks the whole subtree dirty; the same value again marks nothing below
-        for (const [field, value] of [['description', 'Partyt i Elmia'], ['title', 'Testparty 2026']] as const) {
+        for (const [field, value] of [['description', 'Partyt i Elmia'], ['title', 'Testparty 2026'], ['eventAt', 1798761600]] as const) {
             db.run('DELETE FROM dirty_albums');
             assert.strictEqual((await call(kalle, 'PATCH', '/api/albums/10', { [field]: value })).status, 200);
             const marked = db.all<{ album_id: number }>('SELECT album_id FROM dirty_albums').map((d) => d.album_id);
@@ -103,6 +103,12 @@ async function run(): Promise<void> {
         db.run('DELETE FROM dirty_albums');
         assert.strictEqual((await call(kalle, 'PATCH', '/api/albums/10', { summary: 'bara en sammanfattning' })).status, 200);
         assert.ok(!db.all<{ album_id: number }>('SELECT album_id FROM dirty_albums').some((d) => d.album_id === 11), 'a summary is shown on the album alone: nothing below is marked');
+
+        // the root's own texts are used by nothing below it: an edit there must not mark every album of the site
+        const rootId = db.get<{ id: number }>('SELECT id FROM items WHERE parent_id IS NULL')!.id;
+        db.run('DELETE FROM dirty_albums');
+        assert.strictEqual((await call(admin, 'PATCH', `/api/albums/${rootId}`, { description: 'Alla bilder, ny text', title: 'Startsidan' })).status, 200);
+        assert.ok(!db.all<{ album_id: number }>('SELECT album_id FROM dirty_albums').some((d) => d.album_id === 11), 'a new root description and title mark nothing below');
 
         // skin (THEME-ALBUM-01): set on album 10 — slug validated, cascades dirty to the subtree, clears on ''
         db.run('DELETE FROM dirty_albums');

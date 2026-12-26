@@ -10,25 +10,5 @@
  * nested brackets like [[tag]...[/tag]] that single-pass regex would leave behind.
  */
 
-/** Safety cap for iterative tag stripping to prevent infinite loops. */
-const MAX_ITERATIONS = 10;
-
-/**
- * Strip BBCode tags from a string. Iteratively removes innermost [...] pairs
- * (e.g. [b], [/b], [color=red], [url=https://x.com]) until no brackets remain
- * or MAX_ITERATIONS is reached. Handles nested brackets correctly.
- * Idempotent: plain text is returned unchanged.
- *
- * @param text - Non-null title string (call site must not pass null/undefined)
- * @returns Plain text with all BBCode tags removed
- */
-export function stripBBCode(text: string): string {
-  const pattern = /\[[^\[\]]*\]/g;
-  let result = text;
-  for (let i = 0; i < MAX_ITERATIONS; i++) {
-    const next = result.replace(pattern, '');
-    if (next === result) break;
-    result = next;
-  }
-  return result;
-}
+// The function itself lives in shared/plainText.ts, where the app reaches it too (descriptions in page heads).
+export { stripBBCode } from '../shared/plainText.ts';

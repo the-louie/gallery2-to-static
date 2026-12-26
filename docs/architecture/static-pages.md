@@ -51,9 +51,10 @@ also the picture's `alt` ("Fredag, jMn, DreamHack Summer 2006, bild 12 av 340"),
 `og:description`, the photo's `description` in the structured data) is the LAN party's description (the album's own when the album is the party or the party has none). A photo with a real
 title keeps title and description. `photoShare` in `shared/pageTitle.ts` is the one place that decides which text goes
 where. The party is the first album from the top whose name holds a number, else the top album (`partyIndex`); the
-generator puts its description in the album files below it as `metadata.partyDescription`; a new title or description
-of an album marks every album below it for the next `--changed` run (`updateAlbum`). The app sets the same texts when it
-takes over the page (`ImageDetailPage`). `<h1>` stays the stored title.
+generator puts its description in the album files below it as `metadata.partyDescription`; a new title, description
+or event date of an album (not of the root) marks every album below it for the next `--changed` run (`updateAlbum`). The
+app sets the same texts when it takes over the page (`ImageDetailPage`); both make descriptions plain text with
+`plainText` in `shared/plainText.ts`. `<h1>` stays the stored title.
 
 Every page is the built shell (the build's `index.html`) with its own `<title>`, meta description,
 `<link rel="canonical">` and Open Graph tags, and the links inside `#root`. The app replaces `#root`

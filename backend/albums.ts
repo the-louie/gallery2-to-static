@@ -277,19 +277,23 @@ export function updateAlbum(db: Db, albumId: number, input: Record<string, unkno
     const sets: string[] = []; const vals: Array<string | number | null> = [];
     // A new title or description reaches the albums below: their breadcrumbs carry the title, and the photo
     // pages below a LAN party carry the party's description (metadata.partyDescription, generate.ts).
+    // The root is the exception: nothing below uses its title ("Home" in every breadcrumb) or its description.
     let namedChanged = false;
+    const below = r.parent_id !== null;
     if (input.title !== undefined) {
         const title = cleanTitle(input.title);
-        namedChanged = title !== r.title;
+        namedChanged = below && title !== r.title;
         sets.push('title = ?'); vals.push(title);
     }
     for (const [key, col, max] of [['description', 'description', 65535], ['summary', 'summary', 1024]] as const) {
         const v = optText(input[key], key, max);
         if (v !== undefined) { sets.push(`${col} = ?`); vals.push(v); }
-        if (key === 'description' && v !== undefined && v !== (r.description ?? null)) namedChanged = true;
+        if (below && key === 'description' && v !== undefined && v !== (r.description ?? null)) namedChanged = true;
     }
     const t = optTime(input.eventAt);
     if (t !== undefined) { sets.push('event_at = ?'); vals.push(t); }
+    // the event's year decides the full-year name in the breadcrumbs below ("Winter 04" as "Winter 2004")
+    if (below && t !== undefined && t !== (r.event_at ?? null)) namedChanged = true;
     let ownerOverrideChanged = false;
     const ownerOv = optPhotographer(input.ownerOverride); // same shape: trimmed, ''/null clears, max 255
     if (ownerOv !== undefined) {

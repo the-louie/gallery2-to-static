@@ -364,6 +364,7 @@ Frontend type guards: `isAlbum(child)` and `isImage(child)` for discriminated un
 ## Shared Code
 
 - `shared/decodeHtmlEntities.ts` - **Single source of truth** for HTML entity decoding. Imported by both backend (`../shared/decodeHtmlEntities`) and frontend (re-exported from `frontend/src/utils/decodeHtmlEntities.ts`). Includes `safeFromCodePoint()` validation for numeric entities.
+- `shared/plainText.ts` - `stripBBCode` and `plainText` (one line, markup out, cut at 300 characters at a word): the descriptions in page heads, the same for the static pages (`backend/pages.ts`) and the app (`ImageDetailPage`). `backend/bbcode.ts` re-exports `stripBBCode`.
 - `test-vectors/nordic-path-normalization.json` - Shared test vectors ensuring backend `cleanupUipath.ts` and frontend `albumPath.ts` produce identical path normalization output.
 - `frontend/aliases.config.ts` - Shared path alias definitions imported by both `vite.config.ts` and `vitest.config.ts`.
 

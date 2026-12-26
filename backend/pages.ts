@@ -30,6 +30,7 @@ import type { AlbumFile, Child } from './types.ts';
 import { canonicalPath } from './seo.ts';
 import { stripBBCode } from './bbcode.ts';
 import { getPhotoSlug } from '../shared/photoSlug.ts';
+import { plainText } from '../shared/plainText.ts';
 import { homeTitle, pageTitle, photoAltText, photoLabel, photoShare } from '../shared/pageTitle.ts';
 import { breadcrumbLd, galleryLd, ldScript, photoLd, type LdCrumb, type LdPhoto } from './structuredData.ts';
 import { websiteLead } from '../shared/websiteLead.ts';
@@ -41,7 +42,6 @@ export const GENERATED_MARK = '<!-- lanbilder-pages -->';
 const PAGES_VERSION = 8;
 const MANIFEST = '.pages-manifest.json';
 const ROOT_SLOT = '<div id="root"></div>';
-const DESCRIPTION_MAX = 300;
 /** An album page with more photos than this shows only its first `THUMBS_IN_BIG_ALBUM` as pictures. */
 export const BIG_ALBUM_PHOTOS = 500;
 /** Pictures on the page of an album above `BIG_ALBUM_PHOTOS`; its other photos are plain links. */
@@ -70,14 +70,7 @@ export function photoPreviewImage(urlPath: string, hasResize: boolean): string {
     return `/g2data/${hasResize ? 'resized' : 'albums'}/${encodePath(urlPath)}`;
 }
 
-/** Plain one-line text for a meta description: BBCode and line breaks out, cut at a word. */
-export function plainText(s: string | null | undefined, max = DESCRIPTION_MAX): string {
-    const text = stripBBCode(s ?? '').replace(/\s+/g, ' ').trim();
-    if (text.length <= max) return text;
-    const cut = text.slice(0, max);
-    const space = cut.lastIndexOf(' ');
-    return `${(space > max / 2 ? cut.slice(0, space) : cut).trimEnd()}…`;
-}
+export { plainText };
 
 export interface SiteInfo {
     /** Canonical origin without a trailing slash, e.g. https://lanbilder.se */
