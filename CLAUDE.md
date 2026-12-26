@@ -433,6 +433,7 @@ All implemented and tested:
 - Album ID 7 is the default root album for this specific gallery instance. The frontend tries ID 7 first, then falls back to discovery via `data/index.json`.
 - "Om lanbilder" (`/om/`) and the logos/press page (`/om/press/`): texts and pictures in `shared/aboutPages.ts`, used by both `AboutPage.tsx` and `backend/pages.ts`; only when the site name is lanbilder.se. A text change needs the frontend build and `shared/aboutPages.ts` on the VM. Logos other sites link to: `frontend/public/logo/*.svg` (never rename).
 - Sub-albums are oldest first in all themes (`utils/albumChronology.ts`), by Gallery 2's `order`: the dates of albums imported in 2005 are import dates, so never sort old albums by `timestamp`.
+- A value in an album file that comes from an album above it (the breadcrumb titles, `partyDescription`, the owner, the skin) goes stale below an edit unless `updateAlbum` marks the subtree (`markSubtreeDirty` in `backend/albums.ts`): `generate.ts --changed` writes only marked albums and their ancestors. A new such value needs its field in that condition and a line in `albums.test.ts` (found in review, 2026-12-26).
 - `data/` directory (album JSONs) is gitignored because it's generated output.
 - `frontend/public/g2data/` (local images/thumbnails) is gitignored because it contains large binary assets.
 - `THEME_REGISTRY` in `config/themes.ts` is frozen with `Object.freeze()` for runtime immutability.
