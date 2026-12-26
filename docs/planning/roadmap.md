@@ -4,8 +4,8 @@ Backlog: `TODO.md` (repo root). Sprints are scope-boxed (~20–40h, tickets 1–
 
 **After every sprint (operator, 2026-10-25):** prune `TODO.md` and regenerate `TODO-summarized.md`: `python3 docs/planning/prune_todo.py . "Sprint NN"` moves closed (~~struck~~) rows, with their proof, to `docs/planning/done.md`.
 
-**Active sprint:** [Sprint 32](./sprints/sprint-32.md), in progress (opened 2026-12-25): count the published files that carry a GPS position.
-**Current ticket:** Sprint 32, none in progress (T-01 to T-05 done; the retro is next)
+**Active sprint:** none. [Sprint 32](./sprints/sprint-32.md) closed 2026-12-26 (GPS count: 0 real positions; both deploy branches ready). Sprint 33 opens on 2026-12-28 with the deploy of titles, small pictures and picture texts; every open row waits for a date, a board answer or hosting (`TODO.md`).
+**Current ticket:** none
 **Last completed:** 2026-12-03, outside a sprint: static HTML page per album and photo + real 404 for Google (`225ff1d`, deployed), uptime check to Healthchecks (`deploy/uptime.sh`, UPTIME-01), Sprint 20 T-08.
 
 | Sprint | Goal |

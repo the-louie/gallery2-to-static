@@ -1,7 +1,7 @@
 # Sprint 32: do the published pictures say where they were taken?
 
-**Status:** in progress (opened 2026-12-25)
-**Current ticket:** none in progress
+**Status:** done (closed 2026-12-26)
+**Current ticket:** none
 **Last completed:** T-01 (`done`, 0 real positions in 155,605 published files)
 **Budget:** 7h estimated (band 20–40h; smaller because every other open row waits for a date, the operator or another session)
 
@@ -34,6 +34,29 @@ PM 2026-12-25, after louie.se was found to have 956 public files with a position
 
 ## Retro
 
+Closed 2026-12-26. Closing review: `__doc/code_reviews/20261226-1000_sprint-32-restore-test.md` (three reviewers, 14 findings: 3 medium and 9 low fixed, 2 low accepted; fixes in `T-05: fix …`).
+
+Shipped:
+- T-01: 155,605 published files read; 0 real GPS positions (31 empty ones in one album); 21,563 originals with a camera serial number, 20,746 with a name field; copies and thumbnails carry nothing. Nothing changed; the choice of what to remove is board question 283 (PRIV-02).
+- T-02: `seo-19-grid-alt` holds master (`052e982`), all gates pass, trial pages right. For the deploy of 2026-12-28.
+- T-03: the deploy steps and the way back for 2026-12-28, in this file; hosting read them ("it is fine to go").
+- T-04: `seo-14-structured-data` holds the titles branch (`bebd2db`), page version 7, all gates pass. For the deploy of 2027-01-02.
+- T-05: `backend/restoreTest.ts`, the restore test for nightly database copies, 102 assertions.
+- Outside the tickets: hosting confirmed the handover (HAND-01 done, the rest is HAND-03); two photos without a file ending checked, nothing needed (BUG-07 dropped).
+
+Not shipped: nothing. Nothing was deployed, as planned.
+
+Estimates: 7 h planned; T-01 took about 1.5 h of work and 21 h of scanning (estimated 3 h: the read ran at 1 to 5 files a second at the lowest disk priority, and the first pass was tied to the session and had to be moved to a job of its own). T-02 to T-05 were close to their estimates; the closing review of T-05 added about 1 h.
+
+What changed in the backlog: every waiting row carries `WAITS (...)` or `PARKED (...)`; new rows PRIV-02 (question 283), SEO-30 (question 238), HAND-03 (2026-12-29).
+
+Lessons:
+- Lesson: the sub-skills were followed from the text in a compaction summary and not called (PM, relaying the operator, 2026-12-25); my own fault loop then reported 5 of 5 faults caught against a test file that did not exist. → session memory `invoke-skills-with-skill-tool.md`; the rule itself is already in the global CLAUDE.md and in `qa-testquality` (break-check.py), so no second rule.
+- Lesson: SQLite's integrity check calls a copy without its last 100 bytes "ok" (found by a test that failed for an unexpected reason). → a check in the script and tests in `backend/restoreTest.test.ts` (length must equal page count times page size); sent to PM for the sessions that test backups.
+- Noted, no new rule: "nothing free" was wrong on 2026-12-25 (four tickets were found in rows that waited as a whole). The rule is new review 5 in `backlog-refinement` and PM's `rowcheck.py`; a long read on the server belongs in a job of its own from the start (keep state in files and timers, global CLAUDE.md), which the first scan was not.
+
+Old lessons checked (Sprint 31): none repeated.
+
 ## State at suspension (2026-12-25 17:10)
 
 T-01 is `blocked` on the scan's result; the scan runs on without the session.
@@ -44,7 +67,7 @@ T-01 is `blocked` on the scan's result; the scan runs on without the session.
 - So far: 31 files have a GPS field, all in `dreamhack/dhs10/nayya_001`, and all 31 hold the empty position 0, 0. No real position found.
 - Code read: `backend/upload.ts` removes the GPS block of new uploads with exiftool and keeps the other EXIF fields; a position stored only in XMP would stay. `backend/generateThumbnail.ts` and the resize step do not ask sharp to keep metadata.
 - When `DONE.txt` is there: check it says "complete" (else read `err2.txt` and scan the missing files); count per tree the files with a position (fields 2 to 4 of a line), and for each one check on the VM whether the position is 0, 0 (print counts only, never a position); count serial numbers (fields 5 to 7) and names (fields 8 to 12); sample 200 originals without `-fast`. Then the done log (`TODO-done.md`, PRIV-01), the numbers to PM, and the retro. A real position found: change nothing, put the question on the board with the number and the options; a fix needs Cloudflare's cache cleared (through hosting).
-- After the close, remove `/home/claude/lanbilder-gps-scan/` and `/tmp/claude-1001/s/169771906342/scratchpad/gps/` (my own scratch output).
+- After the close (done 2026-12-26): the scratchpad copy is removed; `/home/claude/lanbilder-gps-scan/` keeps `part1.txt`, `part2.txt`, `pub.txt` (one line per file, flags only) for PRIV-02, and goes when that row closes.
 
 ## Deploy of 2026-12-28: steps and way back (T-03, written 2026-12-25)
 
