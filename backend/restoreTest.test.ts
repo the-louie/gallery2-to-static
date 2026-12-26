@@ -66,6 +66,13 @@ function testNewestCopy(): void {
         fs.writeFileSync(path.join(dir, 'gallery-20261225-0413.sqlite'), '');
         assert.equal(path.basename(newestCopy(dir)!.file), 'gallery-20261225-0413.sqlite');
         assert.throws(() => newestCopy(path.join(dir, 'missing')), 'a folder that does not exist is an error for the caller');
+        // bad path: only real files are copies. A folder with a newer name, and a link that points nowhere, are passed over
+        fs.mkdirSync(path.join(dir, 'gallery-20261226-0400.sqlite'));
+        fs.symlinkSync(path.join(dir, 'nowhere'), path.join(dir, 'gallery-20261227-0400.sqlite'));
+        assert.equal(path.basename(newestCopy(dir)!.file), 'gallery-20261225-0413.sqlite');
+        // a link to a real file is a copy (a backup tool may keep "latest" as a link)
+        fs.symlinkSync(path.join(dir, 'gallery-20261223-0415.sqlite'), path.join(dir, 'gallery-20261228-0400.sqlite'));
+        assert.equal(path.basename(newestCopy(dir)!.file), 'gallery-20261228-0400.sqlite');
     } finally {
         fs.rmSync(dir, { recursive: true, force: true });
     }
@@ -134,7 +141,7 @@ function testReadCopy(): void {
         sk.close();
         const skewed = readCopy(skew);
         assert.equal(skewed.sound, false, 'an index that does not match its table is damage');
-        assert.match(skewed.problem!, /^integrity check: \d+ problem\(s\), first: /);
+        assert.match(skewed.problem!, /^integrity check: at least 3 problem\(s\), first: row 1 missing from index items_title$/);
         assert.equal(skewed.items, undefined, 'no count is given for a damaged copy');
         // the same damage with a single row gives exactly one problem line: one line that is not "ok" is still damage
         const skew1 = path.join(dir, 'skew1.sqlite');
@@ -147,7 +154,7 @@ function testReadCopy(): void {
         s1.close();
         const one = readCopy(skew1);
         assert.equal(one.sound, false);
-        assert.match(one.problem!, /^integrity check: 1 problem\(s\), first: row 1 missing from index items_title$/);
+        assert.match(one.problem!, /^integrity check: at least 1 problem\(s\), first: row 1 missing from index items_title$/);
 
         // bad path: a page in the middle overwritten (a damaged disk block)
         const hurt = path.join(dir, 'hurt.sqlite');
@@ -156,6 +163,23 @@ function testReadCopy(): void {
         const fd = fs.openSync(hurt, 'r+');
         fs.writeSync(fd, Buffer.alloc(4096, 0xff), 0, 4096, Math.floor(size / 2 / 4096) * 4096);
         fs.closeSync(fd);
+        // bad path: a copy that lost its last 100 bytes (a transfer cut just before the end). SQLite's integrity
+        // check calls this file "ok", because the missing bytes read as zeros; only the length gives it away
+        const short = path.join(dir, 'short.sqlite');
+        makeDb(short, 400);
+        const full = fs.statSync(short).size;
+        fs.truncateSync(short, full - 100);
+        const sh = readCopy(short);
+        assert.equal(sh.sound, false);
+        assert.equal(sh.problem, `the file is ${full - 100} bytes, the database in it says ${full}`);
+        // one byte too few and one byte too many are both wrong, the exact length is right
+        fs.truncateSync(short, full - 1);
+        assert.equal(readCopy(short).sound, false);
+        const long = path.join(dir, 'long.sqlite');
+        makeDb(long, 400);
+        fs.appendFileSync(long, 'x');
+        assert.equal(readCopy(long).sound, false, 'bytes after the end are not part of a sound copy');
+
         const h = readCopy(hurt);
         assert.equal(h.sound, false, 'an overwritten page fails the integrity check');
         assert.ok(h.problem && h.problem.length < 300, 'the problem line stays short');
@@ -193,7 +217,7 @@ function testCheckCopies(): void {
         for (const n of [11, 13]) {
             const c = checkCopies(dir, { now: NOW, expectItems: n });
             assert.equal(c.code, EXIT.bad);
-            assert.match(c.message, new RegExp(`^COUNT DIFFERS: .* holds 12 items, expected ${n}$`));
+            assert.match(c.message, new RegExp(`^COUNT DIFFERS: gallery-20261225-0415\\.sqlite \\(4\\.8 h old\\) holds 12 items, expected ${n}$`));
         }
         // 0 is a real expectation, not "no expectation"
         assert.equal(checkCopies(dir, { now: NOW, expectItems: 0 }).code, EXIT.bad);
@@ -208,8 +232,23 @@ function testCheckCopies(): void {
         assert.match(old.message, /^OLD: the newest copy gallery-20261225-0415\.sqlite is 26\.1 h old \(limit 26 h\); it is sound, 12 items$/);
         assert.equal(checkCopies(dir, { now: at(2), maxAgeHours: 1 }).code, EXIT.old, 'the limit can be set');
         assert.equal(checkCopies(dir, { now: at(1), maxAgeHours: 1 }).code, EXIT.ok);
-        // a wrong count is worse news than an old copy, so it is the one reported
-        assert.equal(checkCopies(dir, { now: at(100), expectItems: 99 }).code, EXIT.bad);
+        // the limit is measured on the exact age, not on the rounded number that is printed: one minute past is old
+        const minutePast = checkCopies(dir, { now: at(26 + 1 / 60) });
+        assert.equal(minutePast.code, EXIT.old);
+        assert.match(minutePast.message, /is 26 h old \(limit 26 h\)/);
+        // an old copy with another count is reported as old: the stopped job is the news, and the count is named too
+        const oldAndOff = checkCopies(dir, { now: at(100), expectItems: 99 });
+        assert.equal(oldAndOff.code, EXIT.old);
+        assert.match(oldAndOff.message, /^OLD: .* is 100 h old \(limit 26 h\); it is sound, 12 items \(expected 99\)$/);
+
+        // bad path: a copy stamped ahead of the clock would stay the newest and hide a stopped job until that day
+        assert.equal(checkCopies(dir, { now: at(-0.5) }).code, EXIT.ok, 'half an hour ahead is inside the slack for the repeated autumn hour');
+        assert.equal(checkCopies(dir, { now: at(-1) }).code, EXIT.ok, 'exactly at the slack');
+        const ahead = checkCopies(dir, { now: at(-2), expectItems: 12 });
+        assert.equal(ahead.code, EXIT.bad);
+        assert.match(ahead.message, /^FUTURE STAMP: the newest copy gallery-20261225-0415\.sqlite is stamped 2 h ahead of the clock; it is sound, 12 items$/);
+        // bad path: a clock that gives no time at all must not pass as fresh
+        assert.equal(checkCopies(dir, { now: new Date(Number.NaN) }).code, EXIT.bad);
 
         // bad path: the newest copy is damaged, although an older sound one exists: last night's copy is what is asked about
         fs.writeFileSync(path.join(dir, 'gallery-20261225-0416.sqlite'), 'not a database '.repeat(500));
@@ -217,6 +256,58 @@ function testCheckCopies(): void {
         assert.equal(bad.code, EXIT.bad);
         assert.match(bad.message, /^DAMAGED: gallery-20261225-0416\.sqlite /);
         assert.equal(bad.items, undefined);
+        // every outcome is one line, also when SQLite's text or the folder's name has a line break in it
+        const cutDir = path.join(dir, 'odd\nname');
+        fs.mkdirSync(cutDir);
+        assert.doesNotMatch(checkCopies(cutDir, { now: NOW }).message, /\n/);
+        // two bytes changed in the header of a data page: SQLite answers "*** in database main ***" and the
+        // problems on following lines, all in one text
+        const torn = path.join(cutDir, 'gallery-20261225-0415.sqlite');
+        makeDb(torn, 400);
+        const fd = fs.openSync(torn, 'r+');
+        fs.writeSync(fd, Buffer.from([0x0f, 0xff]), 0, 2, 4096 * 3 + 5);
+        fs.closeSync(fd);
+        assert.match(readCopy(torn).problem!, /\n/, 'this damage really gives a text of several lines');
+        const cut = checkCopies(cutDir, { now: NOW });
+        assert.equal(cut.code, EXIT.bad);
+        assert.match(cut.message, /^DAMAGED: gallery-20261225-0415\.sqlite integrity check: at least 1 problem\(s\), first: \*\*\* in database main \*\*\* Tree /);
+        assert.doesNotMatch(cut.message, /\n/);
+        assert.doesNotMatch(checkCopies(path.join(dir, 'missing\nfolder'), { now: NOW }).message, /\n/);
+        // control characters in a folder name (here an escape code) do not reach the printed line either
+        const esc = path.join(dir, 'esc\u001b[31mred');
+        fs.mkdirSync(esc);
+        const escLine = checkCopies(esc, { now: NOW }).message;
+        assert.doesNotMatch(escLine, /\p{Cc}/u);
+        assert.match(escLine, /^NO COPY: no gallery-YYYYMMDD-HHMM\.sqlite in .*esc \[31mred$/);
+        // bad path: a folder that may be listed but not looked into (mode r--): its entries cannot be judged, so the
+        // answer is "cannot be read", not "holds no copy". Skipped for root, who may look anyway.
+        if (process.getuid?.() !== 0) {
+            const shut = path.join(dir, 'shut');
+            fs.mkdirSync(shut);
+            fs.writeFileSync(path.join(shut, 'gallery-20261225-0415.sqlite'), 'x');
+            fs.chmodSync(shut, 0o400);
+            try {
+                const r = checkCopies(shut, { now: NOW });
+                assert.equal(r.code, EXIT.none);
+                assert.match(r.message, /^NO COPY: the folder cannot be read \(EACCES/);
+            } finally {
+                fs.chmodSync(shut, 0o700);
+            }
+        }
+        // a long error text from SQLite is cut: the line stays short enough for a mail subject
+        const noisy = path.join(dir, 'noisy');
+        fs.mkdirSync(noisy);
+        const nf = path.join(noisy, 'gallery-20261225-0415.sqlite');
+        const ndb = new DatabaseSync(nf);
+        ndb.exec('CREATE TABLE items (id INTEGER PRIMARY KEY)');
+        ndb.exec('PRAGMA writable_schema = ON');
+        // an opening quote that never closes: SQLite quotes the whole rest of the text back in its error
+        ndb.exec(`UPDATE sqlite_schema SET sql = 'CREATE TABLE items (id "${'no sense '.repeat(400)}' WHERE name = 'items'`);
+        ndb.close();
+        const nr = checkCopies(noisy, { now: NOW });
+        assert.equal(nr.code, EXIT.bad);
+        assert.ok(nr.message.length < 250, `the line is ${nr.message.length} characters`);
+        assert.match(nr.message, /^DAMAGED: gallery-20261225-0415\.sqlite cannot be read: /);
     } finally {
         fs.rmSync(dir, { recursive: true, force: true });
     }
@@ -253,10 +344,14 @@ function testRun(): void {
             [dir, '--max-age-hours', '1h'],
             [dir, '--verbose'],
             ['--verbose'], // an unknown option alone must not be read as a folder named --verbose
+            ['-h'], // nor a short one
+            [dir, '--items', '3', '--items', '4'], // which of two counts is meant cannot be guessed
+            [dir, '--max-age-hours', '5', '--max-age-hours', '50'],
         ]) {
             const r = run(argv, NOW);
             assert.equal(r.code, EXIT.usage, JSON.stringify(argv));
-            assert.match(r.message, /usage: restoreTest\.ts/);
+            assert.match(r.message, /; usage: restoreTest\.ts/);
+            assert.doesNotMatch(r.message, /\n/, 'the usage text is one line too');
         }
     } finally {
         fs.rmSync(dir, { recursive: true, force: true });
