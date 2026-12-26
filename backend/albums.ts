@@ -275,10 +275,18 @@ export function createAlbum(db: Db, parentId: number, input: Record<string, unkn
 export function updateAlbum(db: Db, albumId: number, input: Record<string, unknown>, user: User): AdminItem {
     const r = mustGet(db, albumId, 'album');
     const sets: string[] = []; const vals: Array<string | number | null> = [];
-    if (input.title !== undefined) { sets.push('title = ?'); vals.push(cleanTitle(input.title)); }
+    // A new title or description reaches the albums below: their breadcrumbs carry the title, and the photo
+    // pages below a LAN party carry the party's description (metadata.partyDescription, generate.ts).
+    let namedChanged = false;
+    if (input.title !== undefined) {
+        const title = cleanTitle(input.title);
+        namedChanged = title !== r.title;
+        sets.push('title = ?'); vals.push(title);
+    }
     for (const [key, col, max] of [['description', 'description', 65535], ['summary', 'summary', 1024]] as const) {
         const v = optText(input[key], key, max);
         if (v !== undefined) { sets.push(`${col} = ?`); vals.push(v); }
+        if (key === 'description' && v !== undefined && v !== (r.description ?? null)) namedChanged = true;
     }
     const t = optTime(input.eventAt);
     if (t !== undefined) { sets.push('event_at = ?'); vals.push(t); }
@@ -323,7 +331,7 @@ export function updateAlbum(db: Db, albumId: number, input: Record<string, unkno
     if (sets.length) db.run(`UPDATE items SET ${sets.join(', ')} WHERE id = ?`, ...vals, albumId);
     // The owner override cascades to the subtree, so every descendant album must regenerate (the trigger
     // marks only this album and its parent). OWNER-01. A new segment changes every address below it (URL-03).
-    if (ownerOverrideChanged || skinChanged || segmentChanged) markSubtreeDirty(db, albumId);
+    if (ownerOverrideChanged || skinChanged || segmentChanged || namedChanged) markSubtreeDirty(db, albumId);
     return toAdminItem(db, getRow(db, albumId)!, user);
 }
 

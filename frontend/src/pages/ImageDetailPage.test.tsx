@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen } from '@/test-utils';
+import { render, screen, waitFor, cleanup } from '@/test-utils';
 import { ImageDetailPage } from './ImageDetailPage';
 import { useParams } from 'react-router-dom';
 import type { Image } from '@/types';
@@ -161,6 +161,35 @@ describe('ImageDetailPage: the lightbox picture carries the static photo page\'s
     vi.mocked(useParams).mockReturnValue({ albumId: '3', imageId: '13' });
     render(<ImageDetailPage />, { initialEntries: ['/album/3/image/13'] });
     expect(await screen.findByAltText('Fredag, DreamHack Summer 2008, bild 3 av 3')).toBeInTheDocument();
+  });
+
+  // What a shared link shows: the same texts as the static photo page, so that a crawler that runs scripts
+  // and one that only reads the HTML get the same title and description.
+  const ogTag = (prop: string) => document.head.querySelector(`meta[property="og:${prop}"]`)?.getAttribute('content');
+  const pageDescription = () => document.head.querySelector('meta[name="description"]')?.getAttribute('content');
+
+  it('shares a photo titled like its file under its describing text, with the LAN party described', async () => {
+    const party = { ...metadata, albumDescription: 'Fredagens bilder', partyDescription: 'DreamHack [b]Summer[/b] 2008\ni Elmia' };
+    open([photo(11, 'IMG_11'), photo(12, 'IMG_12')], party as unknown as typeof metadata, 12);
+    await waitFor(() => expect(ogTag('title')).toBe('Fredag, DreamHack Summer 2008, bild 2 av 2'));
+    expect(ogTag('description')).toBe('DreamHack Summer 2008 i Elmia');
+    expect(pageDescription()).toBe('DreamHack Summer 2008 i Elmia');
+  });
+
+  it('shares a photo with a real title under that title, with the album\'s own description', async () => {
+    const party = { ...metadata, albumDescription: 'Fredagens bilder', partyDescription: 'DreamHack Summer 2008 i Elmia' };
+    open([photo(11, 'IMG_11'), photo(12, 'Louie vid scenen')], party as unknown as typeof metadata, 12);
+    await waitFor(() => expect(ogTag('title')).toBe('Louie vid scenen'));
+    expect(ogTag('description')).toBe('Fredagens bilder');
+  });
+
+  it('falls back to the album\'s description when the party has none, and to the stored title when neither has', async () => {
+    open([photo(11, 'IMG_11')], { ...metadata, albumDescription: 'Fredagens bilder' } as unknown as typeof metadata, 11);
+    await waitFor(() => expect(ogTag('description')).toBe('Fredagens bilder'));
+    cleanup();
+    open([photo(11, 'IMG_11')], metadata, 11);
+    await waitFor(() => expect(ogTag('description')).toBe('IMG_11'));
+    expect(ogTag('title')).toBe('Fredag, DreamHack Summer 2008, bild 1 av 1');
   });
 
   it('falls back to "Image" for a photo without a title while the album\'s own data is not there', async () => {

@@ -172,6 +172,12 @@ function run(): void {
   const barePage = renderPhotoPage(SHELL, site, bareFile, '/dh/fredag', partySlugs, 0);
   assert.strictEqual(ogOf(barePage, 'description'), 'p1', 'as before: the stored title, then the site');
   assert.ok(!('description' in ldOf(barePage)[0]!));
+  // bad path: a party description that is only markup is no description: the album's own is used, in the tags
+  // and in the structured data alike
+  const hollow = { ...partyFile, metadata: { ...partyFile.metadata, partyDescription: '[b][/b]' } } as unknown as AlbumFile;
+  const hollowPage = renderPhotoPage(SHELL, site, hollow, '/dh/fredag', partySlugs, 0);
+  assert.strictEqual(ogOf(hollowPage, 'description'), 'Fredagens bilder');
+  assert.strictEqual(ldOf(hollowPage)[0]!.description, 'Fredagens bilder');
   // bad path: markup in the party description cannot leave the tag or the script element
   const sharp = { ...partyFile, metadata: { ...partyFile.metadata, partyDescription: 'A "quote" </script><b>x</b> & more' } } as unknown as AlbumFile;
   const sharpPage = renderPhotoPage(SHELL, site, sharp, '/dh/fredag', partySlugs, 0);

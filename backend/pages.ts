@@ -89,7 +89,7 @@ export interface SiteInfo {
 export interface PageHead {
     /** `<title>`: shared/pageTitle.ts, as the app sets it */
     title: string;
-    /** og:title: the item's own title (og:site_name is a tag of its own); default `title` */
+    /** og:title: the item's own title, or for a photo whose title is only a file name its describing text (og:site_name is a tag of its own); default `title` */
     ogTitle?: string;
     description: string;
     /** Absolute canonical URL; null for the 404 page. */
@@ -267,7 +267,8 @@ export function renderPhotoPage(shell: string, site: SiteInfo, file: AlbumFile, 
     const base = albumHref(urlPath);
     const share = photoShare(file, photo);
     const title = share.title || albumTitle(site, file, isRoot);
-    const partyText = plainText(share.description);
+    // a description that is only markup is no description: the album's own is next in line, as for the tags below
+    const partyText = plainText(share.description) || (share.description !== null ? plainText(file.metadata.albumDescription) : '');
     const description = partyText || plainText(file.metadata.albumDescription) || plainText(photo.title) || plainText(site.siteDescription) || site.siteName;
     const src = photo.resizeUrlPath
         ? `/g2data/resized/${encodePath(photo.resizeUrlPath)}`

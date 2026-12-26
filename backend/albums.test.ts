@@ -89,6 +89,21 @@ async function run(): Promise<void> {
         assert.ok(dirty.includes(10) && dirty.includes(11), 'owner override cascades dirty to the subtree');
         assert.strictEqual((await call(kalle, 'PATCH', '/api/albums/10', { ownerOverride: '   ' })).body.ownerOverride, null, 'whitespace clears');
 
+        // title and description reach the albums below (breadcrumbs, and the LAN party's description on the photo
+        // pages below the party): a change marks the whole subtree dirty; the same value again marks nothing below
+        for (const [field, value] of [['description', 'Partyt i Elmia'], ['title', 'Testparty 2026']] as const) {
+            db.run('DELETE FROM dirty_albums');
+            assert.strictEqual((await call(kalle, 'PATCH', '/api/albums/10', { [field]: value })).status, 200);
+            const marked = db.all<{ album_id: number }>('SELECT album_id FROM dirty_albums').map((d) => d.album_id);
+            assert.ok(marked.includes(10) && marked.includes(11), `a new ${field} cascades dirty to the subtree`);
+            db.run('DELETE FROM dirty_albums');
+            assert.strictEqual((await call(kalle, 'PATCH', '/api/albums/10', { [field]: value })).status, 200);
+            assert.ok(!db.all<{ album_id: number }>('SELECT album_id FROM dirty_albums').some((d) => d.album_id === 11), `the same ${field} again does not`);
+        }
+        db.run('DELETE FROM dirty_albums');
+        assert.strictEqual((await call(kalle, 'PATCH', '/api/albums/10', { summary: 'bara en sammanfattning' })).status, 200);
+        assert.ok(!db.all<{ album_id: number }>('SELECT album_id FROM dirty_albums').some((d) => d.album_id === 11), 'a summary is shown on the album alone: nothing below is marked');
+
         // skin (THEME-ALBUM-01): set on album 10 — slug validated, cascades dirty to the subtree, clears on ''
         db.run('DELETE FROM dirty_albums');
         const sk = await call(kalle, 'PATCH', '/api/albums/10', { skin: 'glitched' });

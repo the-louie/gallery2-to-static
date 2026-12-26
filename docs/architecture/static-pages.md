@@ -43,15 +43,17 @@ In `pagesRoot` (config.json; on lanbilder2 `frontend/dist`):
 
 `<title>` is the item, what it is in, and the site ("Fredag - DreamHack Summer 08 - lanbilder.se"), from
 `shared/pageTitle.ts`, which the app uses too (`useDocumentTitle`); `<h1>` and `og:title` keep the item's
-own title. A change of format needs a higher `PAGES_VERSION` in `backend/pages.ts`.
+own title (a photo whose title is only a file name is the exception for `og:title`, see below). A change of format needs a higher `PAGES_VERSION` in `backend/pages.ts`.
 
 A shared link to a photo (operator 2026-12-26, "description text + the lanparty description for seo purposes"): when
 the photo's title is only a file name, `og:title` and the `name` in the structured data are the describing text that is
 also the picture's `alt` ("Fredag, jMn, DreamHack Summer 2006, bild 12 av 340"), and the description (`description`,
-`og:description`, the photo's `description` in the structured data) is the LAN party's description. A photo with a real
+`og:description`, the photo's `description` in the structured data) is the LAN party's description (the album's own when the album is the party or the party has none). A photo with a real
 title keeps title and description. `photoShare` in `shared/pageTitle.ts` is the one place that decides which text goes
 where. The party is the first album from the top whose name holds a number, else the top album (`partyIndex`); the
-generator puts its description in the album files below it as `metadata.partyDescription`. `<h1>` stays the stored title.
+generator puts its description in the album files below it as `metadata.partyDescription`; a new title or description
+of an album marks every album below it for the next `--changed` run (`updateAlbum`). The app sets the same texts when it
+takes over the page (`ImageDetailPage`). `<h1>` stays the stored title.
 
 Every page is the built shell (the build's `index.html`) with its own `<title>`, meta description,
 `<link rel="canonical">` and Open Graph tags, and the links inside `#root`. The app replaces `#root`
