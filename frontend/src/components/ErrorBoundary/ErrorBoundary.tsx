@@ -22,6 +22,10 @@ import React, { Component, type ReactNode } from 'react';
 import { ErrorFallback } from './ErrorFallback';
 import { logComponentError } from '@/utils/errorLogger';
 import { reportError } from '@/utils/errorReporting';
+import {
+  canReloadForModuleLoadError,
+  reloadForModuleLoadError,
+} from '@/utils/moduleLoadReload';
 
 /**
  * Props for ErrorBoundary component
@@ -59,6 +63,8 @@ interface ErrorBoundaryState {
   error: Error | null;
   /** React error info */
   errorInfo: React.ErrorInfo | null;
+  /** A code file failed to load and the page is about to reload by itself: nothing is shown */
+  reloading: boolean;
 }
 
 /**
@@ -76,6 +82,7 @@ export class ErrorBoundary extends Component<
     this.state = {
       error: null,
       errorInfo: null,
+      reloading: false,
     };
   }
 
@@ -88,6 +95,7 @@ export class ErrorBoundary extends Component<
   static getDerivedStateFromError(error: Error): Partial<ErrorBoundaryState> {
     return {
       error,
+      reloading: canReloadForModuleLoadError(error),
     };
   }
 
@@ -98,6 +106,15 @@ export class ErrorBoundary extends Component<
    * @param errorInfo - Information about which component threw the error
    */
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo): void {
+    // A code file that did not arrive (a dropped connection) usually arrives on a second try, and
+    // React.lazy never tries again: reload once, and report the error only when that did not help
+    if (reloadForModuleLoadError(error)) {
+      return;
+    }
+    if (this.state.reloading) {
+      this.setState({ reloading: false });
+    }
+
     // Update state with error info
     this.setState({
       errorInfo,
@@ -151,12 +168,17 @@ export class ErrorBoundary extends Component<
     this.setState({
       error: null,
       errorInfo: null,
+      reloading: false,
     });
   };
 
   render(): ReactNode {
-    const { error, errorInfo } = this.state;
+    const { error, errorInfo, reloading } = this.state;
     const { children, fallback: Fallback = ErrorFallback, fallbackProps } = this.props;
+
+    if (error && reloading) {
+      return null;
+    }
 
     // If there's an error, render fallback UI
     if (error) {
