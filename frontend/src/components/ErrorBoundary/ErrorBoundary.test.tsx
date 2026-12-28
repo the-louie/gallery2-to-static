@@ -9,10 +9,9 @@ import type React from 'react';
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import { ErrorBoundary } from './ErrorBoundary';
 import { reportError } from '@/utils/errorReporting';
-import { act } from '@testing-library/react';
 import {
   MODULE_RELOAD_KEY,
   MODULE_RELOAD_MAX,
@@ -60,14 +59,15 @@ describe('ErrorBoundary: a code file that failed to load', () => {
     vi.restoreAllMocks();
   });
 
-  it('reloads the page once, shows nothing meanwhile and reports nothing', () => {
-    const { container } = render(
+  it('reloads the page once, shows the page loader meanwhile and reports nothing', () => {
+    render(
       <ErrorBoundary>
         <ThrowChunkError />
       </ErrorBoundary>
     );
     expect(reload).toHaveBeenCalledTimes(1);
-    expect(container).toBeEmptyDOMElement();
+    expect(screen.getByLabelText('Loading page')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     expect(reportError).not.toHaveBeenCalled();
   });
 
@@ -138,21 +138,22 @@ describe('ErrorBoundary: a code file that failed to load', () => {
   it('shows the error page and reports the error when the reload has not happened in time', () => {
     vi.useFakeTimers();
     try {
-      const { container } = render(
+      render(
         <ErrorBoundary>
           <ThrowChunkError />
         </ErrorBoundary>
       );
-      // boundary: one millisecond before the limit the page is still empty and nothing is reported
+      // boundary: one millisecond before the limit the page loader still shows and nothing is reported
       act(() => {
         vi.advanceTimersByTime(MODULE_RELOAD_STALLED_MS - 1);
       });
-      expect(container).toBeEmptyDOMElement();
+      expect(screen.getByLabelText('Loading page')).toBeInTheDocument();
       expect(reportError).not.toHaveBeenCalled();
       act(() => {
         vi.advanceTimersByTime(1);
       });
       expect(screen.getByRole('alert')).toBeInTheDocument();
+      expect(screen.queryByLabelText('Loading page')).not.toBeInTheDocument();
       expect(reportError).toHaveBeenCalledTimes(1);
       expect(reload).toHaveBeenCalledTimes(1);
     } finally {
@@ -171,6 +172,35 @@ describe('ErrorBoundary: a code file that failed to load', () => {
       unmount();
       vi.advanceTimersByTime(MODULE_RELOAD_STALLED_MS * 2);
       expect(reportError).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('reports nothing later when the boundary is reset while the reload waits', () => {
+    vi.useFakeTimers();
+    try {
+      const ref = { current: null as ErrorBoundary | null };
+      render(
+        <ErrorBoundary
+          ref={(instance) => {
+            ref.current = instance;
+          }}
+        >
+          <ThrowChunkError />
+        </ErrorBoundary>
+      );
+      // the reset renders the failing child again; inside the guard time that gives the error page and one report
+      act(() => {
+        ref.current?.resetError();
+      });
+      expect(reportError).toHaveBeenCalledTimes(1);
+      act(() => {
+        vi.advanceTimersByTime(MODULE_RELOAD_STALLED_MS * 2);
+      });
+      // the first reload's timer is gone: no second report of the same error
+      expect(reportError).toHaveBeenCalledTimes(1);
+      expect(screen.getByRole('alert')).toBeInTheDocument();
     } finally {
       vi.useRealTimers();
     }
