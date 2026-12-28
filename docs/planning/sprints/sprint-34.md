@@ -1,6 +1,6 @@
 # Sprint 34 — titles, small pictures and picture texts live; the GPS field out of 31 originals; the 503 question; the share description as seo wants it
 **Status:** in progress (opened 2026-12-28)
-**Current ticket:** T-01 (`todo` — deploy)
+**Current ticket:** T-01 (`in-progress` — deploy)
 **Last completed:** —
 **Budget:** 8.5h estimated (below the band: no other row is free; operator 2026-12-24)
 
@@ -19,7 +19,7 @@ Approval of the deploy: operator through PM 2026-12-24 ("All, days apart", "lanb
 ## Tickets
 | ID | Title | Est h | Deps | From | Status | Notes |
 |---|---|---:|---|---|---|---|
-| T-01 | Deploy the titles, the small pictures in the album pages and the picture texts | 2 | — | SEO-12, SEO-13, SEO-24 | todo | From `seo-19-grid-alt` after a merge of master (16 commits, no deployed file among them) and the gates. `go-live`; hosting told the time before, seo and hosting after. Row texts below. |
+| T-01 | Deploy the titles, the small pictures in the album pages and the picture texts | 2 | — | SEO-12, SEO-13, SEO-24 | in-progress | From `seo-19-grid-alt` after a merge of master (16 commits, no deployed file among them) and the gates. `go-live`; hosting told the time before, seo and hosting after. Row texts below. |
 | T-02 | Take the empty GPS field out of the 31 originals | 0.5 | T-01 | PRIV-02 | todo | Commands in the row text below; `--check` first; then hosting clears 31 addresses, PM gets the number; a row for the save folder's removal. |
 | T-03 | Who got "Failed to load index.json: 503", and when | 2 | — | OPS-05 | todo | Read only. Report in `docs/`. |
 | T-04 | Share description without the standing request for details | 3 | — | SEO-31 | todo | On `seo-14-structured-data`. Not live (2027-01-02, SEO-14). |
