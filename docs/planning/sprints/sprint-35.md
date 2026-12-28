@@ -19,7 +19,7 @@ The deploy needs the operator's yes (question 413, backlog row ERR-03). Closing 
 ## Tickets
 | ID | Title | Est h | Deps | From | Status | Notes |
 |---|---|---:|---|---|---|---|
-| T-01 | Reload the page once when a code file fails to load | 3 | — | ERR-01 | in-progress | Built and tested, not live: the deploy is row ERR-03. Acceptance in the row text below. |
+| T-01 | Reload the page by itself when a code file fails to load | 3 | — | ERR-01, ERR-03 | in-progress | Live 2026-12-28 14:00:15 from `seo-19-grid-alt` head `8e4eddc` (master `7acaf8f` merged). Approval: operator through PM, question 413: "413: B". Checked from outside: new code file `index-D5wzsh9P.js` 200, start, album, about pages 200, missing page 404, sitemap 1,395, `/hazard/` title unchanged, 22 pictures in the sample album page; headless Chrome on the live site: file fails on the first load only = one reload and the page works; fails always = one reload, then the error page; storage blocked = no reload, error page; 0 console errors at 1440 and 390 px. Before the deploy: three independent readers (the first found four faults, all fixed), 20 of 20 planted faults caught, test report `__doc/code_reviews/*_reload-on-failed-code-file-tests.md`. Way back: on lanbilder2 in `/mnt/storage/lanbilder-app/frontend`: `mv dist dist.bad; mv dist.prev-20261228-140015 dist` (under 1 minute, nothing is lost: static files only). Limit: any answer of 500 or above, or a failing start or album page, until 14:31. The safety copy's removal is row OPS-09. At most 3 automatic reloads per tab, not 1 as the row said. |
 
 ## Row texts as pulled from TODO.md
 
