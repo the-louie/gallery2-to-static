@@ -30,7 +30,7 @@ import type { AlbumFile, Child } from './types.ts';
 import { canonicalPath } from './seo.ts';
 import { stripBBCode } from './bbcode.ts';
 import { getPhotoSlug } from '../shared/photoSlug.ts';
-import { plainText } from '../shared/plainText.ts';
+import { plainText, shownText } from '../shared/plainText.ts';
 import { homeTitle, pageTitle, photoAltText, photoLabel, photoShare } from '../shared/pageTitle.ts';
 import { breadcrumbLd, galleryLd, ldScript, photoLd, type LdCrumb, type LdPhoto } from './structuredData.ts';
 import { websiteLead } from '../shared/websiteLead.ts';
@@ -210,7 +210,8 @@ export function renderAlbumPage(shell: string, site: SiteInfo, file: AlbumFile, 
     let body = '<div class="static-page">';
     body += crumbs(site, (file.metadata.breadcrumbPath ?? []).slice(0, -1));
     body += `<h1>${escapeHtml(title)}</h1>`;
-    body += `<p>${escapeHtml(isRoot ? description : ownText)}</p>`;
+    // on the page the description is whole: the standing request for details is cut from the head only
+    body += `<p>${escapeHtml(isRoot ? description : shownText(file.metadata.albumDescription))}</p>`;
     const website = file.metadata.website;
     if (website) body += `<p><a href="${escapeHtml(website)}">${escapeHtml(websiteLead(title))} ${escapeHtml(website)}</a></p>`;
     if (albums.length > 0) {

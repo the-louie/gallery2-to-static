@@ -59,14 +59,14 @@ export function AlbumDetailPage({ resolvedAlbumId: resolvedId }: AlbumDetailPage
   // collapses the /album/:id and clean-path routes for one album to a single indexable URL. Album
   // data is cached, so reading it here (the theme components fetch it too) is cheap.
   const { metadata } = useAlbumData(albumId);
-  const { siteDescription } = useSiteMetadata();
+  const { siteName, siteDescription } = useSiteMetadata();
   const albumCanonicalPath = metadata?.breadcrumbPath
     ? getAlbumPath(metadata.breadcrumbPath)
     : undefined;
   useDocumentHead({
     canonicalPath: albumCanonicalPath,
     // the static album page's description: plain text, without the standing request for details
-    description: plainText(metadata?.albumDescription) || plainText(siteDescription) || undefined,
+    description: plainText(metadata?.albumDescription) || plainText(siteDescription) || siteName,
     ogTitle: metadata?.albumTitle ?? undefined,
     ogImage: metadata?.previewImage,
     ogType: 'website',

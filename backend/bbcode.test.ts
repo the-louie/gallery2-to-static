@@ -4,7 +4,7 @@
 
 import assert from 'assert';
 import { stripBBCode } from './bbcode.ts';
-import { DESCRIPTION_MAX, plainText, withoutDetailsRequest } from '../shared/plainText.ts';
+import { DESCRIPTION_MAX, plainText, shownText, withoutDetailsRequest } from '../shared/plainText.ts';
 
 function run(): void {
   // [b]Bold[/b] → "Bold"
@@ -96,6 +96,21 @@ function run(): void {
   assert.strictEqual(withoutDetailsRequest(`Ett. ${REQUEST}. Två.`), 'Ett. Två.');
   // marked up, as an editor might write it: plainText takes the markup out first, so the request is still found
   assert.strictEqual(plainText('Ett. [i]Om du har fler detaljer eller mer information tas det gärna emot, maila till [email]info@example.com[/email][/i]'), 'Ett.');
+  // a full stop inside a word (a web address) does not end the sentence: the cut still runs to the mail address
+  assert.strictEqual(withoutDetailsRequest('Ett. Om du har fler detaljer eller mer information finns på www.example.com, maila till info@example.com Två.'), 'Ett. Två.');
+  assert.strictEqual(withoutDetailsRequest('Ett. Om du har fler detaljer eller mer information, se www.example.com. Två.'), 'Ett. Två.');
+  // in the middle of a sentence: the one space before it goes with it, so no double space is left
+  assert.strictEqual(withoutDetailsRequest('Skriv gärna om du har fler detaljer eller mer information, tack! Två.'), 'Skriv gärna Två.');
+  // only at the start of a word
+  assert.strictEqual(withoutDetailsRequest('Hejom du har fler detaljer eller mer information x. Kvar'), 'Hejom du har fler detaljer eller mer information x. Kvar');
+  // shownText is the same text with the request left in: what a page prints
+  assert.strictEqual(shownText(`[b]Partyt[/b] i\nElmia. ${REQUEST}`), `Partyt i Elmia. ${REQUEST}`);
+  assert.strictEqual(shownText(null), '');
+  assert.strictEqual(shownText('abcd fghij', 5), 'abcd…');
+  // a long run of spaces must not make the search slow (it did, 10 s for 200,000, with any number of spaces allowed before the request)
+  const t0 = Date.now();
+  withoutDetailsRequest(' '.repeat(200000));
+  assert.ok(Date.now() - t0 < 1000, 'linear on spaces');
   // bad path: near misses are not touched
   for (const kept of ['Om du har fler bilder, maila till info@example.com', 'Partyt i Elmia.', '', 'Maila till info@example.com om du har detaljer']) {
     assert.strictEqual(withoutDetailsRequest(kept), kept);

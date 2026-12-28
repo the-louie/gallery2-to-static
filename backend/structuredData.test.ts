@@ -181,6 +181,8 @@ function run(): void {
   assert.strictEqual(ldOf(askingPage)[0]!.description, 'DreamHack Summer 2005 i Elmia.');
   const askingAlbum = renderAlbumPage(SHELL, site, asking, '/dh/fredag');
   assert.strictEqual(ogOf(askingAlbum, 'description'), 'Fredagens bilder.');
+  // and it stays on the album page itself, where a visitor can act on it
+  assert.ok(askingAlbum.slice(askingAlbum.indexOf('</head>')).includes(`<p>Fredagens bilder. ${REQUEST}</p>`), 'the request is still in the body');
   for (const page of [askingPage, askingAlbum]) assert.ok(!page.slice(0, page.indexOf('</head>')).includes('maila till') && page.includes('</head>'), 'no request anywhere in the head');
   // bad path: an album whose whole description is the request: the album page falls back to the site's text,
   // as an album without a description does
