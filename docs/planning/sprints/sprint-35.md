@@ -1,6 +1,6 @@
 # Sprint 35 — a code file that fails to load makes the page reload once by itself
 **Status:** in progress (opened 2026-12-28)
-**Current ticket:** T-01 (`todo` — reload once on a failed code-file load)
+**Current ticket:** T-01 (`in-progress` — reload once on a failed code-file load)
 **Last completed:** —
 **Budget:** 3h estimated (below the band: no other row is free; operator 2026-12-24)
 
@@ -19,7 +19,7 @@ The deploy needs the operator's yes (question 413, backlog row ERR-03). Closing 
 ## Tickets
 | ID | Title | Est h | Deps | From | Status | Notes |
 |---|---|---:|---|---|---|---|
-| T-01 | Reload the page once when a code file fails to load | 3 | — | ERR-01 | todo | Built and tested, not live: the deploy is row ERR-03. Acceptance in the row text below. |
+| T-01 | Reload the page once when a code file fails to load | 3 | — | ERR-01 | in-progress | Built and tested, not live: the deploy is row ERR-03. Acceptance in the row text below. |
 
 ## Row texts as pulled from TODO.md
 

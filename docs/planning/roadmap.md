@@ -5,7 +5,7 @@ Backlog: `TODO.md` (repo root). Sprints are scope-boxed (~20–40h, tickets 1–
 **After every sprint (operator, 2026-10-25):** prune `TODO.md` and regenerate `TODO-summarized.md`: `python3 docs/planning/prune_todo.py . "Sprint NN"` moves closed (~~struck~~) rows, with their proof, to `docs/planning/done.md`.
 
 **Active sprint:** [Sprint 35](./sprints/sprint-35.md) — in progress (opened 2026-12-28): reload once on a failed code-file load, from the review of Sentry's issues.
-**Current ticket:** Sprint 35 T-01 (`todo` — reload once on a failed code-file load)
+**Current ticket:** Sprint 35 T-01 (`in-progress` — reload once on a failed code-file load)
 **Last completed:** Sprint 33 T-02 (branch `seo-14-structured-data`, head `b92d091`)
 
 | Sprint | Goal |
