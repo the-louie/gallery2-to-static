@@ -25,6 +25,7 @@ import { reportError } from '@/utils/errorReporting';
 import {
   canReloadForModuleLoadError,
   reloadForModuleLoadError,
+  MODULE_RELOAD_STALLED_MS,
 } from '@/utils/moduleLoadReload';
 
 /**
@@ -109,11 +110,29 @@ export class ErrorBoundary extends Component<
     // A code file that did not arrive (a dropped connection) usually arrives on a second try, and
     // React.lazy never tries again: reload once, and report the error only when that did not help
     if (reloadForModuleLoadError(error)) {
+      // A reload that never happens (stopped by the visitor, refused by the browser) must not
+      // leave an empty page: after a while show the error page and report the error after all
+      this.stalledReloadTimer = setTimeout(() => {
+        this.stalledReloadTimer = undefined;
+        this.setState({ reloading: false });
+        this.logAndReport(error, errorInfo);
+      }, MODULE_RELOAD_STALLED_MS);
       return;
     }
     if (this.state.reloading) {
       this.setState({ reloading: false });
     }
+
+    this.logAndReport(error, errorInfo);
+  }
+
+  componentWillUnmount(): void {
+    clearTimeout(this.stalledReloadTimer);
+  }
+
+  private stalledReloadTimer: ReturnType<typeof setTimeout> | undefined;
+
+  private logAndReport(error: Error, errorInfo: React.ErrorInfo): void {
 
     // Update state with error info
     this.setState({

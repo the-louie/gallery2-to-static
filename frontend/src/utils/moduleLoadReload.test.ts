@@ -4,6 +4,7 @@ import {
   reloadForModuleLoadError,
   MODULE_RELOAD_GUARD_MS,
   MODULE_RELOAD_KEY,
+  MODULE_RELOAD_MAX,
 } from './moduleLoadReload';
 
 const CHUNK_ERROR = new Error(
@@ -29,10 +30,10 @@ describe('moduleLoadReload', () => {
     vi.restoreAllMocks();
   });
 
-  it('reloads once for a failed code-file load and writes the time first', () => {
+  it('reloads for a failed code-file load and writes count and time first', () => {
     expect(reloadForModuleLoadError(CHUNK_ERROR, NOW)).toBe(true);
     expect(reload).toHaveBeenCalledTimes(1);
-    expect(window.sessionStorage.getItem(MODULE_RELOAD_KEY)).toBe(String(NOW));
+    expect(window.sessionStorage.getItem(MODULE_RELOAD_KEY)).toBe(`1:${NOW}`);
   });
 
   it('reloads for a style sheet that could not be preloaded', () => {
@@ -47,31 +48,93 @@ describe('moduleLoadReload', () => {
     expect(window.sessionStorage.getItem(MODULE_RELOAD_KEY)).toBeNull();
   });
 
-  it('does not reload a second time inside the guard time (no reload loop)', () => {
+  it('does not reload a second time inside the guard time', () => {
     reloadForModuleLoadError(CHUNK_ERROR, NOW);
     // boundary: one millisecond before the guard time ends
     expect(reloadForModuleLoadError(CHUNK_ERROR, NOW + MODULE_RELOAD_GUARD_MS - 1)).toBe(false);
     expect(reload).toHaveBeenCalledTimes(1);
     // the mark still holds the first reload, so the guard time is not pushed forward
-    expect(window.sessionStorage.getItem(MODULE_RELOAD_KEY)).toBe(String(NOW));
+    expect(window.sessionStorage.getItem(MODULE_RELOAD_KEY)).toBe(`1:${NOW}`);
   });
 
-  it('reloads again exactly when the guard time has passed', () => {
+  it('reloads again exactly when the guard time has passed, and counts it', () => {
     reloadForModuleLoadError(CHUNK_ERROR, NOW);
-    expect(reloadForModuleLoadError(CHUNK_ERROR, NOW + MODULE_RELOAD_GUARD_MS)).toBe(true);
+    const later = NOW + MODULE_RELOAD_GUARD_MS;
+    expect(reloadForModuleLoadError(CHUNK_ERROR, later)).toBe(true);
     expect(reload).toHaveBeenCalledTimes(2);
+    expect(window.sessionStorage.getItem(MODULE_RELOAD_KEY)).toBe(`2:${later}`);
+  });
+
+  it('stops for good after the highest number of reloads in one tab, however long the waits', () => {
+    // a file that fails 61 s after every load: without the count this is one reload a minute for ever
+    let now = NOW;
+    for (let load = 0; load < 60; load += 1) {
+      reloadForModuleLoadError(CHUNK_ERROR, now);
+      now += MODULE_RELOAD_GUARD_MS + 1000;
+    }
+    expect(reload).toHaveBeenCalledTimes(MODULE_RELOAD_MAX);
+    expect(canReloadForModuleLoadError(CHUNK_ERROR, now + 24 * 3600 * 1000)).toBe(false);
+  });
+
+  it('allows the last reload at one below the highest count and none at the highest', () => {
+    const old = NOW - MODULE_RELOAD_GUARD_MS;
+    window.sessionStorage.setItem(MODULE_RELOAD_KEY, `${MODULE_RELOAD_MAX - 1}:${old}`);
+    expect(canReloadForModuleLoadError(CHUNK_ERROR, NOW)).toBe(true);
+    window.sessionStorage.setItem(MODULE_RELOAD_KEY, `${MODULE_RELOAD_MAX}:${old}`);
+    expect(canReloadForModuleLoadError(CHUNK_ERROR, NOW)).toBe(false);
   });
 
   it('does not reload when the clock was set back to just before the last reload', () => {
-    window.sessionStorage.setItem(MODULE_RELOAD_KEY, String(NOW));
+    window.sessionStorage.setItem(MODULE_RELOAD_KEY, `1:${NOW}`);
     expect(canReloadForModuleLoadError(CHUNK_ERROR, NOW - 1000)).toBe(false);
   });
 
-  it('reloads when the mark lies far ahead of the clock, so a wrong clock cannot block it for good', () => {
+  it('reloads when the mark lies far ahead of the clock, so a wrong clock cannot block it', () => {
     // the distance counts in both directions: a mark two guard times in the future is as old as one in the past
-    window.sessionStorage.setItem(MODULE_RELOAD_KEY, String(NOW + 2 * MODULE_RELOAD_GUARD_MS));
+    window.sessionStorage.setItem(MODULE_RELOAD_KEY, `1:${NOW + 2 * MODULE_RELOAD_GUARD_MS}`);
     expect(reloadForModuleLoadError(CHUNK_ERROR, NOW)).toBe(true);
     expect(reload).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(['', 'soon', '1', '1:', ':5', '-1:5', '1:-5', '1.5:5', 'NaN:NaN', '1:5:6', ' 1:5', '9999:5'])(
+    'treats the mark %j, which it cannot understand, as a reason not to reload',
+    (stored) => {
+      window.sessionStorage.setItem(MODULE_RELOAD_KEY, stored);
+      expect(reloadForModuleLoadError(CHUNK_ERROR, NOW)).toBe(false);
+      expect(reload).not.toHaveBeenCalled();
+    }
+  );
+
+  it('does not reload when the browser says it is offline', () => {
+    vi.spyOn(window.navigator, 'onLine', 'get').mockReturnValue(false);
+    expect(reloadForModuleLoadError(CHUNK_ERROR, NOW)).toBe(false);
+    expect(reload).not.toHaveBeenCalled();
+    expect(window.sessionStorage.getItem(MODULE_RELOAD_KEY)).toBeNull();
+  });
+
+  it('does not reload when sessionStorage cannot be read: nothing would stop a loop', () => {
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new DOMException('The operation is insecure.', 'SecurityError');
+    });
+    expect(canReloadForModuleLoadError(CHUNK_ERROR, NOW)).toBe(false);
+    expect(reloadForModuleLoadError(CHUNK_ERROR, NOW)).toBe(false);
+    expect(reload).not.toHaveBeenCalled();
+  });
+
+  it('does not reload when the mark cannot be written (storage full)', () => {
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('The quota has been exceeded.', 'QuotaExceededError');
+    });
+    expect(reloadForModuleLoadError(CHUNK_ERROR, NOW)).toBe(false);
+    expect(reload).not.toHaveBeenCalled();
+  });
+
+  it('does not reload when the browser drops the write without an error, on any of 20 loads', () => {
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {});
+    for (let load = 0; load < 20; load += 1) {
+      expect(reloadForModuleLoadError(CHUNK_ERROR, NOW + load * 2 * MODULE_RELOAD_GUARD_MS)).toBe(false);
+    }
+    expect(reload).not.toHaveBeenCalled();
   });
 
   it('does not reload when the browser refuses any use of sessionStorage', () => {
@@ -91,29 +154,6 @@ describe('moduleLoadReload', () => {
         Object.defineProperty(window, 'sessionStorage', descriptor);
       }
     }
-  });
-
-  it('treats a mark that is not a number as a reload just made', () => {
-    window.sessionStorage.setItem(MODULE_RELOAD_KEY, 'soon');
-    expect(reloadForModuleLoadError(CHUNK_ERROR, NOW)).toBe(false);
-    expect(reload).not.toHaveBeenCalled();
-  });
-
-  it('does not reload when sessionStorage cannot be read: nothing would stop a loop', () => {
-    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
-      throw new Error('SecurityError');
-    });
-    expect(canReloadForModuleLoadError(CHUNK_ERROR, NOW)).toBe(false);
-    expect(reloadForModuleLoadError(CHUNK_ERROR, NOW)).toBe(false);
-    expect(reload).not.toHaveBeenCalled();
-  });
-
-  it('does not reload when the mark cannot be written (storage full)', () => {
-    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
-      throw new Error('QuotaExceededError');
-    });
-    expect(reloadForModuleLoadError(CHUNK_ERROR, NOW)).toBe(false);
-    expect(reload).not.toHaveBeenCalled();
   });
 
   it('canReloadForModuleLoadError only reads', () => {

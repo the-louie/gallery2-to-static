@@ -12,7 +12,12 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { ErrorBoundary } from './ErrorBoundary';
 import { reportError } from '@/utils/errorReporting';
-import { MODULE_RELOAD_KEY } from '@/utils/moduleLoadReload';
+import { act } from '@testing-library/react';
+import {
+  MODULE_RELOAD_KEY,
+  MODULE_RELOAD_MAX,
+  MODULE_RELOAD_STALLED_MS,
+} from '@/utils/moduleLoadReload';
 
 // Mock error logger
 vi.mock('@/utils/errorLogger', () => ({
@@ -67,7 +72,7 @@ describe('ErrorBoundary: a code file that failed to load', () => {
   });
 
   it('shows the error page and reports the error when the file fails again after the reload', () => {
-    window.sessionStorage.setItem(MODULE_RELOAD_KEY, String(Date.now()));
+    window.sessionStorage.setItem(MODULE_RELOAD_KEY, `1:${Date.now()}`);
     render(
       <ErrorBoundary>
         <ThrowChunkError />
@@ -104,6 +109,83 @@ describe('ErrorBoundary: a code file that failed to load', () => {
     }
     expect(reload).toHaveBeenCalledTimes(1);
     expect(reportError).toHaveBeenCalledTimes(4);
+  });
+
+  it('ends on the error page when the file fails on every load, a minute apart, for an hour', () => {
+    vi.useFakeTimers();
+    try {
+      for (let load = 0; load < 60; load += 1) {
+        const { unmount } = render(
+          <ErrorBoundary>
+            <ThrowChunkError />
+          </ErrorBoundary>
+        );
+        unmount();
+        vi.advanceTimersByTime(61_000);
+      }
+      expect(reload).toHaveBeenCalledTimes(MODULE_RELOAD_MAX);
+      render(
+        <ErrorBoundary>
+          <ThrowChunkError />
+        </ErrorBoundary>
+      );
+      expect(screen.getByRole('alert')).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('shows the error page and reports the error when the reload has not happened in time', () => {
+    vi.useFakeTimers();
+    try {
+      const { container } = render(
+        <ErrorBoundary>
+          <ThrowChunkError />
+        </ErrorBoundary>
+      );
+      // boundary: one millisecond before the limit the page is still empty and nothing is reported
+      act(() => {
+        vi.advanceTimersByTime(MODULE_RELOAD_STALLED_MS - 1);
+      });
+      expect(container).toBeEmptyDOMElement();
+      expect(reportError).not.toHaveBeenCalled();
+      act(() => {
+        vi.advanceTimersByTime(1);
+      });
+      expect(screen.getByRole('alert')).toBeInTheDocument();
+      expect(reportError).toHaveBeenCalledTimes(1);
+      expect(reload).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('drops the waiting timer when the app is taken down, and reports nothing afterwards', () => {
+    vi.useFakeTimers();
+    try {
+      const { unmount } = render(
+        <ErrorBoundary>
+          <ThrowChunkError />
+        </ErrorBoundary>
+      );
+      unmount();
+      vi.advanceTimersByTime(MODULE_RELOAD_STALLED_MS * 2);
+      expect(reportError).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('shows the error page and does not reload when the browser says it is offline', () => {
+    vi.spyOn(window.navigator, 'onLine', 'get').mockReturnValue(false);
+    render(
+      <ErrorBoundary>
+        <ThrowChunkError />
+      </ErrorBoundary>
+    );
+    expect(reload).not.toHaveBeenCalled();
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+    expect(reportError).toHaveBeenCalledTimes(1);
   });
 
   it('shows the error page and never reloads when the browser blocks storage', () => {
