@@ -12,6 +12,6 @@ Raw captures from the Wayback Machine (`id_` URLs: the page as the server sent i
 | `2006/classic-theme.css` | `/themes/classic/theme.css` as served in 2006 |
 | `2006/icons.css` | `/modules/icons/iconpacks/paularmstrongdesigns/icons.css` |
 
-The pages are ISO-8859-1 bytes despite their UTF-8 meta tag, and contain the 2006 ads and analytics scripts; they are reference material, never served. Screenshots of them (1280px) and the Gallery 2.3.2 source are on the operator share (`/srv/share/hosting/lanbilder2/inspo/`), not in the repository. The implementation spec is `frontend/docs/theme-matrix.md`.
+The pages are ISO-8859-1 bytes despite their UTF-8 meta tag, and contain the 2006 ads and analytics scripts; they are reference material, never served. Screenshots of them (1280px) and the Gallery 2.3.2 source are not in the repository: they were kept on the operator share (`/srv/share/hosting/lanbilder2/inspo/`) and are archived since 2026-12-28 as `lanbilder2-inspo-20261228.tar` (96 MB, 436 files; `/mnt/hdd/archive/share-lanbilder/`, after the nightly sync `/mnt/backup/archive/share-lanbilder/` on fs7; its `README.md` has the checksum). The implementation spec is `frontend/docs/theme-matrix.md`.
 
 Gallery 2 is © the Gallery project, GPL-2.0.
