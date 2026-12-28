@@ -44,6 +44,6 @@ Backlog: `TODO.md` (repo root). Sprints are scope-boxed (~20–40h, tickets 1–
 | S32 | Do the published pictures say where they were taken? A count, read only. [sprint-32](./sprints/sprint-32.md). |
 | [S33](./sprints/sprint-33.md) | The GPS cleaning script (31 originals) and the photo share title, built and tested. | done |
 | [S34](./sprints/sprint-34.md) | Titles, small pictures and picture texts live; GPS field out of 31 originals; the 503 question; share description per seo. | done |
-| S34 (sketch) | Titles with thumbnails and the picture texts live on 2026-12-28, then the GPS field out of 31 originals; structured data with the share title on 2027-01-02. | |
+| S35 (sketch) | The structured data and the share title live on 2027-01-02 (branch `seo-14-structured-data`). | |
 | Operator | SENTRY-01 (after a Claude Code restart + Sentry login). DECISION-01: self-hosted on lanbilder2. FUT-01..05 **before** go-live (2026-10-26). |
 | (old) S05+ | P3 items, SEC-18 brotli check, hygiene, test-fixture type burn-down (BUILD-01 rest, LINT-01). DECISION-01 (hosting) with the operator. SEC-12 (permissions) when the Gallery 2 DB is available to test against. |
