@@ -1,5 +1,7 @@
 # Classic theme = Gallery 2 Matrix, as lanbilder.se ran it in 2006
 
+Paths below that begin with `/srv/share/hosting/lanbilder2/inspo/` are inside the archive `lanbilder2-inspo-20261228.tar` since 2026-12-28 (see `docs/orig-page/README.md`).
+
 Spec for THEME-01 (Sprint 11). The default theme (`classic`) reproduces Gallery 2.0's **Matrix** theme as lanbilder.se served it, 1:1, with the leave-outs below. The light and dark themes keep their own layout.
 
 **Template** for every album page, the root included (operator, 2026-10-25): `docs/orig-page/2006/dhphotos.html` (DreamHack Winter 05 › Battlefrag.com, 287 photos). Photo page: `docs/orig-page/2006/photo-CIMG0053_.html`. CSS: `docs/orig-page/2006/matrix-theme.css`. Sources and the other captures: `docs/orig-page/README.md`.
