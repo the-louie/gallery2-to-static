@@ -4,9 +4,9 @@ Backlog: `TODO.md` (repo root). Sprints are scope-boxed (~20–40h, tickets 1–
 
 **After every sprint (operator, 2026-10-25):** prune `TODO.md` and regenerate `TODO-summarized.md`: `python3 docs/planning/prune_todo.py . "Sprint NN"` moves closed (~~struck~~) rows, with their proof, to `docs/planning/done.md`.
 
-**Active sprint:** [Sprint 35](./sprints/sprint-35.md) — in progress (opened 2026-12-28): reload once on a failed code-file load, from the review of Sentry's issues.
-**Current ticket:** Sprint 35 T-01 (`in-progress` — reload once on a failed code-file load)
-**Last completed:** Sprint 33 T-02 (branch `seo-14-structured-data`, head `b92d091`)
+**Active sprint:** none. [Sprint 35](./sprints/sprint-35.md) closed 2026-12-28 (a page reloads by itself when a code file fails to load, live 14:00:15; Sentry's 8 issues reviewed and tidied). Next: 2026-12-29 the nightly job's log and two lines to hosting; Sprint 36 on 2027-01-02 puts the structured data and the share title live. Every open row waits for a date, a session or is parked (`TODO.md`).
+**Current ticket:** none
+**Last completed:** Sprint 35 T-01 (commit `7acaf8f`, live 2026-12-28 14:00:15)
 
 | Sprint | Goal |
 |---|---|
@@ -44,7 +44,7 @@ Backlog: `TODO.md` (repo root). Sprints are scope-boxed (~20–40h, tickets 1–
 | S32 | Do the published pictures say where they were taken? A count, read only. [sprint-32](./sprints/sprint-32.md). |
 | [S33](./sprints/sprint-33.md) | The GPS cleaning script (31 originals) and the photo share title, built and tested. | done |
 | [S34](./sprints/sprint-34.md) | Titles, small pictures and picture texts live; GPS field out of 31 originals; the 503 question; share description per seo. | done |
-| [S35](./sprints/sprint-35.md) | A code file that fails to load makes the page reload once (from Sentry's 8 issues). | in progress |
+| [S35](./sprints/sprint-35.md) | A code file that fails to load makes the page reload once (from Sentry's 8 issues). | done |
 | S36 (sketch) | The structured data and the share title live on 2027-01-02 (branch `seo-14-structured-data`). | |
 | Operator | SENTRY-01 (after a Claude Code restart + Sentry login). DECISION-01: self-hosted on lanbilder2. FUT-01..05 **before** go-live (2026-10-26). |
 | (old) S05+ | P3 items, SEC-18 brotli check, hygiene, test-fixture type burn-down (BUILD-01 rest, LINT-01). DECISION-01 (hosting) with the operator. SEC-12 (permissions) when the Gallery 2 DB is available to test against. |

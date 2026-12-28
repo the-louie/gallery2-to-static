@@ -248,6 +248,7 @@ npm run typecheck        # Type-check the backend (TypeScript 7; Node only strip
 - Use request ID counters (not `isMountedRef`) for stale request guarding in async hooks
 - `useAlbumData` uses `requestIdRef` counter to prevent stale data from old album IDs on rapid navigation
 - `useProgressiveImage` has three-layer cleanup: per-effect, image-change, and unmount URL revocation
+- A route's code file or style sheet that fails to load: the top-level `ErrorBoundary` reloads the page by itself (`utils/moduleLoadReload.ts`: at most 3 times per tab, not within 60 s of the last, never when sessionStorage is unusable or the browser is offline), shows `PageLoader` meanwhile, and falls back to the error page after 10 s; the error goes to Sentry only when the reload did not help
 - `ViewAbortContext` captures AbortController in closure, uses `pathname` + `search` as dependencies (not `location.key`)
 - Theme migration runs as a direct function call at the top of ThemeProvider body (not `useMemo`)
 
@@ -278,7 +279,7 @@ npm run typecheck        # Type-check the backend (TypeScript 7; Node only strip
 - **Frontend**: Vitest + React Testing Library + vitest-axe
   - Tests colocated with source (`.test.ts` / `.test.tsx` next to implementation)
   - `describe`/`it`/`expect` pattern
-  - **1,692 tests in 122 files, all passing** (run 2026-12-19; coverage not re-measured since the 93 % / 89 % of October 2026)
+  - **1,732 tests in 123 files, all passing** on master (run 2026-12-28; coverage not re-measured since the 93 % / 89 % of October 2026)
   - Mock data in `src/__mocks__/mockData.ts`
   - Global mocks in `src/test/setup.ts`: `fetch` (returns 404 by default), `matchMedia`, `IntersectionObserver`, `useProgressiveImage` (returns synchronous URLs)
   - Use custom `render()` from `test-utils.tsx`, not raw RTL render
