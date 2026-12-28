@@ -4,7 +4,7 @@ Backlog: `TODO.md` (repo root). Sprints are scope-boxed (~20–40h, tickets 1–
 
 **After every sprint (operator, 2026-10-25):** prune `TODO.md` and regenerate `TODO-summarized.md`: `python3 docs/planning/prune_todo.py . "Sprint NN"` moves closed (~~struck~~) rows, with their proof, to `docs/planning/done.md`.
 
-**Active sprint:** [Sprint 34](./sprints/sprint-34.md) — in progress (opened 2026-12-28). **Current ticket:** — (T-05, the line to hosting about the idea pictures, is `blocked` until 2026-12-29). **Last completed:** Sprint 34 T-04 (the share description, branch `seo-14-structured-data` head `dbd9fa1`). Sprint 35 (sketch): the structured data and the share title live on 2027-01-02.
+**Active sprint:** none. [Sprint 34](./sprints/sprint-34.md) closed 2026-12-28 (titles, small pictures and picture texts live; the GPS field out of 31 originals; the 503 answer; the share description built). Next: 2026-12-29 the nightly job's log and two lines to hosting; Sprint 35 on 2027-01-02 puts the structured data and the share title live. Every open row waits for a date, a session or is parked (`TODO.md`).
 **Current ticket:** none
 **Last completed:** Sprint 33 T-02 (branch `seo-14-structured-data`, head `b92d091`)
 
@@ -43,7 +43,7 @@ Backlog: `TODO.md` (repo root). Sprints are scope-boxed (~20–40h, tickets 1–
 | S31 ✅ | One spend log: the old search scripts leave this repo. [sprint-31](./sprints/sprint-31.md), closed 2026-12-25. |
 | S32 | Do the published pictures say where they were taken? A count, read only. [sprint-32](./sprints/sprint-32.md). |
 | [S33](./sprints/sprint-33.md) | The GPS cleaning script (31 originals) and the photo share title, built and tested. | done |
-| [S34](./sprints/sprint-34.md) | Titles, small pictures and picture texts live; GPS field out of 31 originals; the 503 question; share description per seo. | in progress |
+| [S34](./sprints/sprint-34.md) | Titles, small pictures and picture texts live; GPS field out of 31 originals; the 503 question; share description per seo. | done |
 | S34 (sketch) | Titles with thumbnails and the picture texts live on 2026-12-28, then the GPS field out of 31 originals; structured data with the share title on 2027-01-02. | |
 | Operator | SENTRY-01 (after a Claude Code restart + Sentry login). DECISION-01: self-hosted on lanbilder2. FUT-01..05 **before** go-live (2026-10-26). |
 | (old) S05+ | P3 items, SEC-18 brotli check, hygiene, test-fixture type burn-down (BUILD-01 rest, LINT-01). DECISION-01 (hosting) with the operator. SEC-12 (permissions) when the Gallery 2 DB is available to test against. |
