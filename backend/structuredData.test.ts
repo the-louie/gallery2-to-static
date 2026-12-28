@@ -166,12 +166,27 @@ function run(): void {
   const [partyGallery] = ldOf(renderAlbumPage(SHELL, site, partyFile, '/dh/fredag'));
   assert.deepStrictEqual(partyGallery!.associatedMedia.map((m: { name: string }) => m.name), ['Fredag, DH 2005, bild 1 av 3, foto: Anna', 'Fredag, DH 2005, bild 2 av 3', 'Scenen']);
   assert.ok(partyGallery!.associatedMedia.every((m: object) => !('description' in m)), 'the party description is not repeated for every photo of an album page');
-  // bad path: no party description and no album description: the description falls back as before, and the
-  // structured data has none
+  // bad path: no party description and no album description: the describing text stands in (never the bare file
+  // name, never an empty field), and the structured data has none
   const bareFile = { ...partyFile, metadata: { ...partyFile.metadata, partyDescription: undefined, albumDescription: null } } as unknown as AlbumFile;
   const barePage = renderPhotoPage(SHELL, site, bareFile, '/dh/fredag', partySlugs, 0);
-  assert.strictEqual(ogOf(barePage, 'description'), 'p1', 'as before: the stored title, then the site');
+  assert.strictEqual(ogOf(barePage, 'description'), 'Fredag, DH 2005, bild 1 av 3, foto: Anna', 'the describing text, then the site');
   assert.ok(!('description' in ldOf(barePage)[0]!));
+  // The standing request for more details stays on the page and leaves the head (seo session 2026-12-28): the
+  // party's text without it, in the tags and the structured data; the album page's own tags too
+  const REQUEST = 'Om du har fler detaljer eller mer information tas det gärna emot, maila till info@example.com';
+  const asking = { ...partyFile, metadata: { ...partyFile.metadata, partyDescription: `DreamHack Summer 2005 i Elmia. ${REQUEST}`, albumDescription: `Fredagens bilder. ${REQUEST}` } } as unknown as AlbumFile;
+  const askingPage = renderPhotoPage(SHELL, site, asking, '/dh/fredag', partySlugs, 0);
+  assert.strictEqual(ogOf(askingPage, 'description'), 'DreamHack Summer 2005 i Elmia.');
+  assert.strictEqual(ldOf(askingPage)[0]!.description, 'DreamHack Summer 2005 i Elmia.');
+  const askingAlbum = renderAlbumPage(SHELL, site, asking, '/dh/fredag');
+  assert.strictEqual(ogOf(askingAlbum, 'description'), 'Fredagens bilder.');
+  for (const page of [askingPage, askingAlbum]) assert.ok(!page.slice(0, page.indexOf('</head>')).includes('maila till') && page.includes('</head>'), 'no request anywhere in the head');
+  // bad path: the request is all a party has: the album's own text is next, and with none the describing text
+  const onlyAsking = { ...partyFile, metadata: { ...partyFile.metadata, partyDescription: REQUEST, albumDescription: REQUEST } } as unknown as AlbumFile;
+  const onlyAskingPage = renderPhotoPage(SHELL, site, onlyAsking, '/dh/fredag', partySlugs, 0);
+  assert.strictEqual(ogOf(onlyAskingPage, 'description'), 'Fredag, DH 2005, bild 1 av 3, foto: Anna', 'never an empty field, never the request alone');
+  assert.ok(!('description' in ldOf(onlyAskingPage)[0]!));
   // bad path: a party description that is only markup is no description: the album's own is used, in the tags
   // and in the structured data alike
   const hollow = { ...partyFile, metadata: { ...partyFile.metadata, partyDescription: '[b][/b]' } } as unknown as AlbumFile;

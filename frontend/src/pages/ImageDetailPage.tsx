@@ -138,7 +138,7 @@ export function ImageDetailPage({
   const share = currentImage && metadata ? photoShare({ metadata, children: albumData ?? [] }, currentImage) : null;
   useDocumentHead({
     canonicalPath: albumPath,
-    description: plainText(share?.description) || plainText(metadata?.albumDescription) || plainText(currentImage?.title) || plainText(siteDescription) || siteName,
+    description: plainText(share?.description) || plainText(metadata?.albumDescription) || plainText(share?.title ?? currentImage?.title) || plainText(siteDescription) || siteName,
     ogTitle: share?.title || currentImage?.title || metadata?.albumTitle || undefined,
     ogUrlPath: currentImage && albumPath ? getItemPath(currentImage, albumPath) : undefined,
     ogImage: currentImage ? (getResizedImageUrl(currentImage) ?? getImageUrl(currentImage, false)) : undefined,

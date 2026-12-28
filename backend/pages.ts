@@ -262,7 +262,8 @@ export function renderPhotoPage(shell: string, site: SiteInfo, file: AlbumFile, 
     const title = share.title || albumTitle(site, file, isRoot);
     // a description that is only markup is no description: the album's own is next in line, as for the tags below
     const partyText = plainText(share.description) || (share.description !== null ? plainText(file.metadata.albumDescription) : '');
-    const description = partyText || plainText(file.metadata.albumDescription) || plainText(photo.title) || plainText(site.siteDescription) || site.siteName;
+    // nothing to describe the party or the album with: the describing text (for a real title, the title), never an empty field
+    const description = partyText || plainText(file.metadata.albumDescription) || plainText(share.title) || plainText(site.siteDescription) || site.siteName;
     const src = photo.resizeUrlPath
         ? `/g2data/resized/${encodePath(photo.resizeUrlPath)}`
         : photo.thumbnailUrlPath && !photo.thumbnailMissing && photo.thumb_width != null && photo.thumb_height != null ? `/g2data/thumbnails/${encodePath(photo.thumbnailUrlPath)}` : null;

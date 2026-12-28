@@ -26,12 +26,25 @@ export function stripBBCode(text: string): string {
   return result;
 }
 
+/**
+ * The standing request at the end of many LAN party descriptions ("Om du har fler detaljer eller mer information tas
+ * det gärna emot, maila till <address>"). It belongs on the page, where a visitor can act on it; in a page head it
+ * takes most of the short text that Google and a shared link show, the same on 132 albums (seo session 2026-12-28).
+ * From its first words to the mail address, or to the end of the sentence when it has none.
+ */
+const DETAILS_REQUEST = /\s*Om du har fler detaljer eller mer information[^.!?]*?(?:maila till\s+\S+|[.!?]|$)/gi;
+
+/** A description without the standing request for more details. */
+export function withoutDetailsRequest(s: string): string {
+    return s.replace(DETAILS_REQUEST, '');
+}
+
 /** The longest description a page head carries. */
 export const DESCRIPTION_MAX = 300;
 
-/** Plain one-line text for a meta description: BBCode and line breaks out, cut at a word. */
+/** Plain one-line text for a meta description: BBCode, line breaks and the standing request for details out, cut at a word. */
 export function plainText(s: string | null | undefined, max = DESCRIPTION_MAX): string {
-    const text = stripBBCode(s ?? '').replace(/\s+/g, ' ').trim();
+    const text = withoutDetailsRequest(stripBBCode(s ?? '').replace(/\s+/g, ' ')).trim();
     if (text.length <= max) return text;
     const cut = text.slice(0, max);
     const space = cut.lastIndexOf(' ');

@@ -8,6 +8,7 @@
  * @module frontend/src/pages
  */
 
+import { plainText } from '../../../shared/plainText';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useEffect, useMemo } from 'react';
 import { AlbumDetail } from '@/components/AlbumDetail';
@@ -64,7 +65,8 @@ export function AlbumDetailPage({ resolvedAlbumId: resolvedId }: AlbumDetailPage
     : undefined;
   useDocumentHead({
     canonicalPath: albumCanonicalPath,
-    description: metadata?.albumDescription?.trim() || siteDescription,
+    // the static album page's description: plain text, without the standing request for details
+    description: plainText(metadata?.albumDescription) || plainText(siteDescription) || undefined,
     ogTitle: metadata?.albumTitle ?? undefined,
     ogImage: metadata?.previewImage,
     ogType: 'website',

@@ -4,7 +4,7 @@
 
 import assert from 'assert';
 import { stripBBCode } from './bbcode.ts';
-import { DESCRIPTION_MAX, plainText } from '../shared/plainText.ts';
+import { DESCRIPTION_MAX, plainText, withoutDetailsRequest } from '../shared/plainText.ts';
 
 function run(): void {
   // [b]Bold[/b] → "Bold"
@@ -81,6 +81,23 @@ function run(): void {
   assert.strictEqual(plainText('abcdefghij', 5), 'abcde…', 'no space to cut at: cut at the limit');
   assert.strictEqual(plainText('ab cdefghij', 5), 'ab cd…', 'a space in the first half is too early to cut at');
   assert.strictEqual(plainText('abcd fghij', 5), 'abcd…', 'a space in the second half is where it is cut');
+
+  // --- the standing request for more details leaves head descriptions (it stays on the page) ---
+  const REQUEST = 'Om du har fler detaljer eller mer information tas det gärna emot, maila till info@example.com';
+  assert.strictEqual(withoutDetailsRequest(`Partyt i Elmia. ${REQUEST}`), 'Partyt i Elmia.', 'the usual place: last, after a full stop');
+  assert.strictEqual(withoutDetailsRequest(`Partyt (2004). ${REQUEST}`), 'Partyt (2004).');
+  assert.strictEqual(withoutDetailsRequest(REQUEST), '', 'the request alone leaves nothing');
+  assert.strictEqual(withoutDetailsRequest(`${REQUEST} Mer text.`), ' Mer text.', 'text after the address stays');
+  assert.strictEqual(withoutDetailsRequest('Före. om du har fler detaljer eller mer information, hör av dig! Efter.'), 'Före. Efter.', 'without an address: to the end of its sentence, any case');
+  assert.strictEqual(withoutDetailsRequest('Före. Om du har fler detaljer eller mer information så'), 'Före.', 'cut off mid-sentence: to the end');
+  // bad path: near misses are not touched
+  for (const kept of ['Om du har fler bilder, maila till info@example.com', 'Partyt i Elmia.', '', 'Maila till info@example.com om du har detaljer']) {
+    assert.strictEqual(withoutDetailsRequest(kept), kept);
+  }
+  assert.strictEqual(plainText(`[b]Partyt[/b] i\nElmia. ${REQUEST}`), 'Partyt i Elmia.', 'plainText applies it, after markup and line breaks');
+  assert.strictEqual(plainText(REQUEST), '');
+  // the limit counts what is left: a text that is short without the request is not cut
+  assert.strictEqual(plainText(`${'ord '.repeat(70)}slut. ${REQUEST}`), `${'ord '.repeat(70)}slut.`);
 
   console.log('bbcode tests passed');
 }

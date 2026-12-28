@@ -183,13 +183,25 @@ describe('ImageDetailPage: the lightbox picture carries the static photo page\'s
     expect(ogTag('description')).toBe('Fredagens bilder');
   });
 
-  it('falls back to the album\'s description when the party has none, and to the stored title when neither has', async () => {
+  it('falls back to the album\'s description when the party has none, and to the describing text when neither has', async () => {
     open([photo(11, 'IMG_11')], { ...metadata, albumDescription: 'Fredagens bilder' } as unknown as typeof metadata, 11);
     await waitFor(() => expect(ogTag('description')).toBe('Fredagens bilder'));
     cleanup();
     open([photo(11, 'IMG_11')], metadata, 11);
-    await waitFor(() => expect(ogTag('description')).toBe('IMG_11'));
+    await waitFor(() => expect(ogTag('description')).toBe('Fredag, DreamHack Summer 2008, bild 1 av 1'));
     expect(ogTag('title')).toBe('Fredag, DreamHack Summer 2008, bild 1 av 1');
+  });
+
+  it('leaves the standing request for more details out of the description', async () => {
+    const request = 'Om du har fler detaljer eller mer information tas det gärna emot, maila till info@example.com';
+    const party = { ...metadata, albumDescription: `Fredagens bilder. ${request}`, partyDescription: `DreamHack Summer 2008 i Elmia. ${request}` };
+    open([photo(11, 'IMG_11'), photo(12, 'Louie vid scenen')], party as unknown as typeof metadata, 11);
+    await waitFor(() => expect(ogTag('description')).toBe('DreamHack Summer 2008 i Elmia.'));
+    expect(pageDescription()).toBe('DreamHack Summer 2008 i Elmia.');
+    cleanup();
+    // the request is all there is: the describing text, never an empty field
+    open([photo(11, 'IMG_11')], { ...metadata, albumDescription: request, partyDescription: request } as unknown as typeof metadata, 11);
+    await waitFor(() => expect(ogTag('description')).toBe('Fredag, DreamHack Summer 2008, bild 1 av 1'));
   });
 
   it('makes the description plain text and cuts it at a word, as the static page does', async () => {

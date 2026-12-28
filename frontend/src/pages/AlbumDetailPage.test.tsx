@@ -66,6 +66,22 @@ describe('AlbumDetailPage', () => {
     expect(screen.getByRole('region', { name: 'Images' })).toBeInTheDocument();
   });
 
+  it('sets the album description as plain text without the standing request for details', async () => {
+    vi.mocked(useAlbumData).mockReturnValue({
+      data: mockChildren,
+      metadata: { albumId: 7, albumTitle: 'Testlan', albumDescription: '[b]Partyt[/b] i\nElmia. Om du har fler detaljer eller mer information tas det gärna emot, maila till info@example.com', breadcrumbPath: [] } as never,
+      isLoading: false,
+      error: null,
+      refetch: vi.fn(),
+    });
+    vi.mocked(useParams).mockReturnValue({ id: '7' });
+    render(<AlbumDetailPage />, { initialEntries: ['/album/7'] });
+    await waitFor(() =>
+      expect(document.head.querySelector('meta[property="og:description"]')?.getAttribute('content')).toBe('Partyt i Elmia.'),
+    );
+    expect(document.head.querySelector('meta[name="description"]')?.getAttribute('content')).toBe('Partyt i Elmia.');
+  });
+
   it('displays error message when album not found', () => {
     const error = new DataLoadError('Album not found', 'NOT_FOUND');
 

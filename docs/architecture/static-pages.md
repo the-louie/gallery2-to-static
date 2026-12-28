@@ -54,7 +54,10 @@ where. The party is the first album from the top whose name holds a number, else
 generator puts its description in the album files below it as `metadata.partyDescription`; a new title, description
 or event date of an album (not of the root) marks every album below it for the next `--changed` run (`updateAlbum`). The
 app sets the same texts when it takes over the page (`ImageDetailPage`); both make descriptions plain text with
-`plainText` in `shared/plainText.ts`. `<h1>` stays the stored title.
+`plainText` in `shared/plainText.ts`. `plainText` also leaves out the standing request for more details that ends 132 album
+descriptions ("Om du har fler detaljer eller mer information tas det gärna emot, maila till …"): it stays in the
+description the app shows on the page and is cut from `<meta name="description">`, `og:description` and the structured
+data (seo session 2026-12-28). When nothing is left for a photo page, its describing text is the description. `<h1>` stays the stored title.
 
 Every page is the built shell (the build's `index.html`) with its own `<title>`, meta description,
 `<link rel="canonical">` and Open Graph tags, and the links inside `#root`. The app replaces `#root`
