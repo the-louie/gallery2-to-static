@@ -4,7 +4,7 @@ Backlog: `TODO.md` (repo root). Sprints are scope-boxed (~20–40h, tickets 1–
 
 **After every sprint (operator, 2026-10-25):** prune `TODO.md` and regenerate `TODO-summarized.md`: `python3 docs/planning/prune_todo.py . "Sprint NN"` moves closed (~~struck~~) rows, with their proof, to `docs/planning/done.md`.
 
-**Active sprint:** [Sprint 34](./sprints/sprint-34.md) — in progress (opened 2026-12-28). **Current ticket:** Sprint 34 T-02 (`todo`, the GPS field out of 31 originals; first thing after the account switch). **Last completed:** T-01 (the deploy, live 2026-12-28 09:58:33) and T-03 (the 503 report). Sprint 35 (sketch): the structured data and the share title live on 2027-01-02.
+**Active sprint:** [Sprint 34](./sprints/sprint-34.md) — in progress (opened 2026-12-28). **Current ticket:** Sprint 34 T-02 (`in-progress`, the GPS field out of 31 originals). **Last completed:** T-01 (the deploy, live 2026-12-28 09:58:33) and T-03 (the 503 report). Sprint 35 (sketch): the structured data and the share title live on 2027-01-02.
 **Current ticket:** none
 **Last completed:** Sprint 33 T-02 (branch `seo-14-structured-data`, head `b92d091`)
 
