@@ -29,4 +29,6 @@ of LANBILDER-8 were crawlers: no request at the same second was found in the log
 
 ## Sentry's list
 
-Marking the three mended issues as resolved and archiving the noise needs the operator's word: question 412.
+Done 2026-12-28 13:42 on the operator's word (question 412: "412: A"): the three mended issues are marked as
+resolved, the five others are archived until they escalate. Read back: 8 of 8 in the right state, 0 unresolved.
+Sentry opens a resolved issue again by itself if the error returns.
