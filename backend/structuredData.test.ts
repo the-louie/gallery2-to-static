@@ -182,6 +182,11 @@ function run(): void {
   const askingAlbum = renderAlbumPage(SHELL, site, asking, '/dh/fredag');
   assert.strictEqual(ogOf(askingAlbum, 'description'), 'Fredagens bilder.');
   for (const page of [askingPage, askingAlbum]) assert.ok(!page.slice(0, page.indexOf('</head>')).includes('maila till') && page.includes('</head>'), 'no request anywhere in the head');
+  // bad path: an album whose whole description is the request: the album page falls back to the site's text,
+  // as an album without a description does
+  const onlyAskingAlbum = renderAlbumPage(SHELL, site, { ...partyFile, metadata: { ...partyFile.metadata, albumDescription: REQUEST } } as unknown as AlbumFile, '/dh/fredag');
+  assert.strictEqual(ogOf(onlyAskingAlbum, 'description'), ogOf(renderAlbumPage(SHELL, site, { ...partyFile, metadata: { ...partyFile.metadata, albumDescription: null } } as unknown as AlbumFile, '/dh/fredag'), 'description'));
+  assert.ok(ogOf(onlyAskingAlbum, 'description'), 'and that is not empty');
   // bad path: the request is all a party has: the album's own text is next, and with none the describing text
   const onlyAsking = { ...partyFile, metadata: { ...partyFile.metadata, partyDescription: REQUEST, albumDescription: REQUEST } } as unknown as AlbumFile;
   const onlyAskingPage = renderPhotoPage(SHELL, site, onlyAsking, '/dh/fredag', partySlugs, 0);

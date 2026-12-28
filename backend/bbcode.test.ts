@@ -90,6 +90,12 @@ function run(): void {
   assert.strictEqual(withoutDetailsRequest(`${REQUEST} Mer text.`), ' Mer text.', 'text after the address stays');
   assert.strictEqual(withoutDetailsRequest('Före. om du har fler detaljer eller mer information, hör av dig! Efter.'), 'Före. Efter.', 'without an address: to the end of its sentence, any case');
   assert.strictEqual(withoutDetailsRequest('Före. Om du har fler detaljer eller mer information så'), 'Före.', 'cut off mid-sentence: to the end');
+  // twice in one text (an album that repeats it): both go
+  assert.strictEqual(withoutDetailsRequest(`Ett. ${REQUEST} Två. ${REQUEST}`), 'Ett. Två.');
+  // a full stop glued to the address belongs to the address's word and goes with it; the next sentence stays whole
+  assert.strictEqual(withoutDetailsRequest(`Ett. ${REQUEST}. Två.`), 'Ett. Två.');
+  // marked up, as an editor might write it: plainText takes the markup out first, so the request is still found
+  assert.strictEqual(plainText('Ett. [i]Om du har fler detaljer eller mer information tas det gärna emot, maila till [email]info@example.com[/email][/i]'), 'Ett.');
   // bad path: near misses are not touched
   for (const kept of ['Om du har fler bilder, maila till info@example.com', 'Partyt i Elmia.', '', 'Maila till info@example.com om du har detaljer']) {
     assert.strictEqual(withoutDetailsRequest(kept), kept);
