@@ -67,6 +67,32 @@ describe('moduleLoadReload', () => {
     expect(canReloadForModuleLoadError(CHUNK_ERROR, NOW - 1000)).toBe(false);
   });
 
+  it('reloads when the mark lies far ahead of the clock, so a wrong clock cannot block it for good', () => {
+    // the distance counts in both directions: a mark two guard times in the future is as old as one in the past
+    window.sessionStorage.setItem(MODULE_RELOAD_KEY, String(NOW + 2 * MODULE_RELOAD_GUARD_MS));
+    expect(reloadForModuleLoadError(CHUNK_ERROR, NOW)).toBe(true);
+    expect(reload).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not reload when the browser refuses any use of sessionStorage', () => {
+    // Safari with all cookies blocked, or a sandboxed frame, throws already on reading the property
+    const descriptor = Object.getOwnPropertyDescriptor(window, 'sessionStorage');
+    Object.defineProperty(window, 'sessionStorage', {
+      configurable: true,
+      get() {
+        throw new DOMException('The operation is insecure.', 'SecurityError');
+      },
+    });
+    try {
+      expect(reloadForModuleLoadError(CHUNK_ERROR, NOW)).toBe(false);
+      expect(reload).not.toHaveBeenCalled();
+    } finally {
+      if (descriptor) {
+        Object.defineProperty(window, 'sessionStorage', descriptor);
+      }
+    }
+  });
+
   it('treats a mark that is not a number as a reload just made', () => {
     window.sessionStorage.setItem(MODULE_RELOAD_KEY, 'soon');
     expect(reloadForModuleLoadError(CHUNK_ERROR, NOW)).toBe(false);

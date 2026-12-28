@@ -92,6 +92,36 @@ describe('ErrorBoundary: a code file that failed to load', () => {
     expect(reportError).toHaveBeenCalledTimes(1);
   });
 
+  it('reloads only once when the file fails on every one of five page loads in a row (no loop)', () => {
+    // each render stands for one page load: sessionStorage survives a reload, the app's state does not
+    for (let load = 0; load < 5; load += 1) {
+      const { unmount } = render(
+        <ErrorBoundary>
+          <ThrowChunkError />
+        </ErrorBoundary>
+      );
+      unmount();
+    }
+    expect(reload).toHaveBeenCalledTimes(1);
+    expect(reportError).toHaveBeenCalledTimes(4);
+  });
+
+  it('shows the error page and never reloads when the browser blocks storage', () => {
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new DOMException('The operation is insecure.', 'SecurityError');
+    });
+    for (let load = 0; load < 3; load += 1) {
+      const { unmount } = render(
+        <ErrorBoundary>
+          <ThrowChunkError />
+        </ErrorBoundary>
+      );
+      expect(screen.getByRole('alert')).toBeInTheDocument();
+      unmount();
+    }
+    expect(reload).not.toHaveBeenCalled();
+  });
+
   it('does not reload for an ordinary error', () => {
     render(
       <ErrorBoundary>
