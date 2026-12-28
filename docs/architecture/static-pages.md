@@ -56,7 +56,7 @@ or event date of an album (not of the root) marks every album below it for the n
 app sets the same texts when it takes over the page (`ImageDetailPage`); both make descriptions plain text with
 `plainText` in `shared/plainText.ts`. `plainText` also leaves out the standing request for more details that ends 132 album
 descriptions ("Om du har fler detaljer eller mer information tas det gärna emot, maila till …"): it stays in the
-description printed on the page (the app's, and the static album page's `<p>`, which uses `shownText`) and is cut from `<meta name="description">`, `og:description` and the structured
+description printed on the page (the app's, and the static album page's `<p>`, which uses `shownText`: one line of at most 300 characters, so 13 long descriptions end before the sentence there) and is cut from `<meta name="description">`, `og:description` and the structured
 data (seo session 2026-12-28). When nothing is left for a photo page, its describing text is the description. `<h1>` stays the stored title.
 
 Every page is the built shell (the build's `index.html`) with its own `<title>`, meta description,

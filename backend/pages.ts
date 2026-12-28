@@ -210,7 +210,8 @@ export function renderAlbumPage(shell: string, site: SiteInfo, file: AlbumFile, 
     let body = '<div class="static-page">';
     body += crumbs(site, (file.metadata.breadcrumbPath ?? []).slice(0, -1));
     body += `<h1>${escapeHtml(title)}</h1>`;
-    // on the page the description is whole: the standing request for details is cut from the head only
+    // on the page the description keeps the standing request for details (cut from the head only); it is one line
+    // of at most 300 characters here, the app shows the full text
     body += `<p>${escapeHtml(isRoot ? description : shownText(file.metadata.albumDescription))}</p>`;
     const website = file.metadata.website;
     if (website) body += `<p><a href="${escapeHtml(website)}">${escapeHtml(websiteLead(title))} ${escapeHtml(website)}</a></p>`;
