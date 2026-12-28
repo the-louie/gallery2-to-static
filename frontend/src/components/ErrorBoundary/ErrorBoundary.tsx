@@ -20,8 +20,14 @@
 
 import React, { Component, type ReactNode } from 'react';
 import { ErrorFallback } from './ErrorFallback';
+import { PageLoader } from '@/components/PageLoader';
 import { logComponentError } from '@/utils/errorLogger';
 import { reportError } from '@/utils/errorReporting';
+import {
+  canReloadForModuleLoadError,
+  reloadForModuleLoadError,
+  MODULE_RELOAD_STALLED_MS,
+} from '@/utils/moduleLoadReload';
 
 /**
  * Props for ErrorBoundary component
@@ -59,6 +65,8 @@ interface ErrorBoundaryState {
   error: Error | null;
   /** React error info */
   errorInfo: React.ErrorInfo | null;
+  /** A code file failed to load and the page is about to reload by itself: the page loader shows */
+  reloading: boolean;
 }
 
 /**
@@ -76,6 +84,7 @@ export class ErrorBoundary extends Component<
     this.state = {
       error: null,
       errorInfo: null,
+      reloading: false,
     };
   }
 
@@ -88,6 +97,7 @@ export class ErrorBoundary extends Component<
   static getDerivedStateFromError(error: Error): Partial<ErrorBoundaryState> {
     return {
       error,
+      reloading: canReloadForModuleLoadError(error),
     };
   }
 
@@ -98,6 +108,37 @@ export class ErrorBoundary extends Component<
    * @param errorInfo - Information about which component threw the error
    */
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo): void {
+    // one waiting timer at most, also when a second error is caught while the first reload waits
+    clearTimeout(this.stalledReloadTimer);
+    this.stalledReloadTimer = undefined;
+
+    // A code file that did not arrive (a dropped connection) usually arrives on a second try, and
+    // React.lazy never tries again: reload the page, and report the error only when that did not help
+    if (reloadForModuleLoadError(error)) {
+      // A reload that never happens (stopped by the visitor, refused by the browser) must not
+      // leave an empty page: after a while show the error page and report the error after all
+      this.stalledReloadTimer = setTimeout(() => {
+        this.stalledReloadTimer = undefined;
+        this.setState({ reloading: false });
+        this.logAndReport(error, errorInfo);
+      }, MODULE_RELOAD_STALLED_MS);
+      return;
+    }
+    if (this.state.reloading) {
+      this.setState({ reloading: false });
+    }
+
+    this.logAndReport(error, errorInfo);
+  }
+
+  componentWillUnmount(): void {
+    clearTimeout(this.stalledReloadTimer);
+  }
+
+  private stalledReloadTimer: ReturnType<typeof setTimeout> | undefined;
+
+  /** Keep the component stack for the error page, log the error and report it when reporting is on */
+  private logAndReport(error: Error, errorInfo: React.ErrorInfo): void {
     // Update state with error info
     this.setState({
       errorInfo,
@@ -148,15 +189,22 @@ export class ErrorBoundary extends Component<
    * Reset the error boundary state
    */
   resetError = (): void => {
+    clearTimeout(this.stalledReloadTimer);
+    this.stalledReloadTimer = undefined;
     this.setState({
       error: null,
       errorInfo: null,
+      reloading: false,
     });
   };
 
   render(): ReactNode {
-    const { error, errorInfo } = this.state;
+    const { error, errorInfo, reloading } = this.state;
     const { children, fallback: Fallback = ErrorFallback, fallbackProps } = this.props;
+
+    if (error && reloading) {
+      return <PageLoader />;
+    }
 
     // If there's an error, render fallback UI
     if (error) {
