@@ -146,7 +146,7 @@ generator's equivalence test runs against. `backend/db/schema.sql` + `backend/db
     eslint.config.js      # ESLint 10 flat config (recommended + typescript-eslint + @eslint-react + hooks + prettier)
     .prettierrc           # Prettier config
   admin/                 # The admin UI (Vite + React, its own build -> admin/dist, served on the admin hostname behind Cloudflare Access; docs/architecture/admin-ui.md)
-  deploy/                # systemd units, nginx proposals, nightly.sh, uptime.sh (self-check -> Healthchecks) for lanbilder2
+  deploy/                # systemd units, nginx proposals, nightly.sh, uptime.sh (self-check -> Healthchecks) for lanbilder2; the running nightly job and uptime check belong to the hosting session since 2026-12-29: tell hosting before changing nightly.sh or uptime.sh
   scripts/e2e-admin.mjs  # end-to-end: backend (fake-Access mode) + admin dev server + headless Chrome
   docs/
     architecture/         # data-master.md, admin-service.md, admin-api.md, admin-ui.md, statistics.md, static-pages.md
